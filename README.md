@@ -101,7 +101,7 @@ Kindle 原生系统封闭且本地整理弱，而标准 KOReader 功能强大但
 
 开始复制任何文件前，请逐项确认：
 
-- [ ] **已完成 Vera 越狱，且原生图书馆可直接运行 `.sh` 脚本**。仅能打开 KUAL 菜单不代表支持图书馆脚本启动；脚本入口机制可参考 [Kindle Modding 脚本说明](https://github.com/KindleModding/kindlemodding.github.io/blob/main/content/jailbreaking/whats-next/installing-homebrew.md)。
+- [ ] **已完成 Vera 越狱并安装 Hotfix（默认自带原生图书馆 `.sh` 脚本启动）**。只要按 Vera 完整教程刷完配套的 Universal Hotfix（内含 `sh_integration`），无需再装额外插件即可直接点开 `documents/` 中的 `.sh` 脚本；若此前忘了跑 Hotfix、系统小更新后未重跑，或用的是旧版越狱（仅含 KUAL 菜单），请先确认已安装/升级带 `sh_integration` 的 Hotfix，详情可参考 [Kindle Modding 脚本说明](https://github.com/KindleModding/kindlemodding.github.io/blob/main/content/jailbreaking/whats-next/installing-homebrew.md)。
 - [ ] **已装好 Kindle 版 KOReader，且能独立启动并正常退出**。连接电脑后，在 Kindle 根目录应能直接看到 `koreader/luajit`、`koreader/reader.lua` 与 `koreader/koreader.sh`（不要多套一层 `koreader/koreader/`）。尚未安装请先看 [KOReader 官方 Kindle 安装指南](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices)。
 - [ ] **关闭设备密码锁**。进入 Kindle 原生「设置 → 设备选项 → 设备密码」，确认已关闭。开启密码锁时，安装器和启动器都会拒绝运行。
 - [ ] **退出当前阅读器并保持竖屏**。确认已从 KOReader 或旧版 koreados 退回原生 Kindle 界面，避免残留运行锁。
@@ -138,7 +138,7 @@ PW6 使用 **MTP 媒体传输协议**（不同于旧款 Kindle 的 U 盘模式�
 
 ## 全量安装 · 9.1.4 Full 1
 
-适用于已完成 Vera 越狱并装好 Kindle 版 KOReader、且尚未安装过 KIOS / koreados 的 **PW6** 设备。发布页与校验清单见 [v9.1.4-full1](https://github.com/929727young/koreados/releases/tag/v9.1.4-full1)。
+适用于已完成 Vera 越狱（含 Hotfix）并装好 Kindle 版 KOReader、且尚未安装过 KIOS / koreados 的 **PW6** 设备。发布页与校验清单见 [v9.1.4-full1](https://github.com/929727young/koreados/releases/tag/v9.1.4-full1)。
 
 ### 方式 1（推荐）· 单文件离线安装 `koreados-Full.sh`
 
