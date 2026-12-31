@@ -2,6 +2,10 @@
 
 感谢下列项目的维护者。这里按 koreados 9.1.4 预览版实际调用或分发的内容列出依赖，方便安装、维护与核查。koreados 是独立社区项目，与 Amazon、KOReader 和下列项目均无官方隶属关系。
 
+## 9.1.4 Full 1 的额外组件
+
+全量版将 [KindleMTP v1.1.0](https://github.com/danihrndzld/kindlemtp.koplugin/releases/tag/v1.1.0) 原版文件置于 KIOS/usb/kindlemtp.koplugin，未改动用户的 KOReader 插件目录。随包附上游 AGPL-3.0 许可和同版本完整源码归档，见 KIOS/usb/LICENSE 和 KIOS/usb/kindlemtp-v1.1.0-source.zip。构建时仅调整 koreados 的 USB 加载路径和说明，另附 Certifi 许可。以下依赖表以标准版为准。
+
 ## 由用户设备提供
 
 | 项目 | 在 koreados 中的作用 | 对应实现 |

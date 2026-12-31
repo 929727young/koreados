@@ -1,0 +1,78 @@
+#!/bin/sh
+# Name: koreados Full
+# Author: koreados
+# DontUseFBInk
+set -eu
+unset LD_PRELOAD KPPMOD_FRAMEWORK_PRELOAD LD_LIBRARY_PATH
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+umask 077
+say() {
+    printf '%s\n' "$1"
+    eips 2 8 "koreados: $1                         " 2>/dev/null || :
+}
+fail() { say "$1"; exit 1; }
+cd /mnt/us || fail "Cannot open user storage"
+src=documents/koreados-Full.sh
+[ -f "$src" ] && [ ! -L "$src" ] && [ ! -L documents ] || fail "Keep original setup filename"
+[ ! -L koreader ] && [ -x koreader/luajit ] && [ -s koreader/reader.lua ] && [ -s koreader/koreader.sh ] || fail "KOReader required"
+[ ! -f /var/local/system/userpasswdenabled ] || fail "Device passcode not supported"
+[ ! -e /var/tmp/pw6lab-reader.lock ] || fail "Exit reader first"
+fresh() {
+    for x in KIOS documents/KIOS.sh PW6Lab/AUTO_HOME.txt; do
+        if [ -e "$x" ] || [ -L "$x" ]; then fail "Existing install - no changes"; fi
+    done
+    [ ! -L book ] && { [ ! -e book ] || [ -d book ]; } || fail "Check book directory"
+}
+fresh
+for cmd in tail unzip sha256sum mv mkdir; do
+    command -v "$cmd" >/dev/null || fail "Missing tool - use Full ZIP"
+done
+if command -v base64 >/dev/null; then decoder=base64
+elif command -v openssl >/dev/null; then decoder=openssl
+else fail "Missing decoder - use Full ZIP"; fi
+stage=.koreados-full-914.tmp
+mkdir "$stage" || fail "Check existing setup folder"
+moving=0
+cleanup() {
+    trap - EXIT HUP TERM INT
+    if [ "$moving" = 1 ] && [ ! -e "$stage/KIOS" ] && [ ! -e documents/KIOS.sh ] &&
+       [ -d KIOS ] && [ ! -L KIOS ] && [ -f KIOS/.full-installing ]; then
+        mv KIOS "$stage/KIOS" || return 1
+    fi
+    rm -rf .koreados-full-914.tmp
+}
+trap cleanup EXIT
+trap 'exit 1' HUP TERM INT
+say "Checking full package..."
+source_id=$(sha256sum "$src") || fail "Cannot read installer"
+decode() {
+    if [ "$decoder" = base64 ]; then base64 -d; else openssl enc -d -base64; fi
+}
+tail -n +@LINE@ "$src" | decode > "$stage/package.zip" || fail "Incomplete package"
+printf '%s  %s\n' '@ZIP@' "$stage/package.zip" | sha256sum -c - >/dev/null || fail "Bad checksum - download again"
+unzip -q "$stage/package.zip" -d "$stage" || fail "Extraction failed - use Full ZIP"
+(
+    cd "$stage" || exit 1
+    sha256sum -c - <<'KOREADOS_HASHES'
+@HASHES@
+KOREADOS_HASHES
+) >/dev/null || fail "Incomplete extraction"
+for f in KIOS/BookArt/shelf KIOS/BookArt/run.sh KIOS/reader-v4/pwcloud63 KIOS/phone/receive KIOS/usb/kindlemtp.koplugin/bin/kindlemtp-ipcf documents/KIOS.sh; do
+    chmod +x "$stage/$f" 2>/dev/null || [ -x "$stage/$f" ] || fail "Check file permissions"
+done
+fresh
+mkdir -p book || fail "Cannot create book directory"
+touch "$stage/KIOS/.full-installing"
+moving=1
+mv "$stage/KIOS" KIOS || fail "Cannot install application"
+mv "$stage/documents/KIOS.sh" documents/KIOS.sh || fail "Cannot install launcher"
+moving=0
+rm -f KIOS/.full-installing
+cleanup
+# Remove only this verified installer, never an old launcher or a replacement file.
+if [ -f "$src" ] && [ ! -L "$src" ] && [ "$(sha256sum "$src")" = "$source_id" ]; then
+    rm -f "$src" || :
+fi
+say "Installed - opening koreados"
+exec /bin/sh documents/KIOS.sh
+exit 1

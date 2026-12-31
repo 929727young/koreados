@@ -3,6 +3,8 @@ import subprocess, shutil, tempfile, zipfile, os
 assert os.name=='nt'
 base=Path(__file__).resolve().parent
 archive=base.parent/'release/koreados-9.1.4-preview1/koreados-9.1.4-preview1-PW6.zip'
+if os.environ.get('KOREADOS_TEST_FULL')=='1':
+    archive=base.parent/'release/koreados-9.1.4-full1/koreados-9.1.4-full1-PW6.zip'
 sh=r'C:\Program Files\Git\bin\sh.exe'
 def run(*args): subprocess.run(args,cwd=tmp,timeout=20,check=True)
 with tempfile.TemporaryDirectory() as folder:
