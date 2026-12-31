@@ -3,7 +3,7 @@ from pathlib import Path
 import json, os, shutil, subprocess, sys, tempfile, threading, time
 base=Path(__file__).resolve().parent
 go=shutil.which("go") or str(base.parent/'pw-kit/tools/go/bin/go.exe')
-dkjson=base.parent/'pw-kit/baseline/engine/common/dkjson.lua'
+dkjson=base/'tests/vendor/dkjson.lua'
 env=dict(os.environ,GOPROXY='off',GOWORK='off',GOTOOLCHAIN='local',KIOS_WEB_TEST="fixture")
 if not shutil.which("go"):env["GOROOT"]=str(Path(go).parents[1])
 out=Path(sys.argv[1]).resolve()

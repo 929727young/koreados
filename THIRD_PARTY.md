@@ -28,3 +28,7 @@
 - [Legado](https://github.com/gedoor/legado) 是可选的进度互通对象，相关实现见 [legado.go](src/cloud/legado.go)。本地阅读无需安装该应用或开通云盘。
 
 上述许可分别适用于对应组件。仓库尚未为 KOReadOS 自有代码指定整体开源许可证。公开分发前需另行核对源码来源、许可兼容性和各版本的再分发条件。旧版 KIOS 的历史归档不在本清单的逐项核查范围内。
+
+## 仅用于开发测试
+
+[dkjson 2.10](http://dkolf.de/dkjson-lua/) 由 David Heiko Kolf 开发。测试副本取自开发环境中 KOReader 的 common 目录，保留[原始版权和许可声明](tests/vendor/dkjson.lua)。它供电脑端模拟测试使用，未加入 Kindle 安装包。
