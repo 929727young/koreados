@@ -1,22 +1,33 @@
 # KOReadOS 安装与维护
 
-[项目首页](../README.md) · [首次安装](#安装前准备) · [常见问题](#常见问题与排查) · [升级与卸载](#升级回退与卸载)
+[项目首页](../README.md) · [首次安装](#通用安装器) · [常见问题](#常见问题与排查) · [升级与卸载](#升级回退与卸载)
 
-## 先按机型选包
+## 通用安装器
+
+**首次安装 · 测试中**　适用于 Kindle Voyage（KV）、KPW3、KPW4、KPW5 / SE、Basic 4 / 5 和 PW6。安装器只在本机读取设备编号前六位，对照已安装 KOReader 的设备定义识别机型，不记录或上传设备编号。
+
+1. 确认已越狱，原生图书馆可运行 .sh，对应固件的 KOReader 能正常启动和退出，已关闭设备密码锁。先备份书库、随书 .sdr、阅读记录和已有 KIOS。已有安装或开机自启请勿使用首次安装器。
+2. 下载 [KOReadOS-Install.sh](https://github.com/929727young/koreados/releases/download/v9.3.4-universal01/KOReadOS-Install.sh)，对照 [SHA256SUMS.txt](https://github.com/929727young/koreados/releases/download/v9.3.4-universal01/SHA256SUMS.txt) 核验。Windows 可运行 `Get-FileHash .\KOReadOS-Install.sh -Algorithm SHA256`。不要解压、改名或编辑脚本。
+3. 把这一个文件复制到 Kindle 的 documents 文件夹。复制后至少留 150 MiB 可用空间。安全弹出、拔线，在原生图书馆点 **KOReadOS Install (Testing)**，保持唤醒。
+4. 安装器检查机型、内核、空间、依赖与文件校验值。PW6 使用原 Full 1，其他列出的机型使用多机型 03。成功后安装脚本自行移除并尝试打开桌面，下次从图书馆点 koreados 或「KOReadOS 测试中」。
+
+**安装异常**　若显示 Unknown model or KOReader，请先核实 KOReader 版本与机型，勿强制绕过检查。Existing install 表示保留原有安装。缺工具、脚本不显示时，可按下方机型改用 ZIP。若启动入口写入失败，脚本会尝试撤回本次新建的 KIOS。突然断电、强制终止和首次运行异常不在自动回滚范围内。遇到残留 .koreados-universal-01.tmp 或 KIOS/.installing，先将相关目录备份到电脑再排查。
+
+## 分机型备用方案
 
 - **PW6（Paperwhite 第 12 代）**　使用 [9.3.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1)，继续阅读下方 PW6 安装前准备。
-- **KPW3、PW4、PW5 / SE、Basic 4 / 5（测试中）**　下载[多机型测试版 02](https://github.com/929727young/koreados/releases/tag/v9.3.4-multi-testing02)，只按下一节手动安装。以上机型均待真机验证。
+- **KV、KPW3、KPW4、KPW5 / SE、Basic 4 / 5（测试中）**　下载[多机型测试版 03](https://github.com/929727young/koreados/releases/tag/v9.3.4-universal01)，按下一节手动安装。以上机型均待真机验证。
 - 其他机型请暂缓安装。型号不明时请先在原生设置中核对设备信息，或查看 KOReader 识别的型号。
 
-## 多机型测试版 02（测试中）
+## 多机型测试版 03 手动安装（测试中）
 
 1. 确认越狱环境可从原生图书馆启动 .sh，已关闭设备密码锁，匹配机型和固件的 [KOReader](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices) 能在竖屏正常启动和退出。有开机自启的设备请勿试装。
 2. 备份电子书、随书 .sdr、KOReader 历史和原有 KIOS 文件。若已装其他版本，先将 KIOS 文件夹与 documents/KIOS.sh 移到电脑保存，不要覆盖混装。
-3. 在电脑下载 [测试 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.4-multi-testing02/KOReadOS-9.3.4-KPW3-multi-testing02.zip) 和 [SHA256 校验文件](https://github.com/929727young/koreados/releases/download/v9.3.4-multi-testing02/KOReadOS-9.3.4-KPW3-multi-testing02.zip.sha256)。在下载目录运行下方命令，将结果与校验文件首列对照，一致后再解压。不要使用 GitHub 自动生成的 Source code 压缩包。
+3. 在电脑下载 [测试 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.4-universal01/KOReadOS-9.3.4-multi-testing03.zip) 和 [SHA256 校验文件](https://github.com/929727young/koreados/releases/download/v9.3.4-universal01/KOReadOS-9.3.4-multi-testing03.zip.sha256)。在下载目录运行下方命令，将结果与校验文件首列对照，一致后再解压。不要使用 GitHub 自动生成的 Source code 压缩包。
 4. 将 KIOS 文件夹复制到 Kindle 根目录，将 KIOS.sh 单独复制到现有 documents 文件夹。保留原有 documents 和 koreader，向 book 文件夹放一本小 EPUB 测试。
 
 ```powershell
-Get-FileHash .\KOReadOS-9.3.4-KPW3-multi-testing02.zip -Algorithm SHA256
+Get-FileHash .\KOReadOS-9.3.4-multi-testing03.zip -Algorithm SHA256
 ```
 
 ```text

@@ -10,7 +10,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 BASE = "9c732138814518653a1e4c14db28ea485d56ff0704b830e31393a6dc8a339c3b"
-NAME = "KOReadOS-9.3.4-KPW3-multi-testing02.zip"
+NAME = "KOReadOS-9.3.4-multi-testing03.zip"
 
 def legacy_shelf():
     go = shutil.which("go") or str(HERE.parents[1]/"pw-kit/tools/go/bin/go.exe")
@@ -56,6 +56,13 @@ def adapt(path, s):
                 break''', 'exit 1')
         return once(s, 'for f in "$lab/reader70.lua"', 'for f in "$lab/compat.lua" "$lab/viewport.lua" "$lab/reader70.lua"')
     if path.endswith("/reader70.lua"):
+        s = once(s, 'if dir then device.screen:setSwipeDirection(dir == "next") end',
+                 '''if device.kiosMemory and device.kiosMemory.low then dir=nil end
+                if dir then device.screen:setSwipeDirection(dir == "next") end''')
+        s = once(s, 'UI:show(view, "full")', '''port:pageKeys(view,function()
+            return leaving or suspended or s.mode~="read" or (links and links:active())
+        end)
+        UI:show(view, "full")''')
         s = once(s, 'local device, session, handoff, leaving', 'local device, session, handoff, leaving, port')
         s = once(s, '''local W, H = device.screen:getWidth(), device.screen:getHeight()
     assert(W == 1272 and H == 1696, "PW6 portrait required: " .. W .. "x" .. H)''',
@@ -75,6 +82,17 @@ def adapt(path, s):
         return once(s, 'if device then pcall(device.exit,device) end',
                     'if port then port.canvas:free() end\nif device then pcall(device.exit,device) end')
     s = s.replace('local UI=require("ui/uimanager")', 'local UI=assert(package.loaded["kios/test-ui"])')
+    if path.endswith("/comic69.lua"):
+        s = once(s, 'local function animation(dir)', '''local function animation(dir)
+        if device.kiosMemory and device.kiosMemory.low then dir=nil end''')
+        s = once(s, 'UI:close(desk);UI:show(view,', '''if device.kiosPort then
+            device.kiosPort:pageKeys(view,function() return menu or paused end,function() return rtl end)
+        end
+        UI:close(desk);UI:show(view,''')
+    if path.endswith("/covers91.lua"):
+        s = once(s, 'if #order>=9 then', '''local label=package.loaded["kios/test-label"]
+        local limit=(label=="KV" or label=="KPW3") and 4 or (label=="PW4" and 6 or 9)
+        if #order>=limit then''')
     if path.endswith("/controls66.lua"):
         s = once(s, '"KOReadOS  9.3.4"', 'package.loaded["kios/test-label"].." 测试中"')
         s = once(s, 'ipairs({"亮度","暖光"})', 'ipairs(device:hasNaturalLight() and {"亮度","暖光"} or {"亮度"})')
@@ -97,7 +115,11 @@ def adapt(path, s):
             books=list; loaded=true; notice=fallback and "本地书架 · 简易模式" or ""''')
     if path.endswith("/ahead83.lua"):
         s = once(s, 'if not page then self:clear();return end',
-                 'if device.model=="KindlePaperWhite3" or not page then self:clear();return end')
+                 'if device.model=="KindleVoyage" or device.model=="KindlePaperWhite3" or not page then self:clear();return end')
+        s = once(s, 'return following and m and', 'return device.model~="KindlePaperWhite4" and following and m and')
+        s = once(s, 'if memory.low then', 'if memory.low or memory.pressure then')
+        s = once(s, '(memory and memory.low)', '(memory and (memory.low or memory.pressure))')
+        s = once(s, 'ample(memory) and .38 or .75', 'ample(memory) and .38 or (device.model=="KindlePaperWhite4" and 1.0 or .75)')
     return s
 
 

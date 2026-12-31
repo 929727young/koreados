@@ -1,0 +1,102 @@
+#!/bin/sh
+# Name: KOReadOS Install (Testing)
+# Author: koreados
+# DontUseFBInk
+set -eu
+unset LD_PRELOAD KPPMOD_FRAMEWORK_PRELOAD LD_LIBRARY_PATH LUA_INIT LUA_PATH LUA_CPATH
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+umask 077
+say() {
+    printf '%s\n' "$1"
+    eips 1 8 "KOReadOS: $1                    " 2>/dev/null || :
+}
+fail() { say "$1"; exit 1; }
+cd /mnt/us || fail "Cannot open user storage"
+src=documents/KOReadOS-Install.sh
+[ -f "$src" ] && [ ! -L "$src" ] && [ ! -L documents ] || fail "Keep original setup filename"
+[ ! -f /var/local/system/userpasswdenabled ] || fail "Device passcode not supported"
+fresh() {
+    for x in KIOS documents/KIOS.sh PW6Lab/AUTO_HOME.txt; do
+        if [ -e "$x" ] || [ -L "$x" ]; then fail "Existing install - no changes"; fi
+    done
+    [ ! -L book ] && { [ ! -e book ] || [ -d book ]; } || fail "Check book directory"
+    [ ! -e /var/tmp/pw6lab-reader.lock ] || fail "Exit reader first"
+    if pidof reader.lua >/dev/null 2>&1; then fail "Exit reader first"; fi
+}
+fresh
+[ ! -L koreader ] && [ -x koreader/luajit ] || fail "KOReader required"
+for f in reader.lua koreader.sh setupkoenv.lua frontend/device/kindle/device.lua libs/libkoreader-cre.so libs/libwrap-mupdf.so; do
+    [ -s "koreader/$f" ] || fail "Check KOReader files"
+done
+for cmd in tail unzip sha256sum mv mkdir chmod awk df uname rm touch pidof; do
+    command -v "$cmd" >/dev/null || fail "Missing tool: $cmd - use ZIP"
+done
+if command -v base64 >/dev/null; then decoder=base64
+elif command -v openssl >/dev/null; then decoder=openssl
+else fail "Missing decoder - use ZIP"; fi
+model=$(cd koreader && ./luajit - <<'KOREADOS_PROBE'
+@PROBE@
+KOREADOS_PROBE
+) || fail "Unknown model or KOReader"
+case "$model" in
+    PW6) variant=pw6; extra=KIOS/usb/kindlemtp.koplugin/bin/kindlemtp-ipcf ;;
+    KV|KPW3|PW4|PW5|PW5SE|Basic4|Basic5) variant=multi; extra=KIOS/BookArt/shelf-legacy ;;
+    *) fail "Unsupported model" ;;
+esac
+kernel=$(uname -r) || fail "Unknown kernel"
+case "$kernel" in
+    2.*|3.0|3.0.*|3.0-*|3.1|3.1.*|3.1-*) [ "$variant" = multi ] || fail "Unexpected PW6 kernel"; mode=legacy ;;
+    [3-9].*|[1-9][0-9].*) mode=standard ;;
+    *) fail "Unknown kernel" ;;
+esac
+free=$(df -k . | awk 'END {print $(NF-2)}')
+case "$free" in ''|*[!0-9]*) fail "Cannot check storage" ;; esac
+[ "$free" -ge 153600 ] || fail "Need 150 MiB free"
+stage=.koreados-universal-01.tmp
+mkdir "$stage" || fail "Check existing setup folder"
+moving=0
+cleanup() {
+    trap - EXIT
+    trap '' HUP TERM INT
+    if [ "$moving" = 1 ] && [ ! -e "$stage/KIOS" ] && [ ! -e documents/KIOS.sh ] &&
+       [ -d KIOS ] && [ ! -L KIOS ] && [ -f KIOS/.installing ]; then
+        mv KIOS "$stage/KIOS" || { say "Rollback incomplete - check KIOS"; return 1; }
+    fi
+    rm -rf .koreados-universal-01.tmp
+    trap - HUP TERM INT
+}
+trap cleanup EXIT
+trap 'exit 1' HUP TERM INT
+say "$model $mode - checking..."
+source_id=$(sha256sum "$src") || fail "Cannot read installer"
+decode() {
+    if [ "$decoder" = base64 ]; then base64 -d; else openssl enc -d -base64; fi
+}
+tail -n +@LINE@ "$src" | decode > "$stage/package.zip" || fail "Incomplete package"
+printf '%s  %s\n' '@ZIP@' "$stage/package.zip" | sha256sum -c - >/dev/null || fail "Bad checksum - download again"
+unzip -q "$stage/package.zip" -d "$stage" || fail "Extraction failed - use ZIP"
+(
+    cd "$stage" || exit 1
+    mkdir documents || exit 1
+    case "$variant" in
+@VARIANTS@
+    esac
+) >/dev/null || fail "Incomplete extraction"
+for f in KIOS/BookArt/shelf KIOS/BookArt/run.sh KIOS/reader-v4/pwcloud63 KIOS/phone/receive documents/KIOS.sh "$extra"; do
+    chmod +x "$stage/$f" 2>/dev/null || [ -x "$stage/$f" ] || fail "Check file permissions"
+done
+fresh
+mkdir -p book || fail "Cannot create book directory"
+touch "$stage/KIOS/.installing" || fail "Cannot mark installation"
+moving=1
+mv "$stage/KIOS" KIOS || fail "Cannot install application"
+mv "$stage/documents/KIOS.sh" documents/KIOS.sh || fail "Cannot install launcher"
+moving=0
+rm -f KIOS/.installing
+cleanup
+if [ -f "$src" ] && [ ! -L "$src" ] && [ "$(sha256sum "$src")" = "$source_id" ]; then
+    rm -f "$src" || :
+fi
+say "$model installed - opening"
+exec /bin/sh documents/KIOS.sh
+exit 1

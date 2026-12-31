@@ -1,6 +1,7 @@
 -- The PW6 layout stays in logical pixels. KOReader owns the physical screen.
 local W,H = 1272,1696
 local models = {
+    KindleVoyage={1072,1448,"KV"},
     KindlePaperWhite3={1072,1448,"KPW3"},
     KindlePaperWhite4={1072,1448,"PW4"},
     KindlePaperWhite5={1236,1648,"PW5"},
@@ -21,6 +22,22 @@ local function open(device,native,BB,Geom)
     assert(profile and profile[1]==w and profile[2]==h,"Unsupported model or orientation")
     local render=require("ui/renderimage")
     local port={w=w,h=h,label=profile[3],canvas=BB.new(W,H,BB.TYPE_BB8)}
+    device.kiosPort=port
+    function port:pageKeys(view,blocked,rtl)
+        if device.model~="KindleVoyage" then return end
+        local original=view.onKeyPress
+        function view:onKeyPress(key)
+            local name=key and key.key
+            local forward=name=="LPgFwd" or name=="RPgFwd"
+            if not forward and name~="LPgBack" and name~="RPgBack" then
+                if original then return original(self,key) end
+                return false
+            end
+            if device.screen_saver_mode or native:getTopmostVisibleWidget()~=self or blocked() then return true end
+            local west=forward~=(rtl and rtl() or false)
+            return self:onGesture{ges="swipe",direction=west and "west" or "east",pos={x=w/2,y=h/2}}
+        end
+    end
     port.canvas:fill(BB.COLOR_WHITE)
     function port:present(src,bb,rect)
         local frame=assert(render:scaleBlitBuffer(src,w,h,false))

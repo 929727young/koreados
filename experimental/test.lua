@@ -13,7 +13,7 @@ local function open(model,w,h)
     return viewport.open({model=model,screen={getWidth=function() return w end,
         getHeight=function() return h end}},native,BB,Geom)
 end
-for _,model in ipairs({"KindlePaperWhite3","KindlePaperWhite4","KindleBasic4","KindleBasic5",
+for _,model in ipairs({"KindleVoyage","KindlePaperWhite3","KindlePaperWhite4","KindleBasic4","KindleBasic5",
                        "KindlePaperWhite5","KindlePaperWhite5SE"}) do
     local w,h=1072,1448
     if model:find("White5") then w,h=1236,1648 end
@@ -52,7 +52,7 @@ assert(not pcall(open,"unknown",1072,1448))
 local cache=dofile("ahead83.lua").new({},{model="KindlePaperWhite3"})
 cache:plan(3,"test")
 assert(cache.draws==0)
-print("PASS: "..#arg.." Lua files, 6 model profiles, gesture/refresh, native dialogs, KPW3 prefetch")
+print("PASS: "..#arg.." Lua files, 7 model profiles, gesture/refresh, native dialogs, KPW3 prefetch")
 local compat=dofile("compat.lua")
 assert(not compat.supportsHelpers("3.0.35-lab126") and not compat.supportsHelpers(nil))
 assert(compat.supportsHelpers("3.2.0") and compat.supportsHelpers("5.10.1-lab126"))
@@ -85,3 +85,35 @@ popup:paintTo({blitFrom=function(_,frame,x,y,sx,sy,w,h)
 end})
 assert(checked)
 print("PASS: legacy Linux fallback and bounded popup blit")
+local voyage=open("KindleVoyage",1072,1448)
+local events,blocked,rtl={},false,false
+local reader={paintTo=function() end,onGesture=function(_,g)
+    assert(g.ges=="swipe" and g.pos.x==636 and g.pos.y==848)
+    table.insert(events,g.direction)
+    return true
+end}
+local top=reader
+function native:getTopmostVisibleWidget() return top end
+voyage:pageKeys(reader,function() return blocked end,function() return rtl end)
+voyage.ui:show(reader)
+local function press(key) return reader:onKeyPress{key=key} end
+assert(press("LPgFwd") and press("LPgBack"))
+rtl=true
+assert(press("RPgFwd") and press("RPgBack"))
+blocked=true
+press("LPgFwd")
+blocked=false;top={}
+press("LPgFwd")
+assert(not press("Other") and table.concat(events,",")=="west,east,east,west")
+local function delay(model,low)
+    local scheduled
+    local device={model=model,kiosMemory={sample=function() end,available=500*1024,low=low}}
+    local cache=dofile("ahead83.lua").new({scheduleIn=function(_,dt) scheduled=dt end},device,
+        {},{},{},{},function() return 2 end)
+    cache:plan(1,"a")
+    return scheduled
+end
+assert(not delay("KindleVoyage") and not delay("KindlePaperWhite3"))
+assert(delay("KindlePaperWhite4")==1 and delay("KindlePaperWhite5")==.38)
+assert(not delay("KindlePaperWhite5SE",true))
+print("PASS: KV page keys, RTL, menu guards and PW3/4/5 prefetch limits")

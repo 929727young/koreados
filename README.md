@@ -2,9 +2,9 @@
 
 **让 Kindle 成为一台更好用的本地阅读设备。**
 
-> **KPW3 等机型 · 测试中**　[下载多机型测试版 02](https://github.com/929727young/koreados/releases/tag/v9.3.4-multi-testing02) · [安装与回退](experimental/README.md)
+> **通用安装器 01 · 测试中**　[查看发行说明](https://github.com/929727young/koreados/releases/tag/v9.3.4-universal01) · [安装与回退](experimental/README.md)
 >
-> 面向 Paperwhite 3、4、5、5 SE 和 Basic 4、5。已通过电脑模拟测试，尚未完成真机验证。请勿使用 PW6 全量安装脚本。
+> 首次安装可下载 [KOReadOS-Install.sh](https://github.com/929727young/koreados/releases/download/v9.3.4-universal01/KOReadOS-Install.sh)，自动识别 KV、KPW3、KPW4、KPW5 / SE、Basic 4 / 5 和 PW6。已通过电脑模拟，通用安装器尚待真机验证。
 
 KOReadOS 是为越狱 Kindle 设计的中文阅读桌面，主要在 Paperwhite 第 12 代（PW6）上开发和测试。从原生图书馆打开，用手机整理书库，读 EPUB 和 MOBI 漫画，再从日历或摘录回到书里。它使用设备上已有的 KOReader 运行环境，保留原生首页和手动启动方式。
 
@@ -69,13 +69,17 @@ KOReadOS 从原生图书馆启动，直接加载自己的桌面和阅读入口�
 
 ## 安装指南
 
+**首次安装只需一个文件。** 确认越狱后能从图书馆运行 .sh，KOReader 正常，设备密码锁关闭。备份后把 [KOReadOS-Install.sh](https://github.com/929727young/koreados/releases/download/v9.3.4-universal01/KOReadOS-Install.sh) 复制到 documents，至少留 150 MiB 空间。弹出拔线，点「KOReadOS Install (Testing)」。[查看检查、回滚与故障排查](docs/Installation.md#通用安装器)
+
+已有安装请勿重复运行。以下为分机型备用下载。
+
 | 我的设备 | 应该下载什么 | 安装方式 |
 | --- | --- | --- |
 | Paperwhite 6（第 12 代） | [9.3.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1) | 首次安装按下方步骤操作 |
-| KPW3、PW4、PW5 / SE、Basic 4 / 5 | [多机型测试版 02 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.4-multi-testing02/KOReadOS-9.3.4-KPW3-multi-testing02.zip) | **测试中**，按[独立安装指南](experimental/README.md)手动复制 |
+| KV、KPW3、KPW4、KPW5 / SE、Basic 4 / 5 | [多机型测试版 03 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.4-universal01/KOReadOS-9.3.4-multi-testing03.zip) | **测试中**，按[独立安装指南](experimental/README.md)手动复制 |
 | 其他机型或型号不确定 | 暂不安装 | 请先核实机型，不能只看屏幕尺寸 |
 
-**多机型测试版**运行时请勿连接电脑，先返回原生首页再用 USB。旧内核可能无法使用手机网页传书和云同步。KPW3 关闭后台预读。
+**多机型测试版**运行时请勿连接电脑，先返回原生首页再用 USB。旧内核可能无法使用手机网页传书和云同步。KV、KPW3 关闭后台预读，KPW4 限制为单页。KV 支持压感键翻页，KPW5 / SE 保留暖光和自适应预读。
 
 **以下步骤仅适用于 PW6。** 开发机固件 5.20.1，竖屏 1272 × 1696。安装器不识别机型，其他机型请勿试装。请先完成 Vera 越狱和 Hotfix，确认能从图书馆运行 .sh、Kindle 版 KOReader 能正常启动并退出，设备密码锁已关闭。先备份书库、随书 .sdr、KOReader 历史和已有 KIOS 目录。
 
@@ -116,11 +120,11 @@ KOReadOS 从原生图书馆启动，直接加载自己的桌面和阅读入口�
 
 ## 版本选择
 
-PW6 首次安装推荐 **[9.3.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1)**，旧手动版升级可直接用同页的 `-PW6.zip` 原位合并。多机型测试版单独安装，不与 PW6 版混装。
+PW6 独立安装包为 **[9.3.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1)**，旧手动版升级可直接用同页的 `-PW6.zip` 原位合并。多机型测试版单独安装，不与 PW6 版混装。
 
 | 版本与下载 | 主要功能 | 适合谁 |
 | --- | --- | --- |
-| **[多机型 02（测试中）](https://github.com/929727young/koreados/releases/tag/v9.3.4-multi-testing02)** | 屏幕与触控适配、旧内核书架、异常退出恢复。仅支持手动安装 | KPW3、PW4、PW5 / SE、Basic 4 / 5 测试用户 |
+| **[通用安装器 01（测试中）](https://github.com/929727young/koreados/releases/tag/v9.3.4-universal01)** | 屏幕与触控适配、旧内核书架、异常退出恢复。首次安装自动选包，另有手动 ZIP | KV、KPW3、KPW4、KPW5 / SE、Basic 4 / 5 测试用户 |
 | **[9.3.4 Full 1（PW6 推荐）](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1)** | 现代状态栏与统一圆角 UI、PW6 滑动/斜滑优化、新版 EPUB 菜单与滚轮快滑目录、首页隐藏漫画、取消划线与摘录预览不改进度、纯内存双页预读、自动+手动兜底独立 USB | PW6 新用户，旧手动版请用 ZIP 升级 |
 | [9.1.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.1.4-full1) | 9.1.4 基础版 + 内含独立 USB 组件、自动校验和首次启动 | 保留经典 9.1.4 交互的用户 |
 | [9.1.4 · 标准版](https://github.com/929727young/koreados/releases/tag/v9.1.4-preview1) | 内存面板、阅读缓存清理，沿用旧数据目录 | 对比 9.1.4 标准版 |
