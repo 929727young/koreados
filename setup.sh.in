@@ -1,0 +1,56 @@
+#!/bin/sh
+# Name: koreados Setup
+# Author: koreados
+# DontUseFBInk
+set -eu
+unset LD_PRELOAD KPPMOD_FRAMEWORK_PRELOAD LD_LIBRARY_PATH
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+umask 077
+say() {
+    printf '%s\n' "$1"
+    eips 2 8 "koreados: $1                         " 2>/dev/null || :
+}
+fail() { say "$1"; exit 1; }
+cd /mnt/us || fail "Cannot open user storage"
+src=documents/koreados-Setup.sh
+[ -f "$src" ] && [ ! -L "$src" ] && [ ! -L documents ] || fail "Keep original setup filename"
+[ -x koreader/luajit ] && [ -s koreader/reader.lua ] || fail "KOReader required"
+[ ! -f /var/local/system/userpasswdenabled ] || fail "Device passcode not supported"
+fresh() {
+    for x in KIOS documents/KIOS.sh PW6Lab/AUTO_HOME.txt; do
+        if [ -e "$x" ] || [ -L "$x" ]; then fail "Existing install - no changes"; fi
+    done
+}
+fresh
+for cmd in mktemp tail unzip sha256sum mv; do
+    command -v "$cmd" >/dev/null || fail "Missing tool - use ZIP"
+done
+if command -v base64 >/dev/null; then decoder=base64
+elif command -v openssl >/dev/null; then decoder=openssl
+else fail "Missing decoder - use ZIP"; fi
+stage=$(mktemp -d .koreados-setup.XXXXXX) || fail "Cannot create staging folder"
+case "$stage" in .koreados-setup.??????) ;; *) fail "Invalid stage" ;; esac
+cleanup() { rm -rf "$stage"; }
+trap cleanup EXIT
+trap 'exit 1' HUP TERM INT
+say "Checking files..."
+decode() {
+    if [ "$decoder" = base64 ]; then base64 -d; else openssl enc -d -base64; fi
+}
+tail -n +@LINE@ "$src" | decode > "$stage/package.zip" || fail "Incomplete setup file"
+printf '%s  %s\n' '@ZIP@' "$stage/package.zip" | sha256sum -c - >/dev/null || fail "Bad checksum - download again"
+unzip -q "$stage/package.zip" -d "$stage" || fail "Extraction failed - use ZIP"
+(
+    cd "$stage" || exit 1
+    sha256sum -c - <<'KOREADOS_HASHES'
+@HASHES@
+KOREADOS_HASHES
+) >/dev/null || fail "Incomplete extraction"
+chmod +x "$stage/KIOS/BookArt/shelf" "$stage/KIOS/BookArt/run.sh" "$stage/KIOS/reader-v4/pwcloud63" "$stage/KIOS/phone/receive" "$stage/documents/KIOS.sh" 2>/dev/null || :
+fresh
+mv "$stage/KIOS" KIOS || fail "Cannot install - use ZIP"
+if ! mv "$stage/documents/KIOS.sh" documents/KIOS.sh; then
+    fail "Copy KIOS.sh from ZIP"
+fi
+say "Installed - open koreados"
+exit 0
