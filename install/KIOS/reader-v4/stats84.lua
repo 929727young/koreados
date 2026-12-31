@@ -1,0 +1,127 @@
+-- Local daily totals. Count only on transitions and gestures, with no timer.
+return function(root,now)
+    local json=require("dkjson")
+    local sync=dofile(root.."/sync41.lua")
+    local lfs=require("libs/libkoreader-lfs")
+    local file=root.."/reading84.json"
+    local S={days={},recent={},blocks={}}
+    now=now or os.time
+    local function key(t) return os.date("%Y-%m-%d",t) end
+    local function validPath(p)
+        return type(p)=="string" and (p:match("^/mnt/us/book/") or p:match("^/mnt/us/documents/"))
+            and not p:find("/%.") and not p:find("[%c\\]") and not p:find("//",1,true)
+            and (p:lower():match("%.epub$") or p:lower():match("%.mobi$"))
+    end
+    local f,_,code=io.open(file,"rb")
+    if f then
+        local data=f:read("*a");f:close()
+        local ok=pcall(function()
+            local obj,pos=json.decode(data)
+            assert(type(obj)=="table" and type(obj.days)=="table" and type(obj.recent)=="table" and not data:sub(pos):find("%S"))
+            for k,v in pairs(obj.days) do
+                assert(k:match("^%d%d%d%d%-%d%d%-%d%d$") and type(v.seconds)=="number" and v.seconds>=0 and type(v.turns)=="number" and v.turns>=0)
+            end
+            for _,v in ipairs(obj.recent) do assert(validPath(v.Path) and type(v.Pct)=="number") end
+            S.days=obj.days;S.recent=obj.recent
+        end)
+        S.bad=not ok
+    elseif code and code~=2 then S.bad=true end
+    local function day(k)
+        S.days[k]=S.days[k] or {seconds=0,turns=0}
+        return S.days[k]
+    end
+    local function save()
+        if S.bad then return end
+        local ok,wrote=pcall(function()
+            local limit=key(now()-90*86400)
+            for k in pairs(S.days) do if k<limit then S.days[k]=nil end end
+            return sync.atomic_write(file,json.encode{days=S.days,recent=S.recent})
+        end)
+        S.writeError=not (ok and wrote)
+    end
+    local function settle(t)
+        local from=S.start
+        if not from or t<=from then return end
+        local stop=math.min(from+180,t)
+        local a,b=key(from),key(stop)
+        local n=stop-from
+        if a~=b then
+            local d=os.date("*t",stop)
+            local after=math.min(n,d.hour*3600+d.min*60+d.sec)
+            day(b).seconds=day(b).seconds+after;n=n-after
+        end
+        day(a).seconds=day(a).seconds+n
+    end
+    function S:begin(path,pct)
+        if not validPath(path) then return end
+        for i=#self.recent,1,-1 do if self.recent[i].Path==path then table.remove(self.recent,i) end end
+        self.current={Path=path,Pct=pct}
+        table.insert(self.recent,1,self.current)
+        while #self.recent>12 do table.remove(self.recent) end
+        self.blocks={};self.start=now();self.saved=self.start
+    end
+    function S:block(reason,blocked)
+        if not self.current or (self.blocks[reason]==true)==blocked then return end
+        local t=now()
+        settle(t)
+        self.blocks[reason]=blocked or nil
+        self.start=not next(self.blocks) and t or nil
+        if reason=="sleep" and blocked then save() end
+    end
+    function S:touch(turn,pct)
+        if not self.current then return end
+        local t=now()
+        if pct then self.current.Pct=pct end
+        if not self.start then return end
+        settle(t);self.start=t
+        if turn then
+            local v=day(key(t));v.turns=v.turns+1
+        end
+        if t-self.saved>=120 then save();self.saved=t end
+    end
+    function S:finish(pct)
+        if not self.current then return end
+        if pct then self.current.Pct=pct end
+        settle(now());self.current=nil;self.start=nil;self.blocks={}
+        save()
+    end
+    function S:move(old,new)
+        for _,v in ipairs(self.recent) do if v.Path==old and validPath(new) then v.Path=new;save();return end end
+    end
+    function S:week()
+        local result,total,peak={},0,1
+        local d=os.date("*t",now());d.hour=12;d.min=0;d.sec=0;d.isdst=nil
+        local noon=os.time(d)
+        for i=1,7 do
+            local t=noon-(7-i)*86400
+            local v=self.days[key(t)] or {}
+            local sec=v.seconds or 0
+            result[i]={label=i==7 and "今天" or os.date("%m/%d",t),seconds=sec,turns=v.turns or 0}
+            total=total+sec;peak=math.max(peak,sec)
+        end
+        return result,total,peak
+    end
+    function S:books(shelf)
+        local rows,seen,map={},{},{}
+        for _,r in ipairs(shelf) do map[r.Path]=r end
+        local function add(r)
+            if not seen[r.Path] and #rows<5 then seen[r.Path]=true;rows[#rows+1]=r end
+        end
+        for _,v in ipairs(self.recent) do
+            if #rows==5 then break end
+            local row=map[v.Path]
+            if row then
+                if (row.Pct or -1)<0 then row.Pct=v.Pct end
+                add(row)
+            elseif lfs.symlinkattributes(v.Path,"mode")=="file" then
+                add{Path=v.Path,Pct=v.Pct,format=v.Path:lower():match("%.mobi$") and "MOBI" or nil}
+            end
+        end
+        for _,r in ipairs(shelf) do
+            if #rows==5 then break end
+            if (r.Rank or 0)>0 then add(r) end
+        end
+        return rows
+    end
+    return S
+end
