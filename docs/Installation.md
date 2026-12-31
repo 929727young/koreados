@@ -2,9 +2,46 @@
 
 [项目首页](../README.md) · [首次安装](#安装前准备) · [常见问题](#常见问题与排查) · [升级与卸载](#升级回退与卸载)
 
+## 先按机型选包
+
+- **PW6（Paperwhite 第 12 代）**　使用 [9.3.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1)，继续阅读下方 PW6 安装前准备。
+- **KPW3、PW4、PW5 / SE、Basic 4 / 5（测试中）**　下载[多机型测试版 02](https://github.com/929727young/koreados/releases/tag/v9.3.4-multi-testing02)，只按下一节手动安装。以上机型均待真机验证。
+- 其他机型请暂缓安装。型号不明时请先在原生设置中核对设备信息，或查看 KOReader 识别的型号。
+
+## 多机型测试版 02（测试中）
+
+1. 确认越狱环境可从原生图书馆启动 .sh，已关闭设备密码锁，匹配机型和固件的 [KOReader](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices) 能在竖屏正常启动和退出。有开机自启的设备请勿试装。
+2. 备份电子书、随书 .sdr、KOReader 历史和原有 KIOS 文件。若已装其他版本，先将 KIOS 文件夹与 documents/KIOS.sh 移到电脑保存，不要覆盖混装。
+3. 在电脑下载 [测试 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.4-multi-testing02/KOReadOS-9.3.4-KPW3-multi-testing02.zip) 和 [SHA256 校验文件](https://github.com/929727young/koreados/releases/download/v9.3.4-multi-testing02/KOReadOS-9.3.4-KPW3-multi-testing02.zip.sha256)。在下载目录运行下方命令，将结果与校验文件首列对照，一致后再解压。不要使用 GitHub 自动生成的 Source code 压缩包。
+4. 将 KIOS 文件夹复制到 Kindle 根目录，将 KIOS.sh 单独复制到现有 documents 文件夹。保留原有 documents 和 koreader，向 book 文件夹放一本小 EPUB 测试。
+
+```powershell
+Get-FileHash .\KOReadOS-9.3.4-KPW3-multi-testing02.zip -Algorithm SHA256
+```
+
+```text
+Kindle 根目录
+├── KIOS/
+│   ├── BookArt/
+│   └── reader-v4/
+├── documents/
+│   └── KIOS.sh
+├── koreader/
+└── book/
+    └── 测试.epub
+```
+
+安全弹出并拔线，在原生图书馆点「KOReadOS 测试中」。先试开书、翻页和退出后续读。**运行期间不要接电脑。** 需要 USB 时，从控制中心长按「返回 Kindle」，确认原生首页可操作后再插线。Linux 低于 3.2 或内核版本未知时禁用网页传书与云同步。
+
+若启动失败，请勿尝试下方的 PW6 脚本。按[测试版回退说明](../experimental/README.md#首测与回退)恢复备份。反馈时附机型、固件、KOReader 版本及脱敏后的日志片段。
+
+---
+
+**从这里开始仅介绍 PW6 版。**
+
 ## 安装前准备
 
-**先确认机型。** 本预览版仅面向已越狱的 **Kindle Paperwhite 第 12 代（PW6）**，开发机固件 `5.20.1`，竖屏分辨率 `1272 × 1696`。安装脚本**不会**自动识别硬件代际，也尚未在第二台实机完成验证，其他机型请勿试装。
+**先确认机型。** 下方全量安装脚本仅面向已越狱的 **Kindle Paperwhite 第 12 代（PW6）**，开发机固件 `5.20.1`，竖屏分辨率 `1272 × 1696`。安装脚本**不会**自动识别硬件代际，也尚未在第二台实机完成验证，其他机型请勿试装。
 
 ### 1. 必备条件自查清单
 
