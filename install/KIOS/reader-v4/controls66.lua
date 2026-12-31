@@ -45,7 +45,7 @@ return function(device,root)
         return code=="" and "尚未同步" or (label or code).."   "..os.date("%m/%d %H:%M",when)
     end
     function panel:apply()
-        if self.usb or self.reading or (not auto and not self.manual) then return end
+        if self.usb or self.endTransfer or self.reading or (not auto and not self.manual) then return end
         local pending=io.open(root.."/pending60.json","rb")
         if pending then pending:close(); os.execute(worker.." apply >/dev/null 2>&1") end
     end
@@ -63,7 +63,7 @@ return function(device,root)
     end
     function panel:sync(reason)
         local manual=reason=="manual" or reason=="device" or reason=="cloud"
-        if self.usb or asleep or (not manual and not auto) then return end
+        if self.usb or self.endTransfer or asleep or (not manual and not auto) then return end
         local connected=linked()
         if not connected then wasUp=false; tip="离线，联网后同步";return end
         if not manual and level()<20 and not get(function() return power:isCharging() end,false) then
@@ -203,7 +203,7 @@ return function(device,root)
         elseif powerPage then
             label(b,"‹  返回",143,130,20)
             label(b,"电源",636,130,24)
-            label(b,"KIOS  9.0",1098,130,15,nil,230)
+            label(b,"KIOS  9.1",1098,130,15,nil,230)
             label(b,"自动休眠由 Kindle 系统管理",636,226,21)
             if warning~="" then label(b,warning,636,290,18)
             elseif self.lastWakeMs then label(b,"上次唤醒后界面响应  "..self.lastWakeMs.." ms",636,290,16) end

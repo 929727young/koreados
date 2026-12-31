@@ -49,11 +49,10 @@ return function(root,now)
     local function save()
         if S.bad then return end
         local ok,wrote=pcall(function()
-            local limit=key(now()-90*86400)
-            for k in pairs(S.days) do if k<limit then S.days[k]=nil end end
             return sync.atomic_write(file,json.encode{days=S.days,recent=S.recent})
         end)
         S.writeError=not (ok and wrote)
+        return not S.writeError
     end
     local function settle(t)
         local from=S.start
@@ -102,24 +101,33 @@ return function(root,now)
         save()
     end
     function S:move(old,new)
-        if old==new or not validPath(new) then return end
-        local changed=false
+        if old==new or not validPath(new) then return true end
+        if self.bad then return false end
+        local recent,days={},{}
         for _,v in ipairs(self.recent) do
-            if v.Path==old then v.Path=new;changed=true end
+            if v.Path==old then recent[#recent+1]=v;v.Path=new end
         end
         for _,v in pairs(self.days) do
             local r=v.books and v.books[old]
             if r then
+                days[#days+1]={v.books,r,v.books[new]}
                 local dest=v.books[new] or {seconds=0,turns=0}
-                dest.seconds=dest.seconds+r.seconds;dest.turns=dest.turns+r.turns
-                v.books[old]=nil;v.books[new]=dest;changed=true
+                v.books[old]=nil
+                v.books[new]={seconds=dest.seconds+r.seconds,turns=dest.turns+r.turns}
             end
         end
-        if changed then save() end
+        if (#recent==0 and #days==0) or save() then return true end
+        for _,r in ipairs(recent) do r.Path=old end
+        for _,d in ipairs(days) do d[1][old],d[1][new]=d[2],d[3] end
+        return false
     end
     function S:date()
         local t=now()
-        return key(t),key(t-90*86400)
+        local earliest=key(t-90*86400)
+        for k in pairs(self.days) do
+            if k<earliest and k>="1970-01-01" then earliest=k end
+        end
+        return key(t),earliest
     end
     function S:week()
         local result,total,peak={},0,1

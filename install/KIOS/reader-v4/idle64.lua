@@ -8,6 +8,7 @@ return function(root,device,controls,UI)
         if stopped or device.screen_saver_mode then return end
         quiet=true
         controls:quiet()
+        if controls.care then controls.care:idleLog() end
         if controls.book then pcall(controls.book.save,controls.book,false) end
         if controls.saveComic then controls.saveComic() end
         if controls.endTransfer then UI:scheduleIn(120,stopReceiver) end

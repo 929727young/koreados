@@ -150,6 +150,13 @@ return function(root,device,desk,controls,open,text)
             end
         end
     end
+    local phoneManager
+    function fm:remote(c)
+        if not phoneManager then
+            phoneManager=dofile(root.."/phone91.lua")(root,sync,controls,media,cmd,updateHistoryPath)
+        end
+        return phoneManager(c)
+    end
     local function migrateBookMeta(oldPath,newPath)
         if controls.stats then controls.stats:move(oldPath,newPath) end
         local ok=true
@@ -730,10 +737,14 @@ return function(root,device,desk,controls,open,text)
         if count>0 then b:paintRoundedRect(988,107,226,94,black,17) end
         text(b,count>0 and "操作" or "图书馆",1100,154,21,213,count>0 and white or black)
         local canMkdir=(path~="" and mode~="bin" and path~=books.."/Downloads")
-        local subMax=canMkdir and 640 or 940
-        local subX=canMkdir and 382 or 530
-        text(b,msg~="" and msg or (mode=="bin" and ("共 "..#items.." 本 · 点书名还原，勾选可批量操作") or path=="" and "本机存储 · 长按空白可新建" or path:sub(8)),subX,268,17,subMax)
-        if canMkdir then
+        local care=mode=="bin" and controls.care
+        local subMax=(canMkdir or care) and 640 or 940
+        local subX=(canMkdir or care) and 382 or 530
+        text(b,msg~="" and msg or (mode=="bin" and ("共 "..#items.." 本 · "..(care and (care.trash and "满 7 天自动清理" or "仅手动清理") or "点书名还原，勾选可批量操作")) or path=="" and "本机存储 · 长按空白可新建" or path:sub(8)),subX,268,17,subMax)
+        if care then
+            b:paintBorder(734,232,276,70,2,black,16)
+            text(b,"维护设置",872,268,16,264)
+        elseif canMkdir then
             b:paintBorder(734,232,276,70,2,black,16)
             text(b,"+ 新建文件夹",872,268,16,264)
         end
@@ -799,7 +810,9 @@ return function(root,device,desk,controls,open,text)
             elseif x>=980 then if count>0 then actions() else finish() end end
         elseif tap and y<340 then
             local canMkdir=(path~="" and mode~="bin" and path~=books.."/Downloads")
-            if canMkdir and x>=730 and x<1022 then
+            if mode=="bin" and controls.care and x>=730 and x<1022 then
+                controls.care:show()
+            elseif canMkdir and x>=730 and x<1022 then
                 askMkdir(path,function(ok,res)
                     if ok then scan();msg="已新建文件夹" else msg=res or "创建失败" end
                     redraw()

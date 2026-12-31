@@ -1,9 +1,9 @@
-return function(desk,controls,open,text,title,root)
+return function(desk,controls,open,text,title,root,jackets)
     local UI=require("ui/uimanager")
     local BB=require("ffi/blitbuffer")
     local N=controls.notes
     local home={active=true}
-    local card=dofile(root.."/excerpts68.lua")(N,text,title)
+    local card=dofile(root.."/excerpts68.lua")(N,text,title,jackets)
     local path,index,star,msg=nil,1,false,""
     local full,part
     local list={}
@@ -58,7 +58,9 @@ return function(desk,controls,open,text,title,root)
         list={}
         for _,v in ipairs(all) do if not star or v.star then list[#list+1]=v end end
         index=math.min(index,math.max(1,#list))
-        text(b,"‹  摘录",139,151,21);text(b,title{Path=path},630,151,23,700)
+        text(b,"‹  摘录",139,151,21)
+        jackets:paint(b,path,314,146,78,112)
+        text(b,title{Path=path},650,151,22,562)
         text(b,star and "查看全部" or "只看收藏",1116,151,18)
         line(b,224)
         local v=list[index]
@@ -77,7 +79,8 @@ return function(desk,controls,open,text,title,root)
     function home:paint(b)
         if full then
             text(b,"‹  返回摘录",179,148,20)
-            text(b,title{Path=path},780,148,23,780)
+            jackets:paint(b,path,409,138,74,106)
+            text(b,title{Path=path},824,148,22,708)
             line(b,212)
             for j=1,17 do
                 local t=full[(part-1)*17+j]

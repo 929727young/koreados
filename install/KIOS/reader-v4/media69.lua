@@ -67,6 +67,12 @@ return function(root,sync,base)
         return true
     end
     local function side(p) return (p:gsub("%.[^./]+$",".sdr")) end
+    -- The foreground manager moves KIOS state in the same transaction.
+    function M:relocate(src,dst)
+        if not allowed(src) or not allowed(dst) or src==dst or
+            src:match("%.[^./]+$")~=dst:match("%.[^./]+$") then return false,"位置不可用" end
+        return pair(src,dst,side(src),side(dst))
+    end
     function M:mkdir(parent,rawName)
         if not inBase(parent) or mode(parent)~="directory" then return false,"当前目录不可用" end
         if parent==base.."/book/Downloads" then return false,"暂不支持在此新建" end

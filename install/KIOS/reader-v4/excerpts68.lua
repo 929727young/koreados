@@ -1,4 +1,4 @@
-return function(N,text,title)
+return function(N,text,title,jackets)
     local BB=require("ffi/blitbuffer")
     local Font=require("ui/font")
     local Text=require("ui/widget/textwidget")
@@ -18,10 +18,7 @@ return function(N,text,title)
         return true
     end
     local function folderRow(b,row,y)
-        local c=BB.COLOR_BLACK
-        b:paintRoundedRect(69,y+50,93,68,c,9)
-        b:paintRoundedRect(69,y+36,46,30,c,8)
-        b:paintRect(77,y+62,77,4,BB.COLOR_WHITE)
+        if jackets then jackets:paint(b,row.Path,112,y+73,102,134) end
         left(b,title(row),196,y+46,22,738)
         local info=#row.items.." 条摘录   ·   "..row.notes.." 条摘要   ·   "..row.stars.." 条收藏"
         if row.duplicate then info=(row.Path:match("(.+)/[^/]+$") or ""):gsub("^/mnt/us/","").."   ·   "..info end
@@ -40,7 +37,8 @@ return function(N,text,title)
                 end
             end
             left(b,"‹  全部书籍",58,330,18,245)
-            text(b,title{Path=self.folder}.."  ·  "..#rows.." 条",618,330,19,610)
+            if jackets then jackets:paint(b,self.folder,361,315,64,92) end
+            text(b,title{Path=self.folder}.."  ·  "..#rows.." 条",663,325,18,499)
         else
             local names={}
             for path,items in pairs(N.data) do

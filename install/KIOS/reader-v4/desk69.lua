@@ -10,6 +10,7 @@ return function(device,open,controls,root)
         covers_fullscreen=true,dimen=require("ui/geometry"):new{x=0,y=0,w=W,h=H}}
     controls.stats=dofile(root.."/stats84.lua")(root)
     local dashboard,find,calendar
+    local jackets=dofile(root.."/covers91.lua")()
     local catalog=dofile(root.."/catalog90.lua")
     local books,rows,cache={}, {}, {}
     local loaded,tab,page,folder,notice=false,1,1,"",""
@@ -34,6 +35,8 @@ return function(device,open,controls,root)
     local grid
     local function per() return grid.on and 6 or 9 end
     local function pages() return math.max(1,math.ceil(#rows/per())) end
+    local care=dofile(root.."/maintenance91.lua")(root,dofile(root.."/sync41.lua"),UI,device,controls,desk,text)
+    controls.care=care
     local files=dofile(root.."/files69.lua")(root,device,desk,controls,open,text)
     local download=dofile(root.."/download69.lua")(root,desk,text,files)
     local comic,mobiThumb=dofile(root.."/comic69.lua")(root,device,controls,desk,text)
@@ -196,6 +199,7 @@ return function(device,open,controls,root)
         end)
         if ok then
             books=list; loaded=true; notice=""
+            jackets:set(books)
             if find then find:set(books) end
         else print("[desk] shelf",list); notice="读取失败，请刷新" end
         rebuild()
@@ -259,6 +263,7 @@ return function(device,open,controls,root)
         return thumb(r,big)
     end)
     local function clear()
+        jackets:clear()
         grid:reset()
         for _,v in pairs(cache) do if v then v:free() end end
         cache={}
@@ -266,6 +271,39 @@ return function(device,open,controls,root)
     local function redraw() UI:setDirty(desk,"ui") end
     local marker="/var/tmp/pw6lab-reader.lock/transfer"
     local base=marker
+    local transferChanged=false
+    local function service()
+        if not phone then return end
+        local key=state.Key
+        local fast=false
+        if key and not device.screen_saver_mode then
+            local prefix=marker.."."..key
+            local f=io.open(prefix..".req","rb")
+            if f then
+                local data=f:read(65537);f:close()
+                local ok,r=pcall(json.decode,data or "")
+                local claimed=os.rename(prefix..".req",prefix..".work")
+                if claimed and ok and type(r)=="table" and r.Key==key and type(r.Request)=="string"
+                    and #r.Request==16 and r.Request:match("^%x+$") and type(r.Cmd)=="table"
+                    and lfs.symlinkattributes(marker,"mode")=="file" then
+                    fast=true;controls.activity()
+                    local done,success,message,items=pcall(files.remote,files,r.Cmd)
+                    if not done then success=false;message="操作未完成，请刷新核对文件" end
+                    if success and r.Cmd.Op~="bin" and r.Cmd.Op~="reserve" then transferChanged=true end
+                    local reply={Request=r.Request,OK=success==true,Message=message or "",Items=items}
+                    local sync=dofile(root.."/sync41.lua")
+                    pcall(function()sync.atomic_write(prefix..".res",json.encode(reply)) end)
+                end
+                if claimed then os.remove(prefix..".work") end
+            end
+        end
+        if phone then UI:scheduleIn(fast and .14 or .48,service) end
+    end
+    local function reloadTransfer()
+        if transferChanged then
+            clear();home:reset(true);desk:load();transferChanged=false
+        end
+    end
     local function poll(checkOnly)
         if not phone then return end
         local f=io.open(base..".json","r")
@@ -276,22 +314,34 @@ return function(device,open,controls,root)
         local s=data and live and json.decode(data)
         if type(s)=="table" and type(s.Key)=="string" and s.Key:match("^%x+$") and type(s.IP)=="string" and s.IP:match("^%d+%.%d+%.%d+%.%d+$") then
             os.execute("touch -c "..marker)
-            if state.Busy or s.Busy or (state.Count and s.Count~=state.Count) then controls.activity() end
+            if state.Busy or s.Busy or s.Seq~=state.Seq or (state.Count and s.Count~=state.Count) then controls.activity() end
+            if (s.Count or 0)>0 or (s.Changes or 0)>0 then transferChanged=true end
             controls.transferBusy=s.Busy==true
-            if data~=state.raw then s.raw=data; state=s; redraw() end
+            if data~=state.raw then
+                local repaint=false
+                for _,k in ipairs({"IP","Key","Busy","Action","Count","Last","Error","Percent","Changes"}) do
+                    if state[k]~=s[k] then repaint=true;break end
+                end
+                s.raw=data;state=s
+                if repaint then redraw() end
+            end
             misses=0
         else
             misses=misses+1
             if misses>=6 then
-                desk:stop(); notice="请检查热点连接"; redraw(); UI:show(require("ui/widget/infomessage"):new{text="传书未启动，请让 Kindle 连接手机热点或 Wi-Fi 后重试。"}); return
+                desk:stop();reloadTransfer(); notice="请检查热点连接"; redraw(); UI:show(require("ui/widget/infomessage"):new{text="传书未启动，请让 Kindle 连接手机热点或 Wi-Fi 后重试。"}); return
             end
         end
         if checkOnly~=true then UI:scheduleIn(2,poll) end
     end
     function desk:stop()
-        UI:unschedule(poll)
+        care:stop()
+        UI:unschedule(poll);UI:unschedule(service)
         if phone then
             os.remove(marker)
+            if state.Key then
+                for _,suffix in ipairs({".req",".res",".work"}) do os.remove(marker.."."..state.Key..suffix) end
+            end
             phone=false;controls.transferBusy=false;controls.endTransfer=nil
             if qr then qr=nil end
             url=nil
@@ -301,42 +351,51 @@ return function(device,open,controls,root)
     local transferSince
     local receiver="/mnt/us/KIOS/phone/receive"
     local function start(forComic)
+        if controls.syncBusy and controls:syncBusy() then notice="同步中，请稍后开启传书";redraw();return end
         if lfs.attributes(receiver,"mode")~="file" then
             UI:show(require("ui/widget/infomessage"):new{text="传书组件缺失，请完整复制 KIOS 文件夹。"})
             return
         end
-        os.remove(base..".json")
         receivingComic=forComic==true
         transferSince=os.time()
         local live=io.open(marker,"r")
         if live then live:close();notice="传书已在运行";redraw();return end
+        os.remove(base..".json")
         local f=io.open(marker,"w")
         if not f then notice="无法启动传书";redraw();return end
         f:close()
-        phone,state,misses=true,{},0
-        controls.endTransfer=function() desk:stop();notice="闲置已结束传书";redraw() end
+        phone,state,misses=true,{},0;transferChanged=false
+        controls.endTransfer=function()
+            poll(true)
+            if not phone or controls.transferBusy then return end
+            desk:stop();reloadTransfer();notice="闲置已结束传书";redraw()
+        end
         os.execute("chmod +x "..receiver.." 2>/dev/null")
         os.execute(receiver..(receivingComic and " comic" or " book").." </dev/null >/dev/null 2>&1 &")
         controls.activity()
-        UI:scheduleIn(1,poll)
+        UI:scheduleIn(1,poll);UI:scheduleIn(1.1,service)
         redraw()
     end
     local function finish()
         poll(true)
         if not phone or controls.transferBusy then return end
         desk:stop()
-        if receivingComic then tab,page,folder=4,1,download.inbox else tab,page,folder=3,1,"" end
+        if receivingComic then tab,page,folder=4,1,download.inbox
+        elseif (state.Count or 0)>0 then tab,page,folder=3,1,"" end
         if not receivingComic and state.Count and state.Count>0 then
-            if state.Dir~="Downloads" and type(state.Dir)=="string" and not state.Dir:find("..",1,true) then
+            if state.SavedTo=="documents" or type(state.SavedTo)=="string" and state.SavedTo:match("^documents/") then
+                local loc="/mnt/us/"..state.SavedTo
+                if libraryLocation(4,loc) then tab,folder=4,loc end
+            elseif state.Dir~="Downloads" and type(state.Dir)=="string" and not state.Dir:find("..",1,true) then
                 tab,folder=2,"book/"..(state.Dir~="" and state.Dir.."/" or "")
             elseif state.Media then
                 tab,folder=4,download.inbox
             end
         end
         local summary=receivingComic and download:organize(transferSince)
-        clear(); desk:load();notice=summary or "";redraw()
+        clear();home:reset(true);desk:load();transferChanged=false;notice=summary or ((state.Changes or 0)>0 and "书库已更新" or "");redraw()
     end
-    home=dofile(root.."/home68.lua")(desk,controls,open,text,title,root)
+    home=dofile(root.."/home68.lua")(desk,controls,open,text,title,root,jackets)
     local function navigate(active)
         find=nil;calendar=nil
         home.active=active;home:reset();clear()
@@ -524,7 +583,7 @@ return function(device,open,controls,root)
             return
         end
         if phone then
-            text(b,receivingComic and "手机传入漫画" or "手机传书",636,170,36)
+            text(b,receivingComic and "传入漫画与整理文件" or "手机传书与文件管理",636,170,36)
             if state.IP then
                 local link="http://"..state.IP..":8088/"..state.Key
                 if url~=link then
@@ -543,14 +602,17 @@ return function(device,open,controls,root)
                     end
                 end
                 text(b,link,636,1040,21)
-                text(b,"已接收 "..(state.Count or 0).." 本    "..(state.Busy and (state.Percent or 0).."%" or ""),636,1160,22)
+                local progress="已接收 "..(state.Count or 0).." 本  ·  已整理 "..(state.Changes or 0).." 项"
+                if state.Busy then progress=state.Action=="上传" and ("正在接收  "..(state.Percent or 0).."%") or (state.Action or "处理中").."…" end
+                text(b,progress,636,1160,22)
                 text(b,state.Error~="" and state.Error or state.Last or "",636,1240,18)
             else text(b,"正在获取传书地址…",636,600,25) end
-            text(b,"无需密码，请仅在可信热点使用",636,1360,19)
+            text(b,"扫码可管理书库，请仅在可信热点使用",636,1360,19)
             b:paintRoundedRect(350,1460,572,124,black,20)
-            text(b,controls.transferBusy and "接收中…" or "结束传书",636,1522,24,530,white)
+            text(b,controls.transferBusy and "处理中…" or "结束传书",636,1522,24,530,white)
             return
         end
+        care:request()
         controls:bar(b,false)
         if find then find:paint(b);home:nav(b);return end
         if calendar then calendar:paint(b);home:nav(b);return end
@@ -793,7 +855,7 @@ return function(device,open,controls,root)
     end
     function desk:onNetworkConnected() controls:onNetworkConnected() end
     function desk:onNetworkDisconnected() controls:onNetworkDisconnected() end
-    function desk:onSuspend() if job then endUSB() end;controls:onSuspend();if phone then self:stop();notice="已暂停传书" end end
-    function desk:onResume() controls:onResume();if not controls.resumePaint then UI:setDirty(self,"full") end end
+    function desk:onSuspend() care:stop();if job then endUSB() end;controls:onSuspend();if phone then transferChanged=true;self:stop();notice="已暂停传书" end end
+    function desk:onResume() controls:onResume();reloadTransfer();if not controls.resumePaint then UI:setDirty(self,"full") end end
     return desk
 end
