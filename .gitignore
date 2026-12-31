@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.log
+*.bak
+*.zip
+*.epub
+*.sdr/
+.env*
+.vscode/
+.idea/
+install/KIOS/reader-v4/books/
+install/KIOS/reader-v4/cache/
+install/KIOS/reader-v4/*.json
+install/KIOS/reader-v4/*.txt
+install/KIOS/phone/receive
+install/KIOS/reader-v4/pwcloud63
+install/KIOS/BookArt/shelf

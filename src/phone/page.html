@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f8f4">
+<meta name="referrer" content="no-referrer">
+<title>koreados · 手机传书与文件管理</title>
+<style>
+:root{--ink:#182e29;--soft:#587069;--green:#165d4c;--wash:#e4efe9;--line:#dfe5de;--paper:#f7f8f4;--red:#a83b2b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}button,input,select,a{color:inherit;font:inherit;touch-action:manipulation}
+button,a{cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:42px;padding:0 12px;border:0;background:transparent;text-decoration:none;font-weight:550;border-radius:12px}
+button:disabled,input:disabled,select:disabled{opacity:.48;cursor:default}button:active:not(:disabled),a:active{background:#dbe8df}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #81ae9e;outline-offset:2px}button.primary:active{background:#103f33}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:.02em;line-height:1.35}h2{font-size:19px}small,footer,p{color:var(--soft);font-size:13px}strong{font-weight:650}
+.wrap{width:min(100%,690px);margin:auto;padding:0 20px calc(35px + env(safe-area-inset-bottom))}
+.flex,.spread,header,.brand,.status,.input,.row,.choose{display:flex;align-items:center;gap:10px}
+.spread,header{justify-content:space-between}.grow{flex:1;min-width:0}.brand{font:bold 25px Georgia,serif;letter-spacing:.4px;gap:8px;color:#103e34}
+.brand svg{width:32px;height:32px;stroke-width:1.55}header{padding:24px 0 19px}
+.status{font-size:12px;gap:7px;color:var(--soft)}.status:before{content:"";width:7px;height:7px;background:#99a79e;border-radius:100%}
+.status.online:before{background:#278360;box-shadow:0 0 0 4px #deede4}.status.off:before{background:var(--red)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#e6ebe5;border-radius:15px;padding:4px;gap:3px;margin-bottom:24px}
+.tabs button{color:var(--soft);min-height:43px}.tabs button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #14352314;color:var(--green)}
+.primary{background:var(--green);color:white}.wide{width:100%;min-height:50px;font-size:16px}.soft{background:var(--wash);color:var(--green)}
+.lite{color:var(--green);padding:0 5px;font-size:14px}.lite svg{width:18px}.muted{background:#eef1ed;color:var(--ink)}.danger{color:var(--red);background:#fbece6}.danger.solid{background:var(--red);color:#fff}
+.card{border:1px solid var(--line);border-radius:19px;background:white;overflow:hidden}
+.hero{padding:24px 20px 21px;text-align:center;background:linear-gradient(170deg,#eff5ef,#fff 73%)}.hero.hot{outline:2px dashed var(--green)}
+.art{width:166px;height:110px;margin:auto auto 13px;display:block;stroke:#1c584a;stroke-width:2.2}
+.hero p{margin:9px auto 20px;max-width:330px;line-height:1.75}.hero .wide{max-width:375px}
+.location{display:block;margin:20px 0 0}.label{font-size:13px;color:var(--soft);font-weight:500}.input{position:relative;border:1px solid #d9e2dc;border-radius:12px;background:white;min-height:46px;padding:0 12px;color:var(--soft);gap:7px}
+input,select{width:100%;min-width:0;font-size:16px;color:var(--ink);background:transparent;border:0;border-radius:9px;outline:0;padding:10px 0}
+.input:focus-within{border-color:var(--green);box-shadow:0 0 0 2px var(--wash)}.input input:focus,.input select:focus{outline:0}.input select{appearance:none;padding-right:20px;text-overflow:ellipsis}
+.input .end{position:absolute;right:12px;pointer-events:none}.tip{padding-top:9px;line-height:1.65}
+footer{border-top:1px solid var(--line);margin-top:25px;padding:18px 0;line-height:1.8}
+.chips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:13px 0}
+.chips button{padding:0 3px;gap:5px;font-size:14px;border:1px solid var(--line);background:white;white-space:nowrap}
+.chips button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+.chips svg{width:18px}.bar{gap:10px}.bar button{padding:0 2px;white-space:nowrap}.bar svg{width:17px}
+.crumb{display:flex;align-items:center;overflow:auto;white-space:nowrap;scrollbar-width:none;gap:4px;font-size:14px;color:var(--soft)}
+.crumb button{font-size:14px;display:block;white-space:nowrap;max-width:225px;overflow:hidden;text-overflow:ellipsis;flex:none;padding:0 2px;border-radius:4px}
+.crumb button:last-child{color:var(--ink);font-weight:650}.crumb svg{width:14px}.spacer{margin-top:14px}
+.compact{min-height:42px}.compact input{padding:7px 0;font-size:15px}.actions{padding-top:2px}.actions button{font-size:14px}
+.folderline .tail{display:none}.row{width:100%;text-align:left;padding:13px 14px;gap:12px;border-radius:0;justify-content:flex-start;font-weight:400;min-height:68px}
+.folderline{gap:0}.folderline .row{flex:1;min-width:0}.options{margin-right:6px;width:41px;flex:none;color:var(--soft)}.folderline+.folderline,.row+.folderline,.folderline+.row,.row+.row,.action+.action{border-top:1px solid #edf0eb}.row[aria-pressed=true]{background:#eef6f0}
+.row .title{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.45;font-size:15px;color:var(--ink)}
+.row small{display:block;font-size:12px;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
+.thumb{width:38px;height:42px;flex:none;display:grid;place-content:center;justify-items:center;gap:1px;background:#e6f0ec;color:var(--green);border-radius:7px;font-size:9px;font-weight:700}
+.thumb svg{width:19px;height:19px}.thumb.folder{color:#94651b;background:#fcf1dc}.thumb.folder svg{width:24px;height:24px;fill:#ebc679;stroke:#b88633;stroke-width:1.2}.thumb.pdf{background:#faeae3;color:#a54c36}.thumb.comic{color:#4b5977;background:#e8eef8}
+.tail{color:#70817b;display:flex;align-items:center}.tick{width:22px;height:22px;border:1.6px solid #b8c5bc;border-radius:7px;flex:none;display:grid;place-content:center}
+.tick.on{background:var(--green);border-color:var(--green);color:white}.tick svg{width:15px;stroke-width:2.5}
+.empty{text-align:center;color:var(--soft);padding:38px 12px;font-size:14px}.empty svg{display:block;margin:0 auto 11px;width:33px;height:33px;opacity:.7}
+#selectBar{position:sticky;bottom:10px;background:#153f36;color:white;border-radius:16px;padding:7px 13px;box-shadow:0 4px 14px #18393130;margin-top:13px;gap:6px;z-index:2}
+#selectBar button{padding:0 6px;font-size:14px;gap:5px}#selectBar button:active{background:#2f5d50}#selectBar .trash{color:#ffd2c3}
+.overlay{position:fixed;inset:0;background:#0e261e62;z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:min(100%,540px);background:white;max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:13px 20px calc(22px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;box-shadow:0 4px 50px #14332d1c}
+.sheet h2{overflow-wrap:anywhere;font-size:18px;flex:1;min-width:0}.sheet .top{margin-bottom:8px;gap:6px}.sheet .top button{padding:0 6px;color:var(--soft)}
+.sheet .foot{display:flex;gap:10px;margin-top:16px}.sheet .foot button{flex:1;min-width:0;min-height:48px}
+.action{width:100%;justify-content:flex-start;border-radius:0;min-height:53px;padding:6px 2px;gap:15px}
+.action.danger{background:white}.action svg{width:22px}#sheetContent p{font-size:14px;line-height:1.7;margin:4px 0 12px;overflow-wrap:anywhere}
+#targets{overflow-y:auto;max-height:42vh;border-top:1px solid var(--line)}#targets .row{min-height:51px;padding:10px 4px}#targets .thumb{height:32px}
+.alert{background:var(--wash);color:#1c634f;font-size:14px;border-radius:12px;overflow-wrap:anywhere;white-space:pre-line;padding:12px 14px;margin:0 0 14px}
+.alert.bad,.bad{color:var(--red)}.alert.bad{background:#fceee8}.alert:empty,#summary:empty,#queue:empty{display:none}
+#summary{font-weight:600;color:var(--ink);margin-top:19px}#queue article{font-size:14px;border-bottom:1px solid var(--line);padding:11px 0;overflow-wrap:anywhere}
+#queue article span{display:block;color:var(--green);font-size:13px}#queue article span.bad{color:var(--red)}
+progress{display:block;accent-color:var(--green);width:100%;height:6px;margin:7px 0}
+@media(min-width:620px){.wrap{padding-top:12px}.overlay{align-items:center}.sheet{border-radius:21px;padding:20px 25px 25px}.hero{padding:36px}.row .title{font-size:16px}}
+@media(max-width:370px){.wrap{padding-left:13px;padding-right:13px}.chips{gap:5px}.bar{gap:7px}.row{padding:12px 10px;gap:9px}.hero{padding:22px 14px}.actions button{font-size:13px}.sheet{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 7q6-2 14 3 8-5 14-3v19q-7-2-14 2-7-4-14-2z" fill="#e4efe9"/><path d="M16 10v18M6 3q5 0 10 4 5-4 10-4M6 12q3 0 6 2M6 17q3 0 6 2M26 12q-3 0-6 2M26 17q-3 0-6 2"/></svg>koreados</div><div class="status" id="info" role="status">正在连接 Kindle</div></header>
+<nav class="tabs" aria-label="功能"><button id="sendTab" aria-pressed="true" data-icon="upload">传书</button><button id="filesTab" aria-pressed="false" data-icon="folder">文件管理</button></nav>
+<div id="notice" class="alert" role="status" aria-live="polite"></div>
+<main id="sendView">
+<div class="card hero" id="drop">
+<svg class="art" viewBox="0 0 170 114" aria-hidden="true">
+<ellipse cx="85" cy="104" rx="70" ry="6" fill="#e0eae1" stroke="none"/>
+<g transform="rotate(-14 65 60)"><rect x="28" y="17" width="70" height="86" rx="5" fill="#f2d6a2"/><path d="M35 18v83M45 33h36M45 40h21" stroke="#907346" stroke-width="1.6"/></g>
+<rect x="58" y="6" width="77" height="98" rx="9" fill="#236652"/><rect x="64" y="13" width="65" height="79" rx="3" fill="#fafbf5"/><path d="M91 98h10" stroke="#cce0d4"/>
+<path d="M76 70h41M76 77h27" stroke="#9ab6a9"/><path d="M96.5 57V29m-12 12 12-12 12 12" stroke-width="3.5"/>
+<path d="M147 46v12m-6-6h12M19 69v10m-5-5h10m18-61v8m-4-4h8" stroke="#9ebdaf"/>
+</svg>
+<h1>发送到 Kindle</h1>
+<p>EPUB、PDF、CBZ、MOBI、AZW、AZW3<br>可多选，每个文件最大 1 GB</p>
+<button id="choose" class="primary wide" data-icon="plus" disabled>选择文件并发送</button>
+</div>
+<div class="location">
+<div class="spread"><label for="folders" class="label">保存位置</label><button class="lite" id="see" disabled>查看文件夹 ›</button></div>
+<div class="input" data-icon="folder"><select id="folders" disabled></select><span class="end" data-icon="down"></span></div>
+<p class="tip" id="hint">打开文件管理，可直接传到其他文件夹。</p></div>
+<div id="summary" aria-live="polite"></div><div id="queue"></div>
+</main>
+<main id="filesView" hidden>
+<div class="spread"><h1>我的文件</h1><div class="flex bar"><button id="refresh" class="lite" data-icon="refresh">刷新</button><button class="lite" id="select">多选</button></div></div>
+<div class="chips" id="roots"><button data-dir="book" data-icon="book">电子书</button><button data-dir="documents" data-icon="doc">文档</button><button data-dir="@bin" data-icon="bin">回收站</button></div>
+<div class="input compact" data-icon="search"><input type="search" id="filter" placeholder="搜索当前文件夹" aria-label="搜索当前文件夹" autocomplete="off"></div>
+<nav id="crumb" class="crumb" aria-label="当前位置"></nav>
+<div id="toolbar" class="spread actions">
+<small id="total"></small>
+<div class="flex bar" id="add"><button class="lite" data-icon="plus" id="mkdir">新建文件夹</button><button class="lite" data-icon="upload" id="sendHere">传到这里</button></div>
+<button class="lite" id="all" hidden>全选</button>
+</div>
+<section id="list" aria-label="文件" class="card"></section>
+<div id="selectBar" class="spread" hidden><span id="selected"></span><div class="flex"><button data-icon="move" id="move">移动</button><button data-icon="bin" id="trash" class="trash">回收</button><button id="recover" data-icon="restore">还原</button></div></div>
+<p class="tip" id="manageTip"></p>
+</main>
+<footer>只在可信的热点或 Wi-Fi 下使用。持有本次链接的人可查看和整理书库，请勿转发。操作完成后在 Kindle 上点「结束传书」。</footer>
+</div>
+<input type="file" id="files" multiple hidden accept=".epub,.mobi,.azw,.azw3,.pdf,.cbz">
+<div id="overlay" class="overlay" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+<div class="spread top"><h2 id="sheetTitle"></h2><button aria-label="关闭" data-icon="close" id="close"></button></div>
+<div id="sheetAlert" class="alert" role="alert"></div><div id="sheetContent"></div>
+</section></div>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), enc=encodeURIComponent
+const icons={
+ upload:'M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5',
+ download:'M12 3v13m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3',
+ folder:'M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18',
+ down:'m6 9 6 6 6-6',next:'m9 6 6 6-6 6',plus:'M12 4v16M4 12h16',
+ close:'M6 6l12 12M6 18 18 6',search:'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0ZM15 15l6 6',
+ book:'M5 6a2 2 0 0 1 2-2h12v16H7a2 2 0 0 1 0-4h12M5 6v12M9 4v12',
+ doc:'M6 3h8l5 5v13H5V3ZM14 3v5h5M9 12h6m-6 4h4',
+ bin:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
+ move:'M4 10V5h7l2 2h7v13H4v-2m-2-4h12m-4-4 4 4-4 4',
+ rename:'m4 16 12-12a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1ZM14 6l4 4m-5 10h8',
+ restore:'M4 5v6h6M4 11a8 8 0 1 1 2 7M12 8v5l3 2',
+ check:'m4 12 5 5L20 6',refresh:'M20 5v6h-6m6 0a8 8 0 1 0-2 7',
+ more:'M5 12h.1m6.9 0h.1m6.9 0h.1'
+}
+function icon(i){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(svg.namespaceURI,'path')
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true')
+ p.setAttribute('d',icons[i]);if(i==='more')p.setAttribute('stroke-width','3')
+ svg.append(p);return svg
+}
+document.querySelectorAll('[data-icon]').forEach(e=>e.prepend(icon(e.dataset.icon)))
+function make(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function btn(label,cls,fn,i){const b=make('button',cls,label);if(i)b.prepend(icon(i));b.onclick=()=>{if(!busy)fn()};return b}
+function clean(e){e.textContent=''}
+function show(id,b){$(id).hidden=!b}
+let here='book',entries=[],multi=false,chosen=new Set(),busy=false,sendTo=null,restoreFocus=null
+const bin=()=>here==='@bin',overlay=$('overlay'),content=$('sheetContent'),filter=$('filter'),folders=$('folders')
+const full=e=>e.Path||here+'/'+e.name
+function note(text='',err=false){
+ const box=$(overlay.hidden?'notice':'sheetAlert')
+ box.textContent=text;box.classList.toggle('bad',err)
+ if(text&&overlay.hidden&&box.getBoundingClientRect().top<0)box.scrollIntoView({block:'start'})
+}
+function connected(on){
+ $('info').textContent=on?'已连接 Kindle':'请重连或重新扫码'
+ $('info').className='status '+(on?'online':'off')
+}
+function lock(v){
+ busy=v
+ document.querySelector('.wrap').setAttribute('aria-busy',String(v))
+ document.querySelectorAll('button,select,input').forEach(b=>{
+   if(v&&!b.disabled){b.dataset.templock='1';b.disabled=true}
+   if(!v&&b.dataset.templock){delete b.dataset.templock;b.disabled=false}
+ })
+}
+async function task(fn){
+ if(busy)return
+ note();lock(true)
+ try{await fn()}catch(e){note(e.message||'操作未完成，请刷新核对',true)}
+ finally{lock(false)}
+}
+async function json(url,req){
+ let r
+ try{r=await fetch(url,req)}catch(e){connected(false);throw Error('连接已中断。请确认 Kindle 仍在传书页面，然后刷新。')}
+ if(!r.ok){
+   if(r.status===410||r.status===404&&url==='?dirs'){connected(false);throw Error('本次链接已结束，请重新扫码。')}
+   const s=(await r.text()).trim()
+   throw Error(s.length<180&&s?s:'操作未完成，请刷新重试')
+ }
+ const value=await r.json();connected(true);return value
+}
+function command(c){
+ return json(location.pathname,{method:'POST',headers:{'Content-Type':'application/json','X-KIOS':'files'},body:JSON.stringify(c)}).then(a=>{
+  if(!a.OK)throw Error(a.Message||'操作未完成，请刷新')
+  return a
+ })
+}
+async function dirs(){
+ const prev=folders.value,values=await json('?dirs')
+ clean(folders)
+ values.forEach(d=>folders.add(new Option(d==='Downloads'?'手机收书 · book/Downloads':d?'book/'+d:'电子书 · book',d)))
+ if(values.includes(prev)&&folders.dataset.ready)folders.value=prev
+ folders.dataset.ready='1'
+ for(const i of ['choose','see','folders']){$(i).disabled=false}
+ $('hint').textContent=values.length>1?'EPUB 可选择保存位置。漫画默认传到手机收书，也可在文件管理中指定文件夹。':'漫画将保存到手机收书。可在文件管理中指定其他文件夹。'
+}
+function requestFiles(to){sendTo=to;$('files').click()}
+$('choose').onclick=()=>requestFiles(null)
+$('sendHere').onclick=()=>requestFiles(here)
+$('files').onchange=()=>{const list=Array.from($('files').files);$('files').value='';if(list.length)send(list,sendTo)}
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('hot')}
+$('drop').ondragleave=()=>$('drop').classList.remove('hot')
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('hot');if(!busy&&e.dataTransfer.files.length)send(Array.from(e.dataTransfer.files),null)}
+function upload(file,where,card){
+ return new Promise(resolve=>{
+   const bar=make('progress'),msg=make('span'),xhr=new XMLHttpRequest()
+   card.textContent=file.name;card.append(bar,msg)
+   const dest=where===null?'dir='+enc(folders.value):'into='+enc(where)
+   xhr.open('POST','?'+dest+'&name='+enc(file.name));xhr.setRequestHeader('X-KIOS','upload')
+   xhr.upload.onprogress=e=>{if(e.lengthComputable){bar.value=e.loaded/e.total;msg.textContent=bar.value===1?'正在保存…':Math.floor(bar.value*100)+'%'}}
+   xhr.onloadend=()=>{bar.remove();msg.textContent=xhr.responseText.trim().slice(0,160)||'连接中断，请检查 Kindle';if(xhr.status!==200)msg.className='bad';resolve(xhr.status===200?'':msg.textContent)}
+   xhr.send(file)
+ })
+}
+function send(list,where){
+ task(async()=>{
+  const errors=[]
+  for(let i=0;i<list.length;i++){
+    const card=make('article'),msg='正在发送 '+(i+1)+' / '+list.length
+    if(where===null){$('summary').textContent=msg;$('queue').prepend(card)}
+    else {note(msg);$('notice').append(card)}
+    const error=await upload(list[i],where,card)
+    if(error)errors.push(list[i].name+' · '+error)
+  }
+  const message='已保存 '+(list.length-errors.length)+' 本'+(errors.length?'，未发送 '+errors.length+' 本':'')
+  if(where===null){$('summary').textContent=message}
+  else {await load(here);note([message,...errors].join('\n'),!!errors.length)}
+ })
+}
+function view(manager){
+ show('sendView',!manager);show('filesView',manager)
+ $('sendTab').setAttribute('aria-pressed',String(!manager))
+ $('filesTab').setAttribute('aria-pressed',String(manager))
+}
+$('sendTab').onclick=()=>task(async()=>{view(false);await dirs()})
+$('filesTab').onclick=()=>task(async()=>{view(true);await load(here)})
+$('see').onclick=()=>task(async()=>{view(true);await load('book'+(folders.value?'/'+folders.value:''))})
+$('roots').querySelectorAll('button').forEach(b=>b.onclick=()=>task(()=>load(b.dataset.dir)))
+$('refresh').onclick=()=>task(()=>load(here))
+function crumb(el,path,go,all=false){
+ clean(el)
+ const parts=path.split('/').filter(Boolean)
+ if(all)el.append(btn('书库','',()=>go('')))
+ parts.forEach((v,i)=>{
+    if(i||all)el.append(icon('next'))
+    el.append(btn(v==='@bin'?'回收站':v,'',()=>go(parts.slice(0,i+1).join('/'))))
+ })
+ el.scrollLeft=el.scrollWidth
+}
+function size(n){return n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?Math.ceil(n/1024)+' KB':(n||0)+' B'}
+function stamp(t){const d=new Date(t*1000);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()}
+function thumb(e){
+ const ext=e.folder?'':e.name.split('.').pop().toUpperCase()
+ const s=make('span','thumb '+(e.folder?'folder':ext==='PDF'?'pdf':ext==='EPUB'?'':'comic'))
+ s.append(icon(e.folder?'folder':ext==='EPUB'?'book':'doc'))
+ if(!e.folder)s.append(document.createTextNode(ext))
+ return s
+}
+function row(e,tag,fn,selectable=false){
+ const check=selectable&&multi&&!e.folder,on=chosen.has(e)
+ const r=btn('','row',fn),center=make('span','grow')
+ if(check){
+   const box=make('span','tick'+(on?' on':''))
+   if(on)box.append(icon('check'))
+   r.setAttribute('aria-pressed',String(on))
+   r.append(box)
+ }
+ r.append(thumb(e));center.append(make('span','title',e.name))
+ if(tag)center.append(make('small','',tag))
+ r.append(center)
+ if(!check){const t=make('span','tail');t.append(icon(e.folder?'next':'more'));r.append(t)}
+ return r
+}
+function visible(){
+ const term=filter.value.trim().toLowerCase()
+ return entries.filter(e=>(e.Path||e.name).toLowerCase().includes(term))
+}
+function render(){
+ const a=visible(),files=a.filter(e=>!e.folder),count=chosen.size
+ $('total').textContent=a.length+' 项'
+ $('select').textContent=multi?'取消':'多选'
+ $('all').textContent=files.length&&files.every(e=>chosen.has(e))?'取消全选':'全选当前'
+ $('selected').textContent='已选 '+count+' 本'
+ show('all',multi);show('add',!multi&&!bin());show('mkdir',here!=='book/Downloads')
+ show('selectBar',multi&&count>0);show('move',!bin());show('trash',!bin());show('recover',bin())
+ $('manageTip').textContent=bin()?'还原后书会回到原位置。自动清理期限由 Kindle 的维护设置决定。':multi?'勾选书籍可批量操作。切换文件夹会取消选择。':'点书名可下载、移动或改名。长按或点文件夹右侧的菜单可整理空文件夹。'
+ const list=$('list');clean(list)
+ if(!a.length){
+  const empty=make('div','empty',filter.value?'没有匹配的文件':bin()?'回收站为空':'这个文件夹还没有书')
+  empty.prepend(icon(bin()?'bin':'folder'));list.append(empty)
+ }
+ const fragment=document.createDocumentFragment()
+ for(const e of a){
+  const tag=e.Path?e.Path.slice(0,e.Path.lastIndexOf('/')):e.folder?'':size(e.size)+'  ·  '+stamp(e.time)
+  const r=row(e,tag,()=>{
+    if(e.folder){task(()=>load(full(e)));return}
+    if(!multi){actions(e);return}
+    if(chosen.has(e))chosen.delete(e);else chosen.add(e)
+    render()
+  },true)
+  if(e.folder&&!e.fixed&&!multi){
+    const group=make('div','flex folderline')
+    group.append(r,btn('','options',()=>actions(e),'more'))
+    group.lastChild.setAttribute('aria-label','管理文件夹 '+e.name)
+    r.oncontextmenu=ev=>{ev.preventDefault();if(!busy)actions(e)}
+    fragment.append(group)
+  }else fragment.append(r)
+ }
+ list.append(fragment)
+}
+async function load(path){
+ let rows,warning
+ if(path==='@bin'){
+   const ans=await command({Op:'bin'})
+   rows=(ans.Items||[]).map(v=>({ID:v.ID,Path:v.Path,name:v.Path.split('/').pop()}))
+   warning=ans.Message
+ }else rows=await json('?list='+enc(path))
+ if(here!==path)filter.value=''
+ here=path;multi=false;chosen.clear()
+ entries=rows.sort((a,b)=>Number(!!b.folder)-Number(!!a.folder)||a.name.localeCompare(b.name,'zh-CN',{numeric:true}))
+ $('roots').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dir===path.split('/')[0])))
+ crumb($('crumb'),path,p=>task(()=>load(p)))
+ render()
+ if(warning)note(warning,true)
+}
+filter.oninput=()=>{chosen.clear();render()}
+$('select').onclick=()=>{multi=!multi;chosen.clear();render()}
+$('all').onclick=()=>{const a=visible().filter(v=>!v.folder);chosen=a.every(v=>chosen.has(v))?new Set():new Set(a);render()}
+function sheet(title){
+ if(overlay.hidden)restoreFocus=document.activeElement
+ $('sheetTitle').textContent=title
+ clean(content);clean($('sheetAlert'))
+ overlay.hidden=false;document.body.style.overflow='hidden'
+ document.querySelector('.wrap').inert=true
+ $('close').focus({preventScroll:true})
+}
+function dismiss(){
+ overlay.hidden=true;document.body.style.overflow=''
+ document.querySelector('.wrap').inert=false
+ if(restoreFocus&&restoreFocus.isConnected)restoreFocus.focus({preventScroll:true})
+ clean(content)
+}
+$('close').onclick=dismiss
+overlay.onclick=e=>{if(e.target===overlay&&!busy)dismiss()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden&&!busy)dismiss()})
+function footer(label,fn,danger=false,cancel=dismiss){
+ const b=make('div','foot')
+ b.append(btn('取消','muted',cancel),btn(label,danger?'danger solid':'primary',fn));content.append(b)
+}
+function payload(e,op){
+ if(op==='restore')return {Op:op,Path:e.Path,ID:e.ID}
+ return {Op:op,Path:full(e),Time:e.time,Size:e.size||0}
+}
+function actions(e){
+ sheet(e.name)
+ if(bin()){
+   content.append(make('p','',e.Path),btn('还原到原位置','action',()=>confirmFiles([e],'restore'),'restore'))
+ }else if(e.folder){
+   content.append(make('p','','仅空文件夹可以重命名或删除。'),btn('重命名','action',()=>input(e),'rename'),btn('删除空文件夹','action danger',()=>confirmFiles([e],'rmdir'),'bin'))
+ }else{
+   const link=make('a','action','下载到手机')
+   link.href='?get='+enc(full(e));link.download=e.name;link.prepend(icon('download'))
+   link.onclick=()=>{dismiss();note('已请求下载，请在浏览器中查看进度。')}
+   content.append(make('p','',size(e.size)+'  ·  '+stamp(e.time)),link,
+     btn('移动到…','action',()=>destination([e],here),'move'),
+     btn('重命名','action',()=>input(e),'rename'),
+     btn('移入回收站','action danger',()=>confirmFiles([e],'trash'),'bin'))
+ }
+}
+function input(e,parent=here,back){
+ const op=e?(e.folder?'renameDir':'rename'):'mkdir'
+ sheet(e?'重命名':'新建文件夹')
+ const f=make('input'),line=make('div','input')
+ f.placeholder=e?'新名称':'文件夹名称';f.setAttribute('aria-label',f.placeholder);f.autocomplete='off'
+ f.value=e?e.folder?e.name:e.name.slice(0,e.name.lastIndexOf('.')):''
+ line.append(f)
+ if(e&&!e.folder)line.append(make('small','',e.name.slice(e.name.lastIndexOf('.'))))
+ content.append(make('p','',parent),line)
+ const submit=()=>task(async()=>{
+   const name=f.value.trim()
+   if(!name)throw Error('请输入名称')
+   const c=e?payload(e,op):{Op:op,Path:parent}
+   c.Name=name
+   const a=await command(c)
+   if(back){await back(parent+'/'+name);return}
+   dismiss();filter.value='';await load(here);note(a.Message||(e?'名称已更新':'已新建 '+name))
+ })
+ footer(e?'保存':'创建',submit,false,back?()=>task(()=>back(parent)):dismiss)
+ f.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.isComposing)submit()}
+ f.focus();f.select()
+}
+async function targetView(list,dir){
+ const folders=(await json('?list='+enc(dir))).filter(v=>v.folder)
+ sheet('移动 '+list.length+' 本书')
+ const bread=make('nav','crumb'),target=make('div')
+ target.id='targets'
+ content.append(bread,target)
+ crumb(bread,dir,d=>destination(list,d),true)
+ for(const e of folders){
+   const next=dir?dir+'/'+e.name:e.name
+   target.append(row(e,'',()=>destination(list,next)))
+ }
+ if(!folders.length)target.append(make('p','tip','没有子文件夹'))
+ if(dir&&dir!=='book/Downloads')content.append(btn('新建文件夹','lite spacer',()=>input(null,dir,d=>targetView(list,d)),'plus'))
+ footer(dir===here?'已在此处':'移到这里',()=>doBatch(list,'move',dir))
+ content.lastChild.lastChild.disabled=!dir||here===dir
+}
+function destination(list,dir){task(()=>targetView(list,dir))}
+function confirmFiles(list,op){
+ const title={trash:'移入回收站',restore:'还原',rmdir:'删除空文件夹'}[op]
+ sheet(title+(op==='rmdir'?'':' · '+list.length+' 本'))
+ const desc=op==='trash'?'可以在手机或 Kindle 的回收站中还原。':op==='restore'?'将还原到原位置，遇到重名会跳过。':'只删除这个空文件夹。'
+ content.append(make('p','',list.slice(0,3).map(v=>v.name).join('、')+(list.length>3?' 等':'')+'。'+desc))
+ footer(title,()=>doBatch(list,op),op!=='restore')
+}
+function doBatch(list,op,to){
+ task(async()=>{
+   const issues=[];let done=0,stopped=false
+   for(let i=0;i<list.length;i++){
+     note('正在处理 '+(i+1)+' / '+list.length+' · '+list[i].name)
+     const c=payload(list[i],op)
+     if(to)c.To=to
+     try{
+       const ans=await command(c)
+       done++;if(ans.Message)issues.push(list[i].name+' · '+ans.Message)
+     }catch(err){
+       issues.push(list[i].name+' · '+err.message)
+       if($('info').classList.contains('off')||/请刷新核对|请刷新重试|部分回退/.test(err.message)){stopped=true;break}
+     }
+   }
+   dismiss()
+   const msg=({move:'已移动',trash:'已回收',restore:'已还原',rmdir:'已删除空文件夹'})[op]+' '+done+' / '+list.length+' 项'+(stopped?'，已停止后续操作':'')
+   try{await load(here)}catch(e){issues.push(e.message)}
+   note([msg,...issues].join('\n'),issues.length>0)
+ })
+}
+$('move').onclick=()=>destination(Array.from(chosen),here)
+$('trash').onclick=()=>confirmFiles(Array.from(chosen),'trash')
+$('recover').onclick=()=>confirmFiles(Array.from(chosen),'restore')
+$('mkdir').onclick=()=>input(null)
+task(dirs)
+</script>
+</body>
+</html>

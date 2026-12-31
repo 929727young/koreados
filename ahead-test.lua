@@ -1,0 +1,113 @@
+-- Use real session/volume controllers, counting calls to simulated native decoders.
+local root="install/KIOS/reader-v4"
+local real=dofile
+local M=real(root.."/ahead83.lua")
+local function noop()end
+local function yes()return true end
+local function empty()return {} end
+local alive,draws,pg,fail=0,0,1,false
+local bb={TYPE_BB8=1}
+function bb.new()
+    alive=alive+1
+    return {free=function(self)assert(not self.dead);self.dead=true;alive=alive-1 end,
+        fill=noop,copy=function()return bb.new()end,blitFrom=function(self,img)assert(not self.dead);self.id=img.id end}
+end
+local doc={
+ getPages=function()return 9 end,getToc=empty,close=noop,
+ getCurrentPage=function()return pg end,gotoPage=function(_,n)pg=n end,
+ gotoXPointer=function(_,xp)pg=tonumber(xp)end,getXPointer=function()return tostring(pg)end,
+ getPageXPointer=function(_,p)return p end,
+ getHTMLFromXPointers=function(_,a,z)assert(z==a+1);return a==3 and "<p>text</p>" or '<img src="figure.jpg"/>' end,
+ drawCurrentPage=function(_,dest,_,night,smooth)assert(smooth and not dest.dead);draws=draws+1;if fail then error("decode failed") end;dest.id=pg;dest.night=night end}
+local tasks={}
+local ui={scheduleIn=function(_,t,f)assert(t==.75);tasks[f]=true end,unschedule=function(_,f)tasks[f]=nil end,
+    getTopmostVisibleWidget=function(self)return self.top end,
+    show=function(self,w) self.top=w end,close=noop,setDirty=noop}
+local function idle()local f=assert(next(tasks));tasks[f]=nil;assert(not next(tasks));f()end
+local device={canDoSwipeAnimation=noop}
+local sync={atomic_write=yes,sync_history=yes,ensure_dir=noop,book_id=function()return "test" end,load_prefs=function()return {font="font",footer=1,size=50,margin=45,spacing=120,anim=true,night=false} end,resume=noop}
+function dofile(p)
+    if p:find("/engine.lua") then return {open=function()return doc end,resolve_font=function()return "font" end,bb=bb}end
+    if p:find("/sync41.lua") then return sync end
+    if p:find("/marks.lua") then return {load=empty,pages=empty}end
+    if p:find("/legado63.lua") then return noop end
+    if p:find("/trim69.lua") then return function()return 0,0,400,600 end end
+    return real(p)
+end
+local s=dofile(root.."/session65.lua")(root,"test.epub")
+ui.top={}
+s.ahead=M.epub(s,bb,ui,device,ui.top,yes)
+local function plan()s.ahead:plan(s.page+1,s:renderKey())end
+local function turn()local _,dir=s:tap(1150,500);assert(dir=="next");return s:draw()end
+assert(s:draw().id==1 and draws==1)
+plan();plan();idle();assert(draws==2 and pg==1 and s.page==1 and s.turns==0 and alive==2)
+assert(turn().id==2 and draws==2 and s.ahead.hits==1)
+assert(s:draw().id==2 and draws==2)
+plan();idle();assert(draws==2 and alive==1)
+assert(turn().id==3 and draws==3)
+plan();fail=true;idle();fail=false;assert(pg==3 and s.page==3 and alive==1)
+assert(turn().id==4)
+plan();idle();s.night=true;local before=draws
+assert(turn().night and draws==before+1)
+plan();idle();s.layout65=1;before=draws;assert(turn().id==6 and draws==before+1)
+plan();before=draws;assert(turn().id==7 and not next(tasks) and draws==before+1)
+plan();device.screen_saver_mode=true;idle();assert(draws==before+1)
+device.screen_saver_mode=false;plan();s.ahead:clear();assert(not next(tasks))
+s.checkpointed=true;s:close();assert(alive==0)
+doc.getToc=function()return {{page=1,title="一"},{page=4,title="二"},{page=4,title="二·一"},{page=8,title="三"}} end
+local jump=dofile(root.."/session65.lua")(root,"test.epub")
+local origin
+jump.remember=function(x) origin=x end
+assert(jump:remaining(1)=="本章还剩 2 页" and jump:remaining(3)=="本章最后一页")
+assert(jump:chapter_for(4)==3 and jump:remaining(4)=="本章还剩 3 页")
+assert(jump:remaining(9)=="全书最后一页")
+jump.mode="toc";jump:tap(500,500);assert(jump.page==4 and origin=="1")
+jump.mode="peek";jump.peek=8;jump:tap(600,800);assert(jump.page==8 and origin=="4")
+jump:tap(1120,652);assert(jump.page==9 and origin=="4")
+jump.checkpointed=true;jump:close();assert(alive==0)
+print("PASS chapter boundaries, repeated TOC pages, jump origins and ordinary turns")
+print("PASS EPUB: zero draw calls on prepared turn, skip text, fallback, fast turns, position, night, layout, cleanup")
+package.loaded["ui/uimanager"]=ui
+package.loaded["ffi/blitbuffer"]=bb
+for _,m in ipairs{"ui/geometry","ui/widget/container/inputcontainer"}do package.loaded[m]={new=function(_,o)return o end}end
+local images=0
+package.loaded["ui/renderimage"]={renderImageData=function(_,data)
+ images=images+1
+ return {id=data:byte(25),getWidth=function()return 400 end,getHeight=function()return 600 end,free=noop}
+end}
+local function int(v)return string.char(0,0,math.floor(v/256),v%256)end
+local function pad(n)return string.rep("\0",n)end
+local str=pad(60).."BOOKMOBI"..pad(9)..string.char(4)
+for _,n in ipairs{110,222,822,1422} do str=str..int(n)..pad(4) end
+str=str..pad(16).."MOBI"..pad(88)..int(1)
+for i=1,3 do str=str.."\137PNG\r\n\26\n"..pad(8)..int(400)..int(600)..string.char(i)..pad(575) end
+local pos,saved,writes=0,nil,0
+sync.atomic_write=function(p,v) writes=writes+1;saved=tonumber(v);return true end
+io.open=function(p,m)
+ if p:match("%.comic$") and saved then return {close=noop,read=function()return tostring(saved)end} end
+ if p=="comic.mobi" then
+  return {close=noop,seek=function(_,mode,n)pos=mode=="end" and #str or n;return pos end,
+  read=function(_,n)local data=str:sub(pos+1,pos+n);pos=pos+n;return data end}
+ end
+end
+local ctrl={powerGesture=noop,onSuspend=noop,onResume=noop}
+local volume=dofile(root.."/comic69.lua")(root,device,ctrl,{},noop)
+assert(volume("comic.mobi"))
+local view=ui.top
+local out={blitFrom=function(self,f)self.id=f.id end,paintRect=noop}
+view:paintTo(out);assert(out.id==1 and images==1)
+idle();assert(images==2 and out.id==1)
+view:onGesture{ges="tap",pos={x=1100,y=700}}
+view:paintTo(out);assert(images==2 and out.id==2)
+view:onSuspend();assert(not next(tasks))
+view:onResume();view:paintTo(out);idle();assert(images==3)
+view:onBack();assert(alive==0 and not next(tasks))
+assert(saved==2)
+images=0;writes=0
+assert(volume("comic.mobi"))
+view=ui.top;view:paintTo(out);assert(out.id==2 and images==1 and writes==0)
+assert(ctrl.comicCover() and images==2 and writes==0)
+view:paintTo(out);assert(out.id==2 and ctrl.comicCover() and images==2)
+view:onBack();assert(alive==0 and not next(tasks) and saved==2 and writes==0 and not ctrl.comicCover)
+print("PASS MOBI single decode on resume, lazy jacket and unchanged progress")
+print("PASS MOBI: zero image decodes on prepared turn, suspend, resume and exit")
