@@ -26,8 +26,14 @@ return function(root,device,controls)
     function layer:paintTo(b)
         b:fill(BB.COLOR_WHITE)
         if not controls.book and not controls.reading and not controls.saveComic then
-            text(b,"koreados",772,80)
-            text(b,"留一点时间，慢慢读。",926,24)
+            local ok,logo=pcall(function()
+                return require("ui/renderimage"):renderImageFile(root.."/chatgpt69.png",false,420,420)
+            end)
+            if ok and logo then
+                b:alphablitFrom(logo,426,444,0,0,420,420);logo:free()
+            else text(b,"ChatGPT",660,40) end
+            text(b,"AI has changed my life.",952,29)
+            text(b,"Thank you, ChatGPT.",1050,21)
             b:invertRect(0,0,W,H)
             return
         end

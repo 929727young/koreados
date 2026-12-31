@@ -34,6 +34,7 @@ return function(device,root)
     local function refresh()
         if showing then UI:setDirty(panel,"ui",panel.dimen) end
     end
+    panel.refreshUSB=refresh
     local function status()
         local raw=read("status60") or ""
         local code=raw:match("^(%w+)") or ""
@@ -210,13 +211,13 @@ return function(device,root)
         if powerPage=="restart" then
             label(b,"重新启动 Kindle？",636,156,28)
             label(b,"保存当前进度，退出阅读器，然后重启设备。",636,250,20)
-            label(b,warning~="" and warning or "koreados 不修改设备原有的启动设置。",636,322,17)
+            label(b,warning~="" and warning or "KOReadOS 不修改设备原有的启动设置。",636,322,17)
             button(b,52,406,558,"取消")
             button(b,662,406,558,"长按确认重启",true)
         elseif powerPage then
             label(b,"‹  返回",143,130,20)
             label(b,"电源",636,130,24)
-            label(b,"koreados  9.1.4",1074,130,14,nil,280)
+            label(b,"KOReadOS  9.3.4",1074,130,14,nil,280)
             label(b,"自动休眠由 Kindle 系统管理",636,226,21)
             if warning~="" then label(b,warning,636,290,18)
             elseif self.lastWakeMs then label(b,"上次唤醒后界面响应  "..self.lastWakeMs.." ms",636,290,16) end
@@ -282,9 +283,11 @@ return function(device,root)
             end
             local info=quick.message or ((tip:find("网络") or tip:find("调节")) and tip)
             local mem=runtime:label()
-            label(b,info or mem,460,511,15,nil,814)
+            label(b,self.usbHint or info or mem,312,511,15,nil,520)
+            b:paintBorder(596,480,278,60,2,black,18)
+            label(b,self.usb and "USB 已连接" or self.usbPending and "连接中…" or "USB 传书",735,510,16,nil,252)
             b:paintBorder(905,480,309,60,2,black,18)
-            label(b,"一键清理",1059,510,15,nil,276)
+            label(b,"一键清理",1059,510,16,nil,276)
         end
         b:paintRoundedRect(584,548,104,8,gray,4)
         b:paintRect(0,577,1272,2,black)
@@ -304,7 +307,7 @@ return function(device,root)
         UI:close(self,"ui",self.dimen)
         return true
     end
-    -- Unified swipe / diagonal-thumb / multiswipe / slow-pan recognizer for all koreados views.
+    -- Unified swipe / diagonal-thumb / multiswipe / slow-pan recognizer for all KIOS views.
     function panel:swipe(g,pan)
         if not g then return nil end
         if g.ges=="pan" then
@@ -405,7 +408,11 @@ return function(device,root)
         if cloud and not conflict() and g.ges=="tap" and y>=398 and y<=494 and x>=656 then
             legado=true;refresh();return true
         end
-        if not cloud and g.ges=="tap" and y>=477 and y<545 and x>=875 and x<1240 then
+        if not cloud and g.ges=="tap" and y>=477 and y<545 and x>=586 and x<884 then
+            if self.manualUSB then self:manualUSB() end
+            refresh();return true
+        end
+        if not cloud and g.ges=="tap" and y>=477 and y<545 and x>=890 and x<1240 then
             local _,msg=runtime:trim(true)
             quick.message=msg.."  ·  "..runtime:label()
             refresh();return true

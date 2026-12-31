@@ -14,46 +14,34 @@ return function(stats,notes,text,title,thumb)
     end
     local function chart(b)
         local days,total,peak=stats:week()
-        -- Unified rounded card container for reading statistics
-        b:paintRoundedRect(52,1030,1168,494,white,26)
-        b:paintBorder(52,1030,1168,494,2,black,26)
-        text(b,"阅读统计",170,1084,22,220)
+        b:paintRect(80,1032,1112,2,black)
+        text(b,"阅读统计",159,1094,17,165)
         if stats.bad or stats.writeError then
-            text(b,stats.bad and "统计文件异常" or "统计暂未保存",1072,1084,16,280)
+            text(b,stats.bad and "统计文件异常" or "统计暂未保存",1060,1094,14,262)
         else
-            b:paintBorder(1014,1054,174,60,2,black,16)
-            text(b,"日历  ›",1101,1084,16,156)
+            text(b,"日历  ›",1126,1094,15,132)
         end
         local values={duration(days[7].seconds),tostring(days[7].turns),duration(total)}
         for i,name in ipairs({"今日阅读","今日翻页","七天阅读"}) do
-            local cx=636+(i-2)*374
-            b:paintBorder(cx-174,1134,348,142,2,gray,18)
-            text(b,values[i],cx,1184,25,326)
-            text(b,name,cx,1246,15,326)
+            local cx=636+(i-2)*368
+            if i>1 then b:paintRect(cx-184,1168,2,84,gray) end
+            text(b,name,cx,1172,14,310)
+            text(b,values[i],cx,1234,21,346)
         end
-        b:paintRect(88,1443,1096,2,gray)
+        b:paintRect(90,1440,1092,2,gray)
         for i,v in ipairs(days) do
             local x=636+(i-4)*156
-            local h=math.max(10,math.floor(128*v.seconds/peak))
+            local h=math.max(6,math.floor(128*v.seconds/math.max(1,peak)))
             if v.seconds>0 then
-                if i==7 or h<16 then
-                    b:paintRoundedRect(x-34,1443-h,68,h,black,10)
-                else
-                    b:paintRoundedRect(x-34,1443-h,68,h,white,10)
-                    b:paintBorder(x-34,1443-h,68,h,3,black,10)
-                end
-            else
-                b:paintRoundedRect(x-22,1437,44,6,gray,3)
-            end
-            text(b,v.label,x,1484,15,142)
+                b:paintRect(x-20,1440-h,40,h,i==7 and black or gray)
+                if i<7 then b:paintRect(x-20,1440-h,40,3,black) end
+            else b:paintRect(x-11,1437,22,3,gray) end
+            text(b,v.label,x,1482,14,140)
         end
     end
     function D:paint(b,notice)
         local n=#self.rows
         self.slots={}
-        -- Soft rounded showcase card behind carousel
-        b:paintRoundedRect(52,258,1168,754,white,26)
-        b:paintBorder(52,258,1168,754,2,gray,26)
         local function cover(i,cx,primary)
             local row=self.rows[i]
             local w,h=primary and 386 or 222,primary and 516 or 314
@@ -65,7 +53,7 @@ return function(stats,notes,text,title,thumb)
                 w,h=img:getWidth(),img:getHeight()
                 left,top=math.floor(cx-w/2),cy-math.floor(h/2)
             end
-            b:paintRoundedRect(left+8,top+8,w,h,gray,6)
+            b:paintRect(left+4,top+4,w,h,gray)
             b:paintRect(left,top,w,h,white)
             if img then b:blitFrom(img,left,top,0,0,w,h)
             else
@@ -77,13 +65,13 @@ return function(stats,notes,text,title,thumb)
                 end
                 text(b,row.format or "EPUB",cx+6,top+h-40,13,w-42)
             end
-            b:paintBorder(left,top,w,h,primary and 3 or 2,black,4)
+            b:paintBorder(left,top,w,h,primary and 2 or 1,black,0)
         end
         if n==0 then
-            text(b,notice~="" and notice or "还没有最近阅读",636,516,26,1080)
-            text(b,"打开一本书后，封面会出现在这里",636,606,18,1080)
-            b:paintRoundedRect(444,696,384,94,black,22)
-            text(b,"去图书馆  ›",636,743,21,358,white)
+            text(b,notice~="" and notice or "还没有最近阅读",636,516,21,1080)
+            text(b,"打开一本书后，封面会出现在这里",636,606,16,1080)
+            b:paintBorder(484,700,304,86,2,black,8)
+            text(b,"去图书馆  ›",636,743,17,290,black)
         else
             local i=self.index
             if n>=3 then
@@ -91,16 +79,14 @@ return function(stats,notes,text,title,thumb)
             elseif n==2 then cover(loop(i+1,n),966,false) end
             cover(i,n==2 and 455 or 636,true)
             local r=self.rows[i]
-            text(b,title(r),636,858,24,1080)
+            text(b,title(r),636,856,20,1060)
             local pct=math.max(0,math.min(100,r.Pct or 0))
             local sub=notice~="" and notice or ((pct>0 and "已读 "..pct.."%" or "继续阅读").."   ·   最近阅读 "..i.." / "..n)
-            b:paintBorder(356,896,560,54,2,gray,16)
-            text(b,sub,636,923,15,528)
+            text(b,sub,636,915,14,960)
             if n>1 then
                 for k=1,n do
                     local x=636+(k-(n+1)/2)*93
-                    if k==i then b:paintRoundedRect(math.floor(x-23),974,46,12,black,6)
-                    else b:paintCircle(math.floor(x),980,6,gray) end
+                    b:paintRect(math.floor(x-30),k==i and 976 or 978,60,k==i and 6 or 2,k==i and black or gray)
                 end
             end
         end

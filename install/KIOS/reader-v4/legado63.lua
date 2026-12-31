@@ -104,6 +104,7 @@ return function(root,id,s,doc,sync)
         return true
     end
     function s:legado(what)
+        if self.quotePreview then return false end
         local ok,v=pcall(function()
             if what=="open" then
                 if save(true) then return choose("auto") end

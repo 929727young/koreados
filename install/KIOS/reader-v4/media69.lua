@@ -67,7 +67,7 @@ return function(root,sync,base)
         return true
     end
     local function side(p) return (p:gsub("%.[^./]+$",".sdr")) end
-    -- The foreground manager moves koreados state in the same transaction.
+    -- The foreground manager moves KIOS state in the same transaction.
     function M:relocate(src,dst)
         if not allowed(src) or not allowed(dst) or src==dst or
             src:match("%.[^./]+$")~=dst:match("%.[^./]+$") then return false,"位置不可用" end

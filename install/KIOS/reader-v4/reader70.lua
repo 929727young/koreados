@@ -61,14 +61,28 @@ local function run()
     local Input = require("ui/widget/container/inputcontainer")
     local Geom = require("ui/geometry")
     local Font = require("ui/font")
-    Font.fallbacks = { "/mnt/us/KIOS/fonts/LXGWWenKai-Regular.ttf" }
-    -- The compact installation may contain only the regular Chinese face.
+    -- Process-local UI faces. CREngine keeps its separate book selection.
+    local uiFace="noto/NotoSansCJKsc-Regular.otf"
+    local probe=io.open("./fonts/"..uiFace,"rb")
+    if probe then
+        probe:close()
+        local ok,face=pcall(Font.getFace,Font,uiFace,18)
+        if not ok or not face then uiFace="LXGWWenKai-Regular.ttf" end
+    else uiFace="LXGWWenKai-Regular.ttf" end
+    Font.fallbacks={uiFace,"nerdfonts/symbols.ttf"}
+    if uiFace~="LXGWWenKai-Regular.ttf" then table.insert(Font.fallbacks,"LXGWWenKai-Regular.ttf") end
     Font.use_bold_font_for_bold=false
-    Font.bold_font_variant[Font.fallbacks[1]]=nil
+    Font.bold_font_variant[uiFace]=nil
     for key,name in pairs(Font.fontmap) do
-        local file=io.open("./fonts/"..name,"rb")
-        if file then file:close() else Font.fontmap[key]=Font.fallbacks[1] end
+        if not name:find("Mono",1,true) and not name:find("symbols",1,true) then
+            Font.fontmap[key]=uiFace
+        else
+            local file=io.open("./fonts/"..name,"rb")
+            if file then file:close() else Font.fontmap[key]=uiFace end
+        end
     end
+    Font.fontmap.cfont=uiFace
+    print("[ui921]",uiFace)
     local Text = require("ui/widget/textwidget")
     local W, H = device.screen:getWidth(), device.screen:getHeight()
     assert(W == 1272 and H == 1696, "PW6 portrait required: " .. W .. "x" .. H)
@@ -127,7 +141,7 @@ local function run()
         controls.title=book:match("([^/]+)%.[^%.]+$") or "EPUB"
         controls:apply()
         controls.reading=true
-        session = create(root, book, mark)
+        session = create(root, book, mark, {excerpt=jump})
         local s = session
         controls.book=s
         controls:sync("open")
@@ -222,9 +236,8 @@ local function run()
             b:paintCircle(x, y, 19, black)
         end
         local function panel(b, x, y, w, h)
-            rect(b, x + 7, y + 9, w, h, gray)
             rect(b, x, y, w, h, white)
-            b:paintBorder(x, y, w, h, 3, black, 14)
+            b:paintBorder(x, y, w, h, 2, black, 0)
         end
         local function pill(b, x, y, w, h, str, active)
             rect(b, x, y, w, h, white)
@@ -236,32 +249,38 @@ local function run()
             rect(b, 0, 0, W, 208, white)
             rule(b, 0, 206, W)
             controls:bar(b,false)
-            arrow(b, 61, 140, -1)
-            rect(b, 51, 138, 51, 5)
-            label(b, "首页", 127, 140, 22)
-            middle(b, "Aa", 500, 140, 29)
-            for j = -1, 1 do
-                b:paintCircle(657, 140 + j * 18, 4, black)
-                rect(b, 670, 138 + j * 18, 40, 5)
-            end
-            flag(b, 850, 139, s:bookmark())
-            b:paintCircle(1016, 134, 21, black, 5)
-            line(b, 1032, 150, 1054, 172, 6)
-            for j = -1, 1 do b:paintCircle(1191, 140 + j * 19, 5, black) end
+            arrow(b, 74, 141, -1)
+            label(b,"首页",120,141,19)
+            -- One segmented toolbar, with the same boundaries as the touch targets.
+            b:paintBorder(400,89,854,102,2,black,12)
+            for _,edge in ipairs{598,765,938,1114} do rect(b,edge,90,2,100,gray) end
+            if s:bookmark() then rect(b,781,181,141,6) end
+            middle(b,"排版",498,141,19)
+            middle(b,"目录",681,141,19)
+            middle(b,s:bookmark() and "已标记" or "书签",852,141,19)
+            middle(b,"搜索",1026,141,19)
+            middle(b,"更多",1184,141,19)
 
-            rect(b, 0, 1395, W, 301, white)
-            rule(b, 0, 1395, W)
-            local n = s.peek or s.page
-            middle(b, s.warning or s:chapter_title(n), 636, 1453, 18, 1020)
-            arrow(b, 83, 1530, -1)
-            arrow(b, 1189, 1530, 1)
-            bar(b, 177, 1095, 1530, (n - 1) / math.max(1, s.count - 1))
-            label(b, ("第 %d 页，共 %d 页"):format(n, s.count), 62, 1630, 16)
-            middle(b,s:remaining(n),690,1630,16,475)
-            label(b, math.floor(n * 100 / s.count) .. "%", W - 62, 1630, 16, "right")
+            local n=s.peek or s.page
+            local ch=s:chapter_for(n)
+            local name=(s.book:match("([^/\\]+)$") or s.book):gsub("%.[Ee][Pp][Uu][Bb]$","")
+            rect(b,0,1358,W,H-1358,white)
+            rect(b,0,1358,W,3)
+            label(b,name,62,1407,16,nil,799)
+            label(b,("目录  %d / %d"):format(ch,#s.toc),1210,1407,16,"right",335)
+            label(b,s.warning or s:chapter_title(n),62,1473,23,nil,808)
+            label(b,s:remaining(n),1210,1473,16,"right",329)
+            arrow(b,83,1543,-1)
+            arrow(b,1189,1543,1)
+            bar(b,177,1095,1543,(n-1)/math.max(1,s.count-1))
+            label(b,("第 %d 页，共 %d 页"):format(n,s.count),62,1630,16,nil,410)
+            local days=controls.stats:week()
+            local today=days[7]
+            middle(b,("今日 %d 分钟  ·  翻页 %d 次"):format(math.floor(today.seconds/60),today.turns),711,1630,16,520)
+            label(b,("%.1f%%"):format(n*100/s.count),1210,1630,20,"right",180)
 
             if s.mode == "more" then
-                panel(b, 580, 207, 664, 682)
+                panel(b, 580, 207, 664, 545)
                 label(b, "翻页动画", 632, 277, 21)
                 label(b, s.anim and "开" or "关", 1190, 277, 19, "right")
                 rule(b, 612, 344, 598)
@@ -270,24 +289,65 @@ local function run()
                 rule(b, 612, 480, 598)
                 label(b, "我的书签", 632, 548, 21)
                 rule(b, 612, 616, 598)
-                rule(b, 612, 752, 598)
-                label(b, "用 KOReader 打开", 632, 820, 21)
-                arrow(b, 1175, 820, 1)
                 label(b, "阅读进度", 632, 684, 21)
                 label(b, ({ "页码", "章节", "隐藏", "剩余页数" })[s.footer], 1190, 684, 19, "right")
             end
         end
 
         local function list(b)
-            panel(b, 60, 160, 1152, 1350)
+            -- The list owns the entire frame. Do not composite the book underneath.
+            b:fill(white)
+            controls:bar(b,false)
+            local name=(s.book:match("([^/\\]+)$") or s.book):gsub("%.[Ee][Pp][Uu][Bb]$","")
+            label(b,name,80,119,18,nil,855)
+            label(b,("第 %d / %d 页"):format(s.page,s.count),1192,119,15,"right",295)
+            rect(b,60,160,1152,2)
+            rule(b,60,1508,1152)
+            if s.mode=="toc" then
+                middle(b,"上下滑动浏览目录   ·   拖动右侧快速定位   ·   点章节跳转",636,1588,15,1150)
+            end
             if s.mode == "matches" then
                 label(b, "搜索结果   " .. (s.query or ""), 120, 235, 21, nil, 880)
             else
                 middle(b, "目录", 308, 235, 22)
-                middle(b, "书签", 780, 235, 22)
+                middle(b, "书签", 745, 235, 22)
+                label(b,tostring(#s.marked),827,235,16,nil,92)
                 rect(b, s.mode == "toc" and 106 or 578, 301, 404, 8)
             end
             cross(b, 1125, 235)
+            if s.mode=="toc" then
+                local total,current=#s.toc,s:chapter()
+                local focus=s.focus or current
+                for slot=1,11 do
+                    local idx=s.offset+slot
+                    local entry=s.toc[idx]
+                    if entry then
+                        local y=368+(slot-1)*92
+                        local chosen=idx==focus
+                        local gap=math.abs(idx-focus)
+                        if chosen then
+                            rect(b,101,y-46,994,2)
+                            rect(b,101,y+44,994,2)
+                        end
+                        if idx==current then rect(b,100,y-22,7,44) end
+                        local left=235+math.min(3,math.max(0,(tonumber(entry.depth) or 1)-1))*29
+                        label(b,("%02d"):format(idx),204,y,14,"right",88)
+                        local name=tostring(entry.title or ""):gsub("%s+"," ")
+                        label(b,name:match("%S") and name or "未命名章节",left,y,chosen and 21 or (gap<3 and 18 or 16),nil,957-left)
+                        label(b,tostring(entry.page or "—"),1088,y,chosen and 18 or 15,"right",124)
+                    end
+                end
+                if total>1 then
+                    rect(b,1151,322,3,1012,gray)
+                    local h=math.min(152,math.max(44,math.floor(1012/total)))
+                    rect(b,1145,322+math.floor((1012-h)*(focus-1)/(total-1)),15,h)
+                end
+                rule(b,106,1350,1060)
+                if focus>1 then middle(b,"‹  上一组",245,1426,17) end
+                middle(b,("%d / %d  ·  回到当前章"):format(focus,total),636,1426,16,440)
+                if focus<total then middle(b,"下一组  ›",1027,1426,17) end
+                return
+            end
             local items = s:items()
             if #items == 0 then
                 middle(b, s.mode == "marks" and "还没有书签" or "未找到匹配内容", 636, 790, 21)
@@ -318,9 +378,10 @@ local function run()
             cross(b, 1170, 944)
             rule(b, 64, 1004, 1144)
 
-            -- Row 1: Font face
-            pill(b, 80, 1030, 520, 94, "霞鹜文楷", s.font == "LXGW WenKai")
-            pill(b, 672, 1030, 520, 94, s:has_font("LXGW ZhenKai GB") and "霞鹜臻楷" or "霞鹜臻楷 (未装)", s.font == "LXGW ZhenKai GB")
+            for i,face in ipairs(s.typefaces) do
+                local available=s:has_font(face[1])
+                pill(b,64+(i-1)*290,1030,274,94,face[2]..(available and "" or " · 未装"),s.font==face[1])
+            end
 
             -- Row 2: Font size slider
             middle(b, "字号  " .. s.size, 636, 1184, 16)
@@ -364,6 +425,10 @@ local function run()
         function view:paintTo(b)
             if controls.wakePainted then controls.wakePainted() end
             controls.stats:block("menu",s.mode~="read")
+            if s.mode=="toc" or s.mode=="marks" or s.mode=="matches" then
+                list(b)
+                return
+            end
             if s.mode == "peek" then
                 b:fill(BB.COLOR_GRAY)
                 local small = s:preview()
@@ -391,7 +456,7 @@ local function run()
                 battery(b)
                 if s:bookmark() then flag(b, 1198, 30, true) end
                 if links then links:paint(b,label,middle,white,black,gray) end
-                s:paintNotes(b,middle)
+                s:paintNotes(b,middle,links and links:hasBack(),links and links:active())
                 if not suspended and not leaving and not (links and links:active()) then
                     s.ahead:plan(s.page<s.count and s.page+1 or nil,s:renderKey())
                 end
@@ -415,7 +480,7 @@ local function run()
                     if query and query:match("%S") then
                         local ok_s = pcall(s.search, s, query)
                         if not ok_s then s.mode = "menu"; s.warning = "搜索失败" end
-                        UI:setDirty(view, "ui")
+                        UI:setDirty(view, s.mode=="matches" and "full" or "ui")
                     end
                 end,
             })
@@ -433,7 +498,7 @@ local function run()
                 if not shown then print("[exit] cover error",why) end
             end
             stamp("feedback")
-            controls.stats:finish(math.floor(s.page*100/s.count))
+            controls.stats:finish(s:progressPct())
             if handoff then
                 local f=assert(io.open("/var/tmp/pw6lab-reader.lock/book","w"))
                 assert(f:write(book,"\n")); assert(f:close())
@@ -452,7 +517,7 @@ local function run()
                 UI:quit(systemCode)
                 return
             end
-            desk:returned(book,math.floor(s.page*100/s.count),s.warning)
+            desk:returned(book,s:progressPct(),s.warning)
             UI:show(desk,"full")
             UI:forceRePaint()
             stamp("desk_painted")
@@ -504,15 +569,40 @@ local function run()
             return ensureLinks():gesture(g)
         end
         local panState={}
+        local wheelDrag
+        local function dragWheel(pos)
+            local drag=wheelDrag
+            local distance=drag.y-pos.y
+            if not drag.started and (math.abs(distance)<36 or math.abs(distance)<math.abs(drag.x-pos.x)) then return end
+            drag.started=true
+            local old=s.focus
+            if drag.x>=1104 then s:wheelAt(pos.y)
+            else
+                local delta=math.floor(math.abs(distance)/92+.5)
+                s:wheelTo(drag.focus+(distance<0 and -delta or delta))
+            end
+            if s.focus~=old then UI:setDirty(view,"ui",Geom:new{x=90,y=315,w=1090,h=1180}) end
+        end
         function view:onGesture(g)
             if leaving then return true end
             if not g or not g.pos then return false end
             if g.ges=="pan" then
                 if not panState.s then panState.s=g.start_pos or g.pos end
                 panState.e=g.pos
+                if s.mode=="toc" and panState.s.y>=322 and panState.s.y<1334 then
+                    wheelDrag=wheelDrag or {x=panState.s.x,y=panState.s.y,focus=s.focus or s:chapter()}
+                    dragWheel(g.pos)
+                end
                 return true
             end
-            controls.stats:touch(false,math.floor(s.page*100/s.count))
+            if wheelDrag then
+                if wheelDrag.started and s.mode=="toc" and (g.ges=="pan_release" or g.ges=="swipe" or g.ges=="multiswipe") then
+                    dragWheel(g.end_pos or (g.ges=="pan_release" and g.pos) or panState.e)
+                    wheelDrag=nil;panState={};return true
+                end
+                wheelDrag=nil
+            end
+            controls.stats:touch(false,s:progressPct())
             local sdir,sp,ep
             if controls.swipe then
                 sdir,sp,ep=controls:swipe(g,panState)
@@ -532,14 +622,29 @@ local function run()
                 return true
             end
             if s.mode=="read" then
-                local used,dirty=s:selectGesture(g)
+                local used,dirty=s:selectGesture(g,links and links:hasBack())
                 if dirty then UI:setDirty(self,"ui") end
                 if used then return true end
                 if linkGesture(g) then return true end
             end
             local x, y = g.pos.x, g.pos.y
             local sy = (sp and sp.y) or y
-            if sdir and (s.mode=="toc" or s.mode=="marks" or s.mode=="matches") then
+            if sdir and s.mode=="toc" then
+                local stop=ep or g.end_pos
+                local old=s.focus
+                if (sp or g.pos).x>=1104 and sy>=322 and sy<1334 and stop then
+                    s:wheelAt(stop.y)
+                else
+                    local step=11
+                    if sdir=="north" or sdir=="south" then
+                        local distance=stop and math.abs(stop.y-sy) or tonumber(g.distance) or 92
+                        step=math.min(11,math.max(1,math.floor(distance/92+.5)))
+                    end
+                    s:wheelTo((s.focus or s:chapter())+((sdir=="north" or sdir=="west") and step or -step))
+                end
+                if old~=s.focus then UI:setDirty(self,"ui",Geom:new{x=90,y=315,w=1090,h=1180}) end
+                return true
+            elseif sdir and (s.mode=="marks" or s.mode=="matches") then
                 if sdir=="west" or sdir=="north" then x,y=1050,1425
                 elseif sdir=="east" or sdir=="south" then x,y=210,1425
                 else return false end
@@ -550,9 +655,10 @@ local function run()
             elseif g.ges ~= "tap" then
                 return false
             end
+            local oldMode=s.mode
             local oldTurns=s.turns
             local t, dir = s:tap(x, y)
-            if s.turns~=oldTurns then controls.stats:touch(true,math.floor(s.page*100/s.count)) end
+            if s.turns~=oldTurns then controls.stats:touch(true,s:progressPct()) end
             if device:canDoSwipeAnimation() then
                 if dir then device.screen:setSwipeDirection(dir == "next") end
                 device.screen:setSwipeAnimations(dir ~= nil)
@@ -571,13 +677,18 @@ local function run()
                     s.warning = "无法打开键盘"
                     UI:setDirty(self, "ui")
                 end
+            elseif (oldMode=="toc" or oldMode=="marks" or oldMode=="matches") ~=
+                   (s.mode=="toc" or s.mode=="marks" or s.mode=="matches") then
+                UI:setDirty(self,"full")
+            elseif oldMode=="toc" and s.mode=="toc" then
+                UI:setDirty(self,"ui",Geom:new{x=90,y=315,w=1090,h=1180})
             elseif t then
                 UI:setDirty(self, t)
             end
             return true
         end
 
-        function view:onSuspend() suspended=true;s.ahead:clear();UI:unschedule(minuteTick);controls:onSuspend();s:save(true) end
+        function view:onSuspend() wheelDrag=nil;panState={};suspended=true;s.ahead:clear();UI:unschedule(minuteTick);controls:onSuspend();s:save(true) end
         function view:onNetworkConnected() controls:onNetworkConnected() end
         function view:onNetworkDisconnected() controls:onNetworkDisconnected() end
         function view:onCharging()
@@ -590,12 +701,15 @@ local function run()
         end
         function view:onResume() suspended=false;startClock();controls:onResume();if not controls.resumePaint then UI:setDirty(self,"full") end end
         function view:onBack()
+            if s.mode=="toc" or s.mode=="marks" or s.mode=="matches" then
+                s.mode="read";wheelDrag=nil;panState={};UI:setDirty(self,"full");return true
+            end
             if s.mode=="read" and links and links:back() then return true end
             leave("back"); return true
         end
 
         UI:show(view, "full")
-        controls.stats:begin(book,math.floor(s.page*100/s.count))
+        controls.stats:begin(book,s:progressPct())
         startClock()
     end
     local function open(row)

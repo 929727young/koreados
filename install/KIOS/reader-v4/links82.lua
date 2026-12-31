@@ -141,7 +141,7 @@ return function(s,env)
         if target:match("^https?://") then
             local host=target:match("^https?://([%w%.%-]+)[:/%?#]?")
             if host and #target<=2048 and not target:find("[%s%c\\]") and not target:match("^https?://[^/]*@") then
-                show(y,"外部链接","将保存进度并退出 koreados，使用 Kindle 浏览器打开\n"..target,"browser",target)
+                show(y,"外部链接","将保存进度并退出 KIOS，使用 Kindle 浏览器打开\n"..target,"browser",target)
             else show(y,"外部链接","链接格式不受支持。") end
             return true
         end

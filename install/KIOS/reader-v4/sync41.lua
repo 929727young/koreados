@@ -277,7 +277,7 @@ function M.load_prefs(path)
     for line in f:lines() do
         line = line:gsub("\r$", "")
         local k, v = line:match("^([a-z]+)=(.*)$")
-        if k == "font" and (v == "LXGW WenKai" or v == "LXGW ZhenKai GB") then
+        if k == "font" and (v == "LXGW WenKai" or v == "LXGW ZhenKai GB" or v == "Source Han Serif CN" or v == "Noto Sans CJK SC") then
             p.font = v
         elseif k == "size" then
             local n = tonumber(v)

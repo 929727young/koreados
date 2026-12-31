@@ -8,7 +8,7 @@ KOReadOS 复用设备上已安装的 KOReader 排版与运行引擎（LuaJIT + C
 
 > **1 分钟视频看懂 KOReadOS（附 PW6 原速实机演示）**：[B 站宣传片 · BV1xp2DzpExv](https://www.bilibili.com/video/BV1xp2DzpExv/)
 
-[视频演示](https://www.bilibili.com/video/BV1xp2DzpExv/) · [与传统插件区别](#与传统-koreader-插件有什么不同) · [核心优势](#核心优势) · [安装前准备](#安装前准备) · [全量安装（推荐新装）](#全量安装--914-full-1) · [标准版与手动合并](#安装指南) · [常见问题](#常见问题与排查) · [升级与卸载](#升级回退与卸载)
+[视频演示](https://www.bilibili.com/video/BV1xp2DzpExv/) · [与传统插件区别](#与传统-koreader-插件有什么不同) · [核心优势](#核心优势) · [安装前准备](#安装前准备) · [全量安装 9.3.4（推荐新装）](#全量安装--934-full-1) · [标准版与手动合并](#安装指南) · [常见问题](#常见问题与排查) · [升级与卸载](#升级回退与卸载)
 
 ## 界面预览
 
@@ -143,23 +143,29 @@ PW6 使用 **MTP 媒体传输协议**（不同于旧款 Kindle 的 U 盘模式�
 
 | 你的情况 | 推荐文件与方式 | 说明 |
 | --- | --- | --- |
-| **首次安装**，希望一步到位且自带桌面内 USB 传书 | [koreados-Full.sh](https://github.com/929727young/koreados/releases/download/v9.1.4-full1/koreados-Full.sh)（9.1.4 Full 1 单文件） | **首选**。只需复制 1 个文件，离线校验 50 个文件并自动首次启动；内置独立 `KindleMTP 1.1.0`，不改 KOReader 插件。 |
-| **首次安装全量版**，但图书馆不显示大脚本 / 缺解压工具 / 想手动放文件 | [koreados-9.1.4-full1-PW6.zip](https://github.com/929727young/koreados/releases/download/v9.1.4-full1/koreados-9.1.4-full1-PW6.zip)（9.1.4 Full 1 全量 ZIP） | 电脑解压后手动复制合并，包含与 `koreados-Full.sh` 完全一致的 50 个文件。 |
-| **已有旧手动版（KIOS 8.x / 9.x）想升级**，或只需要不含 USB 插件的标准版 | [koreados-9.1.4-preview1-PW6.zip](https://github.com/929727young/koreados/releases/download/v9.1.4-preview1/koreados-9.1.4-preview1-PW6.zip)（标准版 ZIP，亦可用上方全量 ZIP 升级） | 先备份，再原位合并覆盖同名程序文件，保留原有书库与统计记录。 |
+| **首次安装**，希望一步到位且自带桌面内 USB 传书 | [koreados-Full.sh](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/koreados-Full.sh)（**9.3.4 Full 1 单文件**） | **首选**。只需复制 1 个文件，离线校验 50 个文件并自动首次启动；内置独立 `KindleMTP 1.1.0`，不改 KOReader 插件。 |
+| **首次安装全量版**，但图书馆不显示大脚本 / 缺解压工具 / 想手动放文件 | [koreados-9.3.4-full1-PW6.zip](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/koreados-9.3.4-full1-PW6.zip)（**9.3.4 Full 1 全量 ZIP**） | 电脑解压后手动复制合并，包含与 `koreados-Full.sh` 完全一致的 50 个文件。 |
+| **已有旧手动版（KIOS 8.x / 9.1.4）想升级**，或只需要不含 USB 插件的标准版 | [koreados-9.3.4-PW6.zip](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/koreados-9.3.4-PW6.zip)（标准版 ZIP，亦可用上方全量 ZIP 原位升级） | 先备份，再原位合并覆盖同名程序文件，保留原有书库与统计记录。 |
 | **已有个人自启版**（存在 `PW6Lab/AUTO_HOME.txt` 等开机任务） | **保留现有安装，以上方式均不要直接覆盖** | 单文件安装器检测到 `PW6Lab/AUTO_HOME.txt` 会自动中止；请勿手动强行覆盖。 |
 
-> **Full 1 全量版与标准版的区别**：两者主体均为 9.1.4（字体、拼音输入、书架、摘录、日历、手机扫码传书、云同步工具完全相同，均不安装开机任务，云同步默认关闭）。区别仅在于 Full 1 额外将原版 [KindleMTP v1.1.0](https://github.com/danihrndzld/kindlemtp.koplugin/releases/tag/v1.1.0) 独立封装在 `KIOS/usb/` 中，无需用户自行安装 KOReader 插件即可使用桌面内 USB；标准版则依赖用户自行安装兼容的 KindleMTP 插件（手机扫码传书在两版中均已内置，不依赖 KindleMTP）。
+> **Full 1 全量版与标准版的区别**：两者主体均为最新稳定的 **9.3.4**（现代状态栏与统一圆角控件、全局滑动与 55° 斜滑优化、新版 EPUB 菜单与滚轮快滑目录、首页隐藏漫画、EPUB 取消划线与摘录回看原文不污染进度、纯内存智能双页预读、自动+手动兜底 USB 传书，均不含内核 zRAM 写入或开机任务，云同步默认关闭）。区别仅在于 Full 1 额外将原版 [KindleMTP v1.1.0](https://github.com/danihrndzld/kindlemtp.koplugin/releases/tag/v1.1.0) 独立封装在 `KIOS/usb/` 中，无需用户自行安装 KOReader 插件即可使用桌面内 USB；标准版则依赖用户自行安装兼容的 KindleMTP 插件（手机扫码传书在两版中均已内置）。
 
 ---
 
-## 全量安装 · 9.1.4 Full 1
+## 全量安装 · 9.3.4 Full 1
 
-适用于已完成 Vera 越狱（含 Hotfix）并装好 Kindle 版 KOReader、且尚未安装过 KIOS / KOReadOS 的 **PW6** 设备。发布页与校验清单见 [v9.1.4-full1](https://github.com/929727young/koreados/releases/tag/v9.1.4-full1)。
+适用于已完成 Vera 越狱（含 Hotfix）并装好 Kindle 版 KOReader、且尚未安装过 KIOS / KOReadOS 的 **PW6** 设备。发布页、更新亮点与校验清单见 [v9.3.4-full1](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1)。
+
+> **9.3.4 相比 9.1.4 的核心升级（实机验证最稳基线）**：
+> - **现代 UI 与跟手交互**：手机风顶部状态栏 + 统一圆角卡片、7 磁贴控制中心；PW6 300ppi 全局滑动/斜滑（最高 55°）翻页优化；精简非必要过渡动画，墨水屏响应更干脆。
+> - **新版 EPUB 菜单与滚轮目录**：点正文中间呼出全新顶部文字栏与底部书名/章节/剩余页数/今日统计；目录支持上下滚轮快滑与右侧快速定位；界面字体优先使用系统 Noto Sans CJK SC，缺失回退霞鹜文楷。
+> - **阅读细节打磨**：首页「最近阅读」自动隐藏漫画不挤占名额（阅读日历仍完整保留）；EPUB 点已有划线可「取消划线」（带笔记二次确认）；从「摘录整理」跳回原文采用纯预览模式，不污染本地进度 / `.sdr` / Legado，底部提供「返回进度」与「从此处读」。
+> - **纯内存智能双页预读 + 稳健 USB**：可用内存 ≥ 384 MiB 时自动预绘下两页（零内核 zRAM 修改）；插线自动检测 + 首页定时防漏报巡检 + 控制中心「USB 传书」手动补检。
 
 ### 方式 1（推荐）· 单文件离线安装 `koreados-Full.sh`
 
 1. **下载安装包**  
-   下载 [koreados-Full.sh](https://github.com/929727young/koreados/releases/download/v9.1.4-full1/koreados-Full.sh)（约 26.9 MB）。建议先对照下方「下载校验」核对 SHA-256，确认文件下载完整且未被改名。
+   下载 [koreados-Full.sh](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/koreados-Full.sh)（约 26.9 MB）。建议先对照下方「下载校验」核对 SHA-256，确认文件下载完整且未被改名。
 2. **复制到 Kindle 的 `documents/` 目录**  
    数据线连接电脑，打开 Kindle 根目录下的 **`documents`** 文件夹，将 `koreados-Full.sh` 原样粘贴进去。确认最终路径是：
    ```text
@@ -176,13 +182,13 @@ PW6 使用 **MTP 媒体传输协议**（不同于旧款 Kindle 的 U 盘模式�
 5. **确认后续启动入口**  
    安装成功后，安装器会在复核自身哈希无误后自动移除 `documents/koreados-Full.sh`。以后每次打开，只需在原生图书馆点击 **`koreados`**（对应文件 `documents/KIOS.sh`）。
 
-> **说明**：全量版安装、校验与失败回滚流程已通过电脑隔离模拟测试，尚未在第二台实机验证；桌面内首次启用 USB 连接可能较慢。遇到已有 `KIOS/`、`documents/KIOS.sh` 或 `PW6Lab/AUTO_HOME.txt` 时，脚本会提示 `Existing install - no changes` 并安全退出，不会修改任何原有文件。
+> **说明**：全量版安装、校验与失败回滚流程已通过电脑隔离模拟与全套回归测试，尚未在第二台实机验证；桌面内首次启用 USB 连接可能较慢，如漏报插线可在控制中心点一次「USB 传书」。遇到已有 `KIOS/`、`documents/KIOS.sh` 或 `PW6Lab/AUTO_HOME.txt` 时，脚本会提示 `Existing install - no changes` 并安全退出，不会修改任何原有文件。
 
-### 方式 2（备用）· 手动解压合并 `koreados-9.1.4-full1-PW6.zip`
+### 方式 2（备用 / 升级旧手动版）· 手动解压合并 `koreados-9.3.4-full1-PW6.zip`
 
-若原生图书馆不显示 ~27 MB 的大脚本、运行提示缺少系统工具（`Missing tool` / `Missing decoder` / `Extraction failed`）、不希望安装后自动启动，或要从旧手动版升级到全量版，请改用全量 ZIP：
+若原生图书馆不显示 ~27 MB 的大脚本、运行提示缺少系统工具（`Missing tool` / `Missing decoder` / `Extraction failed`）、不希望安装后自动启动，或要从旧手动版（如 9.1.4）原位升级到 9.3.4 全量版，请改用全量 ZIP：
 
-1. 从 [v9.1.4-full1 发布页](https://github.com/929727young/koreados/releases/tag/v9.1.4-full1) 下载 [koreados-9.1.4-full1-PW6.zip](https://github.com/929727young/koreados/releases/download/v9.1.4-full1/koreados-9.1.4-full1-PW6.zip)（约 19.9 MB）。
+1. 从 [v9.3.4-full1 发布页](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1) 下载 [koreados-9.3.4-full1-PW6.zip](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/koreados-9.3.4-full1-PW6.zip)（约 19.9 MB）。
 2. 在电脑上解压该 ZIP，打开解压目录，应能看到 **`KIOS`** 和 **`documents`** 两个文件夹（其中 `documents` 内仅含 `KIOS.sh`）。
 3. 数据线连接 Kindle，打开内部存储根目录（能同时看到 `documents` 和 `koreader` 的那一层）：
    - 将解压得到的 **`KIOS`** 文件夹复制到根目录。若旧版升级弹出覆盖提示，选择**合并并替换同名程序文件**（不会删除你的 `reading84.json` 统计数据）。
@@ -194,11 +200,11 @@ PW6 使用 **MTP 媒体传输协议**（不同于旧款 Kindle 的 U 盘模式�
 
 ## 安装指南
 
-以下 A、B 是 **9.1.4 标准版**（[v9.1.4-preview1](https://github.com/929727young/koreados/releases/tag/v9.1.4-preview1)，不含内置 KindleMTP）的安装方法；旧版手动用户升级也可按 B 方式操作。已完成全量安装的用户可直接跳到 [第一次打开](#第一次打开)。
+如果你已自行在 KOReader 中装好 KindleMTP 插件（或不需要桌面内 USB），也可以直接使用不含 `KIOS/usb/` 的 **标准版 ZIP**（推荐最新 [koreados-9.3.4-PW6.zip](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/koreados-9.3.4-PW6.zip)，历史 9.1.4 见 [v9.1.4-preview1](https://github.com/929727young/koreados/releases/tag/v9.1.4-preview1)）。已完成全量安装的用户可直接跳到 [第一次打开](#第一次打开)。
 
-### A · 标准版首次安装（单文件 `koreados-Setup.sh`）
+### A · 历史 9.1.4 标准版单文件安装（`koreados-Setup.sh`）
 
-> 实验版，仅通过电脑模拟测试。遇到已有 `KIOS/`、`documents/KIOS.sh` 或 `PW6Lab/AUTO_HOME.txt` 时会中止且不做任何更改。
+> 实验版，仅对应历史 `v9.1.4-preview1`；新装建议优先使用上方 **9.3.4 Full 1**。遇到已有 `KIOS/`、`documents/KIOS.sh` 或 `PW6Lab/AUTO_HOME.txt` 时会中止且不做任何更改。
 
 1. 下载 [koreados-Setup.sh](https://github.com/929727young/koreados/releases/download/v9.1.4-preview1/koreados-Setup.sh)，**不要在电脑运行、编辑或改名**。
 2. 连接电脑，将 `koreados-Setup.sh` 原样复制到 Kindle 的 **`documents/`** 文件夹下（确认未变成 `.sh.txt` 或带 `(1)` 的副本），确保可用空间 ≥ 150 MB。
@@ -208,10 +214,10 @@ PW6 使用 **MTP 媒体传输协议**（不同于旧款 Kindle 的 U 盘模式�
 
 若提示缺少工具、图书馆看不到 `koreados Setup` 或不支持大脚本，请改用下方 B 方式。
 
-### B · 常规安装或旧手动版升级（`koreados-9.1.4-preview1-PW6.zip`）
+### B · 标准版手动安装或旧手动版升级（`koreados-9.3.4-PW6.zip`）
 
 1. **先备份（升级必做）**：先退出正在运行的 KOReadOS，连电脑备份整个 `KIOS/`、`book/`、随书 `*.sdr/`、`koreader/history.lua` 及 `documents/KIOS.sh`。
-2. **下载并解压**：下载 [koreados-9.1.4-preview1-PW6.zip](https://github.com/929727young/koreados/releases/download/v9.1.4-preview1/koreados-9.1.4-preview1-PW6.zip) 并在电脑解压，应能看到 `KIOS` 和 `documents` 两个文件夹。
+2. **下载并解压**：下载 [koreados-9.3.4-PW6.zip](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/koreados-9.3.4-PW6.zip)（如想附带独立 KindleMTP，可下 `koreados-9.3.4-full1-PW6.zip`）并在电脑解压，应能看到 `KIOS` 和 `documents` 两个文件夹。
 3. **分别复制/合并**：
    - 将解压出的 **`KIOS`** 文件夹复制到 Kindle 根目录（升级时选择**合并并覆盖同名程序文件**，切勿先删旧 `KIOS/`，否则会丢失 `KIOS/reader-v4/reading84.json` 与独立摘录数据）。
    - 将解压目录里 **`documents/KIOS.sh`** 单独复制到 Kindle 已有的 `documents/` 中，**不要整体替换 `documents/`**。
@@ -253,33 +259,28 @@ Kindle 内部存储（根目录）/
 **Windows PowerShell：**
 
 ```powershell
-# 9.1.4 Full 1（全量版）
+# 9.3.4 Full 1（最新推荐）
 Get-FileHash .\koreados-Full.sh -Algorithm SHA256
-Get-FileHash .\koreados-9.1.4-full1-PW6.zip -Algorithm SHA256
-
-# 9.1.4 标准版
-Get-FileHash .\koreados-Setup.sh -Algorithm SHA256
-Get-FileHash .\koreados-9.1.4-preview1-PW6.zip -Algorithm SHA256
+Get-FileHash .\koreados-9.3.4-full1-PW6.zip -Algorithm SHA256
+Get-FileHash .\koreados-9.3.4-PW6.zip -Algorithm SHA256
 ```
 
 **macOS / Linux 终端：**
 
 ```bash
-# 9.1.4 Full 1（全量版）
-shasum -a 256 koreados-Full.sh koreados-9.1.4-full1-PW6.zip
-
-# 9.1.4 标准版
-shasum -a 256 koreados-Setup.sh koreados-9.1.4-preview1-PW6.zip
+# 9.3.4 Full 1（最新推荐）
+shasum -a 256 koreados-Full.sh koreados-9.3.4-full1-PW6.zip koreados-9.3.4-PW6.zip
 ```
 
 **官方发布摘要对照：**
 
 | 文件 | SHA-256 | 校验清单 |
 | --- | --- | --- |
-| `koreados-Full.sh` | `b2204b0e747a055a8c80f8b8c6264e270f38362a1cd48db7d235d7b10a27d337` | [Full 1 SHA256SUMS.txt](https://github.com/929727young/koreados/releases/download/v9.1.4-full1/SHA256SUMS.txt) |
-| `koreados-9.1.4-full1-PW6.zip` | `924465a790c5874282be45b8a85f2f754d2133ee4b05ed89422694c719f1d77e` | [Full 1 SHA256SUMS.txt](https://github.com/929727young/koreados/releases/download/v9.1.4-full1/SHA256SUMS.txt) |
-| `koreados-Setup.sh` | `ce72243732de252a837b618ab3f2a16e8b1ae6fd8bf8891bac7a5279e42e7cee` | [koreados-Setup.sha256](https://github.com/929727young/koreados/releases/download/v9.1.4-preview1/koreados-Setup.sha256) |
-| `koreados-9.1.4-preview1-PW6.zip` | `66a5471a5fcb93408e525f5e88c9316a14468537fad915ccecb897666a7ca985` | [标准版 SHA256SUMS.txt](https://github.com/929727young/koreados/releases/download/v9.1.4-preview1/SHA256SUMS.txt) |
+| `koreados-Full.sh`（9.3.4 Full 1） | `6ce17c6eb8e3974feeef2d33cb79b2b8d9f6b88a8dc48cf392e6b0d7bdacc7d8` | [9.3.4 SHA256SUMS.txt](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/SHA256SUMS.txt) |
+| `koreados-9.3.4-full1-PW6.zip` | `905867f7e0df23e566380f5ead5fa210eaa71f3dd447af4ebbd8c8365f5b846a` | [9.3.4 SHA256SUMS.txt](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/SHA256SUMS.txt) |
+| `koreados-9.3.4-PW6.zip` | `9c732138814518653a1e4c14db28ea485d56ff0704b830e31393a6dc8a339c3b` | [9.3.4 SHA256SUMS.txt](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/SHA256SUMS.txt) |
+| `koreados-Full.sh`（历史 9.1.4 Full 1） | `b2204b0e747a055a8c80f8b8c6264e270f38362a1cd48db7d235d7b10a27d337` | [9.1.4 SHA256SUMS.txt](https://github.com/929727young/koreados/releases/download/v9.1.4-full1/SHA256SUMS.txt) |
+| `koreados-9.1.4-full1-PW6.zip` | `924465a790c5874282be45b8a85f2f754d2133ee4b05ed89422694c719f1d77e` | [9.1.4 SHA256SUMS.txt](https://github.com/929727young/koreados/releases/download/v9.1.4-full1/SHA256SUMS.txt) |
 
 </details>
 
@@ -318,7 +319,7 @@ shasum -a 256 koreados-Setup.sh koreados-9.1.4-preview1-PW6.zip
 | `Existing install - no changes` | 检测到已有 `KIOS/`、`documents/KIOS.sh` 或 `PW6Lab/AUTO_HOME.txt` | 单文件安装器为保护数据不会覆盖已有安装。旧手动版升级请改用 `-PW6.zip` 原位合并；个人自启设备请勿覆盖。 |
 | `Check book directory` | 根目录已存在名为 `book` 的普通文件或符号链接（不是文件夹） | 连电脑重命名或移走该 `book` 文件后重试。 |
 | `Missing tool - use Full ZIP` / `Missing decoder - use Full ZIP`（或 `... - use ZIP`） | 设备系统缺少 `unzip`、`sha256sum`、`base64`/`openssl` 等命令行工具 | 无需折腾系统工具，直接下载同版本的 `-PW6.zip` 在电脑解压后手动合并。 |
-| `Check existing setup folder` | 上次全量安装中途意外中断，根目录残留了 `.koreados-full-914.tmp` | 先按下方「安装中断恢复」检查并备份，确认状态清理后再试。 |
+| `Check existing setup folder` | 上次全量安装中途意外中断，根目录残留了 `.koreados-full-934.tmp`（或旧版 `.koreados-full-914.tmp`） | 先按下方「安装中断恢复」检查并备份，确认状态清理后再试。 |
 | `Incomplete package` / `Incomplete setup file` / `Bad checksum - download again` / `Incomplete extraction` | 下载不完整、文件在电脑被编辑器改过、MTP 传输中断或剩余空间不足 | 在电脑重新下载并核对 SHA-256，确认 Kindle 可用空间 ≥ 150 MB 后重新复制，或改用 `-PW6.zip`。 |
 | `Extraction failed - use Full ZIP` / `Check file permissions` | 解压失败（常见于空间不足或权限异常） | 清理空间至 150 MB 以上，或直接改用 `-PW6.zip` 手动合并。 |
 | `Cannot install application` / `Cannot install launcher` / `Copy KIOS.sh from ZIP` | 安装最后一步移动文件失败 | 连电脑核查根目录 `KIOS/` 与 `documents/KIOS.sh`；若 `KIOS/` 完整而缺启动脚本，从同版 `-PW6.zip` 单独复制 `documents/KIOS.sh`。 |
@@ -328,14 +329,14 @@ shasum -a 256 koreados-Setup.sh koreados-9.1.4-preview1-PW6.zip
 
 ### 2. 全量安装因断电或强退中断怎么办？
 
-`koreados-Full.sh` 会先在根目录 `.koreados-full-914.tmp/` 解压校验，移动时会在 `KIOS/` 内写入临时标记 `.full-installing`，并在异常退出时自动尝试回滚。若在安装中途遭遇彻底断电或强制重启，请连电脑**先备份**，再按现场文件状态对应处理，**不要盲目删除整个 `documents/` 或 `book/`**：
+`koreados-Full.sh` 会先在根目录 `.koreados-full-934.tmp/`（9.1.4 旧版为 `.koreados-full-914.tmp/`）解压校验，移动时会在 `KIOS/` 内写入临时标记 `.full-installing`，并在异常退出时自动尝试回滚。若在安装中途遭遇彻底断电或强制重启，请连电脑**先备份**，再按现场文件状态对应处理，**不要盲目删除整个 `documents/` 或 `book/`**：
 
-1. **只有 `.koreados-full-914.tmp/`，没有 `KIOS/` 和 `documents/KIOS.sh`**  
-   说明尚未开始写入正式目录。直接删除 `.koreados-full-914.tmp/`，确认剩余空间 ≥ 150 MB 后重新运行 `koreados-Full.sh` 或改用 `Full ZIP`。
+1. **只有 `.koreados-full-934.tmp/`，没有 `KIOS/` 和 `documents/KIOS.sh`**  
+   说明尚未开始写入正式目录。直接删除 `.koreados-full-934.tmp/`，确认剩余空间 ≥ 150 MB 后重新运行 `koreados-Full.sh` 或改用 `Full ZIP`。
 2. **存在 `KIOS/.full-installing`，且没有 `documents/KIOS.sh`**  
-   说明在移动 `KIOS/` 过程中中断，`KIOS/` 可能不完整。备份后删除不完整的 `KIOS/` 与 `.koreados-full-914.tmp/`，改用 `koreados-9.1.4-full1-PW6.zip` 手动安装。
-3. **`KIOS/`（无 `.full-installing`）与 `documents/KIOS.sh` 都已存在，仅残留 `.koreados-full-914.tmp/` 或 `documents/koreados-Full.sh`**  
-   说明核心文件已落盘。可先安全拔线尝试点一次 `koreados`；确认正常打开并退出后，再连电脑删除残留的 `.koreados-full-914.tmp/` 与 `documents/koreados-Full.sh`（保留 `documents/KIOS.sh`）。
+   说明在移动 `KIOS/` 过程中中断，`KIOS/` 可能不完整。备份后删除不完整的 `KIOS/` 与 `.koreados-full-934.tmp/`，改用 `koreados-9.3.4-full1-PW6.zip` 手动安装。
+3. **`KIOS/`（无 `.full-installing`）与 `documents/KIOS.sh` 都已存在，仅残留 `.koreados-full-934.tmp/` 或 `documents/koreados-Full.sh`**  
+   说明核心文件已落盘。可先安全拔线尝试点一次 `koreados`；确认正常打开并退出后，再连电脑删除残留的 `.koreados-full-934.tmp/` 与 `documents/koreados-Full.sh`（保留 `documents/KIOS.sh`）。
 
 ---
 
@@ -343,7 +344,7 @@ shasum -a 256 koreados-Setup.sh koreados-9.1.4-preview1-PW6.zip
 
 ### 从旧手动版升级
 
-无需逐级安装，可直接升级到 9.1.4（标准版或 Full 1 均可使用 `-PW6.zip` 原位升级）：
+无需逐级安装，可直接升级到 **9.3.4**（标准版或 Full 1 均可使用 `-PW6.zip` 原位升级）：
 
 1. 先退出 KOReadOS 回到 Kindle 原生界面。
 2. 连电脑备份整个 `KIOS/`、`book/`、随书 `*.sdr/`、`koreader/history.lua` 与 `documents/KIOS.sh`。
@@ -373,23 +374,24 @@ shasum -a 256 koreados-Setup.sh koreados-9.1.4-preview1-PW6.zip
 
 ## 版本选择
 
-首次希望一步安装选 **Full 1**，常规升级选 **9.1.4 标准版**（或 Full 1 ZIP）。所有版本均为 PW6 手动启动预览版。手动安装请从对应的 Release 下载以 `-PW6.zip` 结尾的安装包和 `SHA256SUMS.txt`，无需逐级安装。
+首次安装推荐最新稳定的 **[9.3.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1)**，旧手动版升级可直接用同页的 `-PW6.zip` 原位合并。所有版本均为 PW6 手动启动预览版，无需逐级安装。
 
 | 版本与下载 | 主要功能 | 适合谁 |
 | --- | --- | --- |
-| [9.1.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.1.4-full1) | 内含独立 USB 组件、自动校验和首次启动 | 已完成 Vera 越狱及 KOReader 安装的 PW6 新用户 |
-| [9.1.4 · 标准版](https://github.com/929727young/koreados/releases/tag/v9.1.4-preview1) | 内存面板、阅读缓存清理，沿用旧数据目录 | 首次体验、从旧手动版升级 |
+| **[9.3.4 Full 1（推荐）](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1)** | 现代状态栏与统一圆角 UI、PW6 滑动/斜滑优化、新版 EPUB 菜单与滚轮快滑目录、首页隐藏漫画、取消划线与摘录预览不改进度、纯内存双页预读、自动+手动兜底独立 USB | **所有 PW6 新用户与旧手动版升级（最稳后期版）** |
+| [9.1.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.1.4-full1) | 9.1.4 基础版 + 内含独立 USB 组件、自动校验和首次启动 | 保留经典 9.1.4 交互的用户 |
+| [9.1.4 · 标准版](https://github.com/929727young/koreados/releases/tag/v9.1.4-preview1) | 内存面板、阅读缓存清理，沿用旧数据目录 | 对比 9.1.4 标准版 |
 | [9.1 · 历史版](https://github.com/929727young/koreados/releases/tag/v9.1-preview1) | 手机网页批量整理、回收还原、摘录封面匹配 | 对比手机传书和文件管理 |
 | [9.0 · 历史版](https://github.com/929727young/koreados/releases/tag/v9.0-preview1) | 按书阅读日历、离线筛选、跳转后返回原文 | 回看早期书库和阅读交互 |
 | [8.4 · 历史版](https://github.com/929727young/koreados/releases/tag/v8.4-preview1) | 最近五本封面、每日时长和七日趋势 | 回看极简首页 |
 
 **一次只安装一个版本。** 历史安装包保留 KIOS 名称与原校验值。各版共用 `KIOS` 和 `documents/KIOS.sh`。个人自启设备请勿直接套用。
 
-历史标签保存从原始发行包提取的脚本、说明和校验值，缺少当时的 Go 源码、编译产物和字体。对应 Release 的 PW6 安装包包含运行所需的工具和字体。当前 `main` 分支维护 9.1.4 预览版工程。
+历史标签保存从原始发行包提取的脚本、说明和校验值，缺少当时的 Go 源码、编译产物和字体。对应 Release 的 PW6 安装包包含运行所需的工具和字体。当前 `main` 分支维护 **9.3.4** 预览版工程。
 
 ## 名称与版本
 
-原 KIOS 公开版现更名为 KOReadOS。安装目录仍叫 `KIOS`，启动脚本仍是 `documents/KIOS.sh`。旧版用户请原位合并，保留书库和阅读记录。本次沿用 `9.1.4-preview1`，不含个人设备的自启和 USB 实验功能。手机传书协议继续使用 `X-KIOS` 请求头。
+原 KIOS 公开版现更名为 KOReadOS。安装目录仍叫 `KIOS`，启动脚本仍是 `documents/KIOS.sh`。旧版用户请原位合并，保留书库和阅读记录。公开版不含个人设备的开机自启、内核 zRAM 实验和原生 MTP 实验功能。手机传书协议继续使用 `X-KIOS` 请求头。
 
 ## 本地构建
 

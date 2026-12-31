@@ -194,9 +194,9 @@ return function(root,device,controls,desk,text)
         end
         local paused=false
         local function style() return (crop and 2 or 0)+(enhance and 1 or 0) end
-        local ahead=dofile(root.."/ahead83.lua").new(UI,device,view,BB,function(n,key)
-            return not paused and not menu and current and n==pages[ordinal[current]+1] and key==style()
-        end,function(n,buffer) return decode(n,buffer()) end)
+        local ahead=dofile(root.."/ahead83.lua").new(UI,device,view,BB,function(n,key,offset)
+            return not paused and not menu and current and n==pages[ordinal[current]+(offset or 1)] and key==style()
+        end,function(n,buffer) return decode(n,buffer()) end,function(n) return pages[ordinal[n]+1] end)
         local function load(i,dir)
             while i>=first and i<last and not ordinal[i] do i=i+dir end
             for _=1,24 do

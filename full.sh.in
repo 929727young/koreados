@@ -30,7 +30,7 @@ done
 if command -v base64 >/dev/null; then decoder=base64
 elif command -v openssl >/dev/null; then decoder=openssl
 else fail "Missing decoder - use Full ZIP"; fi
-stage=.koreados-full-914.tmp
+stage=.koreados-full-934.tmp
 mkdir "$stage" || fail "Check existing setup folder"
 moving=0
 cleanup() {
@@ -39,7 +39,7 @@ cleanup() {
        [ -d KIOS ] && [ ! -L KIOS ] && [ -f KIOS/.full-installing ]; then
         mv KIOS "$stage/KIOS" || return 1
     fi
-    rm -rf .koreados-full-914.tmp
+    rm -rf .koreados-full-934.tmp
 }
 trap cleanup EXIT
 trap 'exit 1' HUP TERM INT

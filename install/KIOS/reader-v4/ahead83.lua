@@ -1,4 +1,4 @@
--- One delayed, RAM-only lookahead per settled page. A scheduled callback
+-- Adaptive delayed, RAM-only lookahead per settled page. A scheduled callback
 -- runs on the UI loop, never as a wake alarm or a second document instance.
 local M={}
 local function enoughMemory()
@@ -8,11 +8,21 @@ local function enoughMemory()
     local kb=tonumber(text:match("MemAvailable:%s*(%d+)"))
     return not kb or kb>=65536
 end
-function M.new(ui,device,view,bb,active,render)
+function M.new(ui,device,view,bb,active,render,following)
     local cache={hits=0,draws=0}
     local spare,nextPage,variant,ready,waiting
+    local extra,second,deep,extraHits=nil,nil,nil,0
+    local function drop()
+        if deep then ui:unschedule(deep);deep=nil end
+        if extra then extra:free();extra=nil end
+        second=nil
+    end
+    local function ample(m)
+        return following and m and m.available and m.available>=384*1024 and not m.pressure and not m.low
+    end
     local maxCPU=0
     local function cancel()
+        drop()
         if waiting then ui:unschedule(waiting);waiting=nil end
     end
     function cache:clear()
@@ -27,6 +37,7 @@ function M.new(ui,device,view,bb,active,render)
             memory:sample()
             if memory.low then self:clear();return end
         end
+        if not ample(memory) then drop() end
         if nextPage==page and variant==key and (ready or waiting or self.checked) then return end
         cancel()
         nextPage,variant,ready,self.checked=page,key,false,false
@@ -50,11 +61,45 @@ function M.new(ui,device,view,bb,active,render)
                 if spare then spare:free();spare=nil end
                 if not ok then print("[ahead] skipped",drawn) end
             end
+            if not ok or not ample(memory) or maxCPU>320 then return end
+            local n=following(page)
+            if not n then return end
+            local function later()
+                if deep~=later then return end
+                deep=nil
+                if device.screen_saver_mode or ui:getTopmostVisibleWidget()~=view or not active(n,key,2) then return end
+                memory:sample(true)
+                if not ample(memory) then return end
+                local start=os.clock()
+                local success,done=pcall(render,n,function()
+                    extra=bb.new(1272,1696,bb.TYPE_BB8)
+                    return extra
+                end)
+                maxCPU=math.max(maxCPU,math.floor((os.clock()-start)*1000))
+                if success and done and extra then
+                    second=n;self.draws=self.draws+1
+                else drop() end
+            end
+            deep=later
+            ui:scheduleIn(.65,later)
         end
         waiting=run
-        ui:scheduleIn(.75,run)
+        ui:scheduleIn(ample(memory) and .38 or .75,run)
     end
     function cache:take(page,key,front)
+        if second and variant==key and (page==nextPage or page==second) and ample(device.kiosMemory) then
+            local result
+            if page==second then
+                result=extra;extra=nil;second=nil;self:clear()
+            else
+                if ready then result=spare elseif spare then spare:free() end
+                spare,nextPage,ready=extra,second,true
+                second,extra=nil,nil
+            end
+            extraHits=extraHits+1
+            if result then self.hits=self.hits+1;front:free() end
+            return result
+        end
         cancel()
         if ready and page==nextPage and variant==key then
             local result=spare
@@ -66,6 +111,7 @@ function M.new(ui,device,view,bb,active,render)
     end
     function cache:close()
         self:clear()
+        if extraHits>0 then print("[ahead926] promoted",extraHits) end
         if self.draws>0 then print("[ahead] used/prepared",self.hits,self.draws,"peak cpu ms",maxCPU) end
     end
     return cache
@@ -85,8 +131,8 @@ local function illustrated(d,page,count)
 end
 function M.epub(s,bb,ui,device,view,allowed)
     local d=s.doc
-    local function active(n,key)
-        return s.mode=="read" and n==s.page+1 and key==s:renderKey() and allowed()
+    local function active(n,key,offset)
+        return s.mode=="read" and n==s.page+(offset or 1) and key==s:renderKey() and allowed()
     end
     local function render(n,buffer)
         if d:getCurrentPage()~=s.page then return end
@@ -104,6 +150,6 @@ function M.epub(s,bb,ui,device,view,allowed)
         if not restored or d:getCurrentPage()~=s.page then d:gotoPage(s.page) end
         return ok and d:getCurrentPage()==s.page
     end
-    return M.new(ui,device,view,bb,active,render)
+    return M.new(ui,device,view,bb,active,render,function(n) if n<s.count then return n+1 end end)
 end
 return M

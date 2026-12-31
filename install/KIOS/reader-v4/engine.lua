@@ -19,8 +19,8 @@ local registered = {}
 local function try_register(face, paths)
     for _, p in ipairs(paths) do
         if file_exists(p) then
-            local ok = pcall(cre.registerFont, p)
-            if ok then
+            local ok,result = pcall(cre.registerFont, p)
+            if ok and result~=false then
                 registered[face] = p
                 return true
             end
@@ -30,7 +30,7 @@ local function try_register(face, paths)
 end
 
 try_register("LXGW WenKai", {
-    "/mnt/us/KIOS/fonts/LXGWWenKai-Regular.ttf",
+    "./fonts/LXGWWenKai-Regular.ttf",
     "/mnt/us/fonts/LXGWWenKai-Regular.ttf",
 })
 try_register("LXGW ZhenKai GB", {
@@ -38,7 +38,16 @@ try_register("LXGW ZhenKai GB", {
     "/mnt/us/fonts/LXGWZhenKaiGB-Regular.ttf",
 })
 
+-- Defer the larger families until selected, including on saved-preference reload.
+local optional={
+    ["Source Han Serif CN"]={"./fonts/SourceHanSerifCN-Regular.otf"},
+    ["Noto Sans CJK SC"]={"./fonts/noto/NotoSansCJKsc-Regular.otf"},
+}
+local function has_font(face)
+    return registered[face]~=nil or (optional[face]~=nil and file_exists(optional[face][1]))
+end
 local function resolve_font(face)
+    if optional[face] and not registered[face] then try_register(face,optional[face]) end
     if face and registered[face] then return face end
     return "LXGW WenKai"
 end
@@ -65,10 +74,7 @@ local function open(book, opts, mark)
     d:setVisiblePageCount(1)
     d:setStringProperty("window.status.line", "1")
     d:setHeaderInfo(0)
-    local file = io.open("/mnt/us/KIOS/reader-v4/prose.css","rb")
-    local css = file and file:read("*a") or ""
-    if file then file:close() end
-    d:setStyleSheet("./data/epub.css", css)
+    d:setStyleSheet("./data/epub.css", "")
     apply_style(d, opts)
     if mark then mark("configured") end
     assert(d:loadDocument(book, false), "EPUB load failed: " .. tostring(book))
@@ -83,6 +89,6 @@ return {
     open = open,
     apply = apply_style,
     bb = bb,
-    has_font = function(face) return registered[face] ~= nil end,
+    has_font = has_font,
     resolve_font = resolve_font,
 }

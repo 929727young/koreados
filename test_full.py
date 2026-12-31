@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as td:
         (root/"runner.sh").write_bytes(code.encode())
         r=subprocess.run([shell,"runner.sh"],cwd=root,capture_output=True,text=True,timeout=60)
         assert (r.returncode==0)==ok and msg in r.stdout,(r.returncode,r.stdout,r.stderr)
-        assert not list(root.glob(".koreados-full-914.tmp"))
+        assert not list(root.glob(".koreados-full-934.tmp"))
         assert (docs/"book.epub").read_bytes()==b"keep"
         print("PASS",msg)
     test("KOReader required")

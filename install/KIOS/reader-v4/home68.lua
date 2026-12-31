@@ -28,28 +28,22 @@ return function(desk,controls,open,text,title,root,jackets)
         refresh()
     end
     function home:tabs(b)
-        b:paintRoundedRect(52,114,1168,124,white,26)
-        b:paintBorder(52,114,1168,124,3,black,26)
-        local activeIdx=self.notes and 2 or 1
-        local ax=activeIdx==1 and 64 or 644
-        b:paintRoundedRect(ax,126,564,100,black,20)
+        b:paintRect(80,224,1112,2,gray)
         for i,t in ipairs({"首页","摘录整理"}) do
-            local x=i==1 and 346 or 926
-            local selected=(i==activeIdx)
-            text(b,t,x,176,selected and 25 or 23,500,selected and white or black)
+            local cx=i==1 and 346 or 926
+            local selected=(i==2)==(self.notes==true)
+            text(b,t,cx,161,selected and 20 or 18,460)
+            if selected then b:paintRect(cx-57,220,114,6,black) end
         end
     end
     function home:nav(b)
         b:paintRect(0,1545,1272,2,gray)
+        b:paintRect(635,1594,2,46,gray)
         for i,t in ipairs({"主页","图书馆"}) do
             local selected=(i==1)==(self.active==true)
-            local x=i==1 and 60 or 656
-            if selected then
-                b:paintRoundedRect(x,1566,556,98,black,24)
-            else
-                b:paintBorder(x,1566,556,98,2,gray,24)
-            end
-            text(b,t,x+278,1615,24,480,selected and white or black)
+            local cx=i==1 and 338 or 934
+            if selected then b:paintRect(cx-53,1545,106,5,black) end
+            text(b,t,cx,1617,selected and 19 or 17,450)
         end
     end
     local function pager(b,i,n)
@@ -139,6 +133,8 @@ return function(desk,controls,open,text,title,root,jackets)
         local x,y=g.pos.x,g.pos.y
         local tap=g.ges=="tap"
         if tap and y<75 then controls:show();return end
+        local prior,oldFolder,oldPath,oldFull=part or 1,card.folder,path,full
+        local before=full and prior or path and index or card.page
         local delta=0
         if path and tap and y>=1420 then delta=x<424 and -1 or x>=848 and 1 or 0
         elseif path and g.ges=="swipe" then delta=g.direction=="west" and 1 or g.direction=="east" and -1 or 0 end
@@ -146,7 +142,7 @@ return function(desk,controls,open,text,title,root,jackets)
             if tap and y<230 then full=nil
             else part=math.min(math.ceil(#full/17),math.max(1,part+delta)) end
         elseif delta~=0 then
-            index=math.max(1,index+delta)
+            index=math.min(math.max(1,#list),math.max(1,index+delta))
         elseif not path then
             local row=card:gesture(g)
             if row then path=row.Path;index=row.index;star=card.onlyStars;msg="" end
@@ -168,7 +164,12 @@ return function(desk,controls,open,text,title,root,jackets)
                 elseif tap and x<954 then change(v,"pin") end
             end
         end
-        refresh()
+        local after=full and part or path and index or card.page
+        if desk.region and (oldFolder~=card.folder or oldPath~=path or oldFull~=full) then
+            desk:region(76,1544)
+        elseif desk.region and before and after and before~=after then
+            desk:region(path and 76 or 376,1544)
+        else refresh() end
     end
     return home
 end

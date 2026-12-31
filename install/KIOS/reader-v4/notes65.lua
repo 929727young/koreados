@@ -77,24 +77,34 @@ return function(root)
     function N:bind(path,s,jump)
         local d=s.doc
         local selection,anchor,banner,cache,layout
+        local hits,hitPage,editing,confirm={},nil,nil,nil
         local function page(xp)
             if d:isXPointerInDocument(xp) then return d:getPageFromXPointer(xp) end
         end
         if jump then
             local ok,p=pcall(page,jump)
-            if ok and p then d:gotoPage(p);s.page=d:getCurrentPage()
-            else banner="原文位置已变化" end
+            if ok and type(p)=="number" and p>=1 and p<=s.count then
+                d:gotoPage(p);s.page=d:getCurrentPage()
+            else s.quotePreview=nil;banner="原文位置已变化" end
         end
         function s:quote()
             for _,v in ipairs(N.data[path] or {}) do if v.pin then return v.text end end
         end
-        function s:selectGesture(g)
+        function s:selectGesture(g,back)
             local x,y=g.pos.x,g.pos.y
-            if g.ges=="hold" then anchor={x,y};banner=nil;selection=nil
+            if g.ges=="hold" then anchor={x,y};banner=nil;selection=nil;editing=nil;confirm=nil
             elseif anchor and (g.ges=="hold_pan" or g.ges=="hold_release") then
                 if g.ges=="hold_pan" and math.abs(x-(anchor[3] or anchor[1]))<24 and math.abs(y-(anchor[4] or anchor[2]))<24 then return true,false end
             elseif g.ges=="tap" and (selection or banner) then
-                if selection and y>=1490 and x>=636 then
+                if editing and y>=1590 and x>=636 then
+                    if not confirm and editing.note and editing.note~="" then
+                        confirm=true
+                        return true,true
+                    end
+                    local ok=N:change(path,editing,"delete")
+                    if not ok then banner="取消失败，划线已保留" end
+                    cache=nil;hits={}
+                elseif selection and not editing and y>=1490 and x>=636 then
                     local list={selection}
                     for _,v in ipairs(N.data[path] or {}) do
                         if v.pos0~=selection.pos0 or v.pos1~=selection.pos1 then list[#list+1]=v
@@ -103,10 +113,27 @@ return function(root)
                     banner=not N:update(path,list) and "保存失败，请检查存储" or nil
                     cache=nil
                 else banner=nil end
+                editing,confirm=nil,nil
                 selection,anchor=nil,nil
                 return true,true
             else
-                if g.ges=="swipe" or g.ges=="multiswipe" or g.ges=="pan_release" then selection,anchor,banner=nil,nil,nil end
+                if g.ges=="tap" then
+                    if self.quotePreview and y>=1615 then
+                        if back and x<480 then return false end
+                        if not self:finishQuote(x>=900) then banner="无法返回原进度" end
+                        hits={}
+                        return true,true
+                    end
+                    if hitPage==self.page and layout==self.layout65 and y<1615 then
+                        for _,r in ipairs(hits) do
+                            if x>=r[1]-5 and x<=r[2]+5 and y>=r[3]-4 and y<=r[4]+6 then
+                                editing=r[5];selection=editing;confirm=nil
+                                return true,true
+                            end
+                        end
+                    end
+                end
+                if g.ges=="swipe" or g.ges=="multiswipe" or g.ges=="pan_release" then selection,anchor,banner,editing,confirm=nil,nil,nil,nil,nil end
                 return false
             end
             anchor[3],anchor[4]=x,y
@@ -117,12 +144,17 @@ return function(root)
             if g.ges=="hold_release" then anchor=nil;if not selection then banner="请长按正文并拖动选字" end end
             return true,true
         end
-        function s:paintNotes(b,middle)
+        function s:paintNotes(b,middle,back,popup)
+            hits,hitPage={},self.page
+            if popup then return end
             local function underline(v,h)
                 local boxes=d:getWordBoxesFromPositions(v.pos0,v.pos1,true)
                 for _,r in ipairs(boxes or {}) do
                     local x,x1,y=math.max(0,r.x0),math.min(1272,r.x1),r.y1-3
-                    if y>=0 and y+h<=1696 and x1>x then b:paintRect(x,y,x1-x,h,BB.COLOR_BLACK) end
+                    if y>=0 and y+h<=1696 and x1>x then
+                        b:paintRect(x,y,x1-x,h,BB.COLOR_BLACK)
+                        if h==3 then hits[#hits+1]={x,x1,r.y0 or y-32,r.y1,v} end
+                    end
                 end
             end
             if not cache or layout~=s.layout65 then
@@ -145,9 +177,16 @@ return function(root)
                 b:paintRect(0,1490,1272,3,BB.COLOR_BLACK)
                 if banner then middle(b,banner,636,1590,20,1120)
                 else
-                    middle(b,selection.text:gsub("%s+"," "),636,1545,18,1120)
-                    middle(b,"取消",318,1640,22,500);middle(b,"保存划线",954,1640,22,500)
+                    middle(b,confirm and "同时删除这条划线的笔记？" or selection.text:gsub("%s+"," "),636,1545,18,1120)
+                    middle(b,"取消",318,1640,22,500);middle(b,editing and (confirm and "确认删除" or "取消划线") or "保存划线",954,1640,22,500)
                 end
+            elseif self.quotePreview and not anchor then
+                local x=back and 480 or 0
+                b:paintRect(x,1615,1272-x,81,BB.COLOR_WHITE)
+                b:paintRect(x,1615,1272-x,2,BB.COLOR_BLACK)
+                b:paintRect(899,1630,2,52,BB.COLOR_BLACK)
+                middle(b,(back and "" or "摘录预览    ").."‹ 返回进度 "..self.quotePreview.pct.."%",math.floor((x+900)/2),1656,18,880-x)
+                middle(b,"从此处读",1086,1656,18,352)
             end
         end
     end

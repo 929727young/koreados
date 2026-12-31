@@ -279,6 +279,20 @@ return function(device,open,controls,root)
         cache={}
     end
     controls.releaseShelf=clear
+    -- MTK consumes the flag at the next refresh. Keep existing dirty rectangles.
+    local function slide(left)
+        if device.screen_saver_mode or controls.usb or controls.transferBusy or controls.endTransfer
+            or (device.kiosMemory and device.kiosMemory.low) then return end
+        local screen=device.screen
+        if screen and screen.setSwipeDirection and screen.setSwipeAnimations
+            and device.canDoSwipeAnimation and device:canDoSwipeAnimation() then
+            screen:setSwipeDirection(left)
+            screen:setSwipeAnimations(true)
+        end
+    end
+    function desk:region(top,bottom)
+        UI:setDirty(self,"ui",require("ui/geometry"):new{x=0,y=top,w=W,h=bottom-top})
+    end
     local function redraw() UI:setDirty(desk,"ui") end
     local marker="/var/tmp/pw6lab-reader.lock/transfer"
     local base=marker
@@ -420,12 +434,13 @@ return function(device,open,controls,root)
     end
     home=dofile(root.."/home68.lua")(desk,controls,open,text,title,root,jackets)
     local function navigate(active)
+        local changed=home.active~=active
         find=nil;calendar=nil
         home.active=active;home:reset();clear()
         if not active then startTab,startFolder=preferred() end
         tab,page,folder,notice=active and 1 or startTab,1,active and "" or startFolder,""
         rebuild()
-        redraw()
+        if changed then desk:region(72,H) else redraw() end
     end
     local function inbox(arrange)
         local already=(tab==4 and folder==download.inbox)
@@ -468,7 +483,32 @@ return function(device,open,controls,root)
         controls.usb=on==true
         if was~=controls.usb then refreshBar() end
     end
+    local function hint(text)
+        controls.usbHint=text
+        if controls.refreshUSB then controls.refreshUSB() end
+    end
+    local function sysLine(path)
+        local f=io.open(path,"r")
+        if not f then return "" end
+        local line=f:read("*l");f:close()
+        return line or ""
+    end
+    local function supplyOnline()
+        local online=false
+        pcall(function()
+            for n in lfs.dir("/sys/class/power_supply") do
+                if n:sub(1,1)~="." then
+                    local dir="/sys/class/power_supply/"..n.."/"
+                    local kind=sysLine(dir.."type")
+                    if (kind=="Mains" or (kind:match("^USB") and kind~="USB_WET"))
+                        and sysLine(dir.."online")=="1" then online=true;break end
+                end
+            end
+        end)
+        return online
+    end
     local function cableAttached()
+        if supplyOnline() then return true end
         local okc,c=pcall(function() return device.powerd and device.powerd:isCharging() end)
         if okc and c==true then return true end
         local found=false
@@ -486,7 +526,7 @@ return function(device,open,controls,root)
         end)
         return found
     end
-    local function usbWorker(pid,outfd,infd)
+    local function usbWorker(pid,outfd,infd,manual)
         local core
         local function send(s) assert(util.writeToFD(outfd,s)) end
         local stop=ffi.new("struct pollfd[1]")
@@ -520,7 +560,12 @@ return function(device,open,controls,root)
             end
             core=M.new(env,{pid=pid})
             if cancelled(0) then return "D" end
-            if core.cable_in and not core:cable_in() then return "D" end
+            if core.cable_in and not core:cable_in() then
+                if not manual then print("[usb934] worker no cable");return "D" end
+                -- Explicit user request: allow one bounded host detection window,
+                -- still subject to the original marker, probe and MTP timeout.
+                env.charging=function() return true end
+            end
             local t=usbNow()
             -- On recent Kindles the IPCF responder may still be waking.
             -- Retry an inconclusive ping once before the slower LIPC fallback.
@@ -533,6 +578,7 @@ return function(device,open,controls,root)
             if cancelled(0) then return "D" end
             t=usbNow()
             local ok,why=core:start()
+            if manual then env.charging=function() return false end end
             print("[usb914] start_ms",math.floor((usbNow()-t)*1000))
             if not ok then return "E"..tostring(why) end
             send("W")
@@ -554,7 +600,7 @@ return function(device,open,controls,root)
                 if udc and env.read then
                     local st=env.read(udc)
                     if st and st:match("^configured") then return true end
-                    if st and st:match("^not attached") then return false end
+                    if st and st:match("^not attached") then return supplyOnline() end
                 end
                 return core:udc_configured() or core:cable_in()
             end
@@ -614,7 +660,7 @@ return function(device,open,controls,root)
                     local code=chunk:sub(1,1);chunk=chunk:sub(2)
                     if code=="W" or code=="C" then
                         print("[usb-auto]",code,math.floor((usbNow()-j.start)*1000))
-                        if code=="C" then j.connected=true;setUsbConnected(true) end
+                        if code=="C" then j.connected=true;controls.usbPending=false;setUsbConnected(true);hint(nil) end
                     else j.result=code end
                 end
                 if #chunk>0 then j.parts[#j.parts+1]=chunk end
@@ -626,7 +672,9 @@ return function(device,open,controls,root)
         job=nil
         local data=table.concat(j.parts)
         print("[usb-auto]",j.result or "done",math.floor((usbNow()-j.start)*1000))
+        controls.usbPending=false
         setUsbConnected(false)
+        hint(j.manual and not j.connected and (j.result=="E" and "USB 服务不可用" or "未检测到电脑，请重试") or nil)
         if j.result=="T" then
             -- Wall charger (no computer): stay quiet until cable is unplugged.
             chargerTimeout=true
@@ -639,7 +687,10 @@ return function(device,open,controls,root)
             end
         end
     end
+    local watchCable,wasOnline
     local function stopUSB(waitDone)
+        if waitDone and UI.unschedule then UI:unschedule(watchCable) end
+        controls.usbPending=false;controls.usbHint=nil
         if UI.unschedule then UI:unschedule(tryAutoUSB) end
         local j=job
         if not j then setUsbConnected(false);return end
@@ -655,23 +706,55 @@ return function(device,open,controls,root)
             job=nil
         end
     end
-    tryAutoUSB=function()
-        if not hasMtp or job or chargerTimeout or phone or device.screen_saver_mode then return end
-        if controls.syncBusy and controls:syncBusy() then
-            if UI.scheduleIn then UI:scheduleIn(4,tryAutoUSB) end
+    local function connect(manual)
+        if not hasMtp then hint("缺少 USB 组件");return end
+        if job or device.screen_saver_mode then return end
+        if phone or controls.transferBusy or controls.endTransfer then
+            if manual then hint("请先关闭手机传书") end
             return
         end
-        if not cableAttached() then return end
-        local ok,pid,fd,request=pcall(util.runInSubProcess,usbWorker,"bidi")
-        if not ok or not pid then return end
-        job={pid=pid,fd=fd,request=request,parts={},start=usbNow(),connected=false}
+        if not manual and chargerTimeout then return end
+        if controls.syncBusy and controls:syncBusy() then
+            if manual then hint("同步中，请稍后重试")
+            elseif UI.scheduleIn then UI:scheduleIn(4,tryAutoUSB) end
+            return
+        end
+        if not manual and not cableAttached() then print("[usb934] no cable");return end
+        print("[usb934] start",manual and "manual" or "auto")
+        local ok,pid,fd,request=pcall(util.runInSubProcess,function(a,b,c) usbWorker(a,b,c,manual) end,"bidi")
+        if not ok or not pid then hint("USB 启动失败");return end
+        job={pid=pid,fd=fd,request=request,parts={},start=usbNow(),connected=false,manual=manual}
+        controls.usbPending=true
+        hint(manual and "请保持插线，等待电脑" or nil)
         if UI.scheduleIn then UI:scheduleIn(.2,pollUSB) end
+    end
+    tryAutoUSB=function() connect(false) end
+    controls.manualUSB=function()
+        if job then return end
+        chargerTimeout=false
+        UI:unschedule(tryAutoUSB)
+        connect(true)
+    end
+    watchCable=function()
+        if device.screen_saver_mode then return end
+        if not job and not phone and UI:getTopmostVisibleWidget()==desk then
+            local online=supplyOnline()
+            if wasOnline~=online then
+                if online then
+                    print("[usb934] supply online")
+                    chargerTimeout=false;tryAutoUSB()
+                elseif wasOnline then chargerTimeout=false end
+                wasOnline=online
+            end
+        end
+        UI:scheduleIn(4.25,watchCable)
     end
     controls.desk=desk
     controls.checkUSB=function(_,delay)
         if not hasMtp or not UI.scheduleIn then return end
         UI:unschedule(tryAutoUSB)
         UI:scheduleIn(delay or 1.5,tryAutoUSB)
+        UI:unschedule(watchCable);UI:scheduleIn(4.25,watchCable)
     end
     controls.usbCharging=function()
         chargerTimeout=false
@@ -680,7 +763,7 @@ return function(device,open,controls,root)
     controls.usbNotCharging=function()
         if not cableAttached() then
             chargerTimeout=false
-            if job and not job.connected then stopUSB(false) end
+            if job and not job.manual and not job.connected and usbNow()-job.start>15 then stopUSB(false) end
         end
     end
     controls.stopUSB=function(_,waitDone) stopUSB(waitDone) end
@@ -812,11 +895,12 @@ return function(device,open,controls,root)
     end
     local function switch(n)
         if n<1 or n>pages() or n==page then return end
-        page=n; clear(); redraw()
+        local forward=n>page
+        page=n; clear(); slide(forward); desk:region(376,1536)
     end
     local function openEntry(r)
         if not r then return end
-        if r.dir then folder=tab==4 and r.Path or folder..r.dir.."/";notice="";page=1;clear();rebuild();redraw()
+        if r.dir then folder=tab==4 and r.Path or folder..r.dir.."/";notice="";page=1;clear();rebuild();desk:region(290,1544)
         elseif r.format then desk:openFile(r.Path,r.format)
         else
             notice=""
@@ -846,12 +930,12 @@ return function(device,open,controls,root)
         if phone then finish()
         elseif find or calendar then find=nil;calendar=nil;redraw()
         elseif home.active then home:back()
-        elseif tab==4 and folder==download.inbox then folder="";notice="";page=1;clear();rebuild();redraw()
+        elseif tab==4 and folder==download.inbox then folder="";notice="";page=1;clear();rebuild();desk:region(290,1544)
         elseif tab==4 and folder~=docs then
-            folder=folder:match("(.+)/") or docs;notice="";page=1;clear();rebuild();redraw()
+            folder=folder:match("(.+)/") or docs;notice="";page=1;clear();rebuild();desk:region(290,1544)
         elseif tab==2 and folder~="" then
             if folder=="book/" or folder=="documents/" then return true end
-            folder=folder:gsub("[^/]+/$","");notice="";page=1;clear();rebuild();redraw()
+            folder=folder:gsub("[^/]+/$","");notice="";page=1;clear();rebuild();desk:region(290,1544)
         else controls:show() end
         return true
     end
@@ -906,7 +990,7 @@ return function(device,open,controls,root)
         elseif (find or calendar) and g.ges=="tap" and y<74 then controls:show()
         elseif find then
             local action,r=find:gesture(g)
-            if action=="close" then find=nil;redraw()
+            if action=="close" then find=nil;desk:region(72,1544)
             elseif action=="open" then openEntry(r)
             elseif action=="manage" then
                 files:quickActions(r,function(changed,summary)
@@ -917,24 +1001,28 @@ return function(device,open,controls,root)
             end
         elseif calendar then
             local action,r=calendar:gesture(g)
-            if action=="close" then calendar=nil;redraw()
+            if action=="close" then calendar=nil;desk:region(72,1544)
             elseif action=="open" then openEntry(r) end
         elseif home.active and home:detailOpen() then home:gesture(g,books)
         elseif home.active and g.ges=="tap" and y<260 then
             if y<74 then controls:show()
             else
+                local changed=(x>=636)~=(home.notes==true)
                 if x<636 or home.notes then home:reset() end
                 home.notes=x>=636
-                redraw()
+                if changed then desk:region(80,1544) else redraw() end
             end
         elseif home.active and home.notes then home:gesture(g,books)
         elseif home.active then
+            local previous=dashboard.index
             local action,r=dashboard:gesture(g)
             if action=="library" then navigate(false)
             elseif action=="calendar" then
                 calendar=dofile(root.."/calendar90.lua")(controls.stats,books,text,title,redraw,r)
-                redraw()
+                desk:region(72,1544)
             elseif action=="switch" then
+                if g.ges=="swipe" then slide(g.direction=="west")
+                else slide(dashboard.index>previous) end
                 notice=""
                 UI:setDirty(desk,"ui",require("ui/geometry"):new{x=0,y=260,w=1272,h=770})
             elseif action=="book" then
@@ -983,12 +1071,14 @@ return function(device,open,controls,root)
                         local ime=package.loaded["pw6/ime72"] or dofile(root.."/ime72.lua")
                         ime.show(options)
                     end)
-                    find:set(books);redraw()
+                    find:set(books);desk:region(72,1544)
                 end
             elseif not home.active and y<290 then
+                local previous=tab
                 tab,page,folder,notice=math.min(4,math.floor(x/424)+2),1,"",""
                 if tab==2 then folder=startTab==2 and libraryLocation(2,startFolder) or "book/" end
-                clear();rebuild();redraw()
+                clear();rebuild()
+                if previous~=tab then desk:region(160,1544) else redraw() end
             elseif not home.active and y<380 then
                 if (tab==2 or tab==3) and x>=914 then setStart()
                 elseif tab==2 and x<=290 then

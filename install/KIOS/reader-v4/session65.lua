@@ -69,6 +69,31 @@ local function create(root, book, mark, opts)
     end
     s.page = d:getCurrentPage()
 
+    function s:progressPct()
+        return self.quotePreview and self.quotePreview.pct or math.floor(self.page*100/self.count)
+    end
+    if opts.excerpt then
+        s.quotePreview={pos=xp or d:getXPointer(),pct=s:progressPct(),page=s.page}
+    end
+    function s:finishQuote(adopt)
+        local origin=self.quotePreview
+        if not origin then return end
+        if not adopt then
+            local ok,n=pcall(function()
+                if origin.pos and origin.pos~="" and d:isXPointerInDocument(origin.pos) then
+                    d:gotoXPointer(origin.pos)
+                else d:gotoPage(math.min(origin.page,self.count)) end
+                return d:getCurrentPage()
+            end)
+            if not ok or not n or n<1 or n>self.count then return false end
+            self.page=n
+        end
+        self.quotePreview=nil
+        if self.ahead then self.ahead:clear() end
+        if adopt then self:save(true,true) end
+        return true
+    end
+
     local function boundary(n)
         local lo,hi=1,#boundaries
         while lo<=hi do
@@ -140,6 +165,7 @@ local function create(root, book, mark, opts)
         if not pos or pos == "" then return false end
         local key=prefkey(self)
         if key~=lastprefs and write("prefs",sync.save_prefs,prefs_path,self) then lastprefs=key end
+        if self.quotePreview then return false end
         local local_ok=lastpos==pos or write("position",sync.save_book_xp,pos_path,pos)
         if local_ok then lastpos=pos end
         local meta=pos.."|"..self.page.."|"..self.count
@@ -153,6 +179,7 @@ local function create(root, book, mark, opts)
     end
 
     function s:handoff()
+        if self.quotePreview then self.warning="请先返回进度或选择从此处读";self.mode="menu";return false end
         local pos=self:save(true,true)
         if not pos or sync.read_sdr_xpointer(book)~=pos then
             self.warning="进度未同步，已留在本书"
@@ -276,8 +303,19 @@ local function create(root, book, mark, opts)
         else return self.matches or {} end
     end
 
+    s.typefaces={{"LXGW WenKai","霞鹜文楷"},{"LXGW ZhenKai GB","霞鹜臻楷"},
+        {"Source Han Serif CN","思源宋体"},{"Noto Sans CJK SC","思源黑体"}}
     function s:has_font(face) return engine.has_font(face) end
 
+    -- A single window for both hit testing and painting. The focus stays
+    -- centered except at the ends, where empty slots would hide useful titles.
+    function s:wheelTo(i)
+        self.focus=clamp(i,1,math.max(1,#self.toc))
+        self.offset=clamp(self.focus-6,0,math.max(0,#self.toc-11))
+    end
+    function s:wheelAt(y)
+        self:wheelTo(1+math.floor(clamp((y-322)/1012,0,1)*math.max(0,#self.toc-1)+.5))
+    end
     function s:tap(x, y)
         local m = self.mode
         self.warning = nil
@@ -304,11 +342,11 @@ local function create(root, book, mark, opts)
                 if x < 320 then return "exit"
                 elseif x < 402 then return
                 elseif x < 598 then self.mode = "font"
-                elseif x < 765 then self.mode = "toc"; self.offset = math.floor((self:chapter() - 1) / 8) * 8
+                elseif x < 765 then self.mode = "toc"; self:wheelTo(self:chapter())
                 elseif x < 938 then self:toggle()
                 elseif x < 1114 then return "search"
                 else self.mode = "more" end
-            elseif y >= 1440 and y < 1590 then
+            elseif y >= 1500 and y < 1590 then
                 local n = self.peek or self.page
                 if x < 150 then n = n - 1
                 elseif x > 1122 then n = n + 1
@@ -331,8 +369,6 @@ local function create(root, book, mark, opts)
                 return "night"
             elseif x >= 580 and y >= 480 and y < 616 then
                 self.mode = "marks"; self.offset = 0
-            elseif x >= 580 and x < 1244 and y >= 752 and y < 888 then
-                return "handoff"
             elseif x >= 580 and y >= 616 and y < 752 then
                 self.footer = ({4,3,1,2})[self.footer] or 1
                 self:save(false)
@@ -344,12 +380,10 @@ local function create(root, book, mark, opts)
             if y < 880 or y >= 1600 or (y < 1000 and x > 1090) then
                 self.mode = "read"
             elseif y >= 1020 and y < 1140 then
-                -- Row 1: Font face selector (文楷 | 臻楷)
-                local target_font = x < 636 and "LXGW WenKai" or "LXGW ZhenKai GB"
-                local resolved = engine.resolve_font(target_font)
-                if resolved ~= self.font then
-                    self.font = resolved
-                    reflow()
+                local row=self.typefaces[1+math.floor((x-56)/290)]
+                if row and row[1]~=self.font and self:has_font(row[1]) then
+                    local resolved=engine.resolve_font(row[1])
+                    if resolved==row[1] then self.font=resolved;reflow() end
                 end
             elseif y >= 1160 and y < 1310 then
                 -- Row 2: Font size slider (36..68, step 4)
@@ -382,7 +416,19 @@ local function create(root, book, mark, opts)
                 self.mode = "read"
             elseif y < 310 and m ~= "matches" then
                 self.mode = x < 550 and "toc" or "marks"
-                self.offset = self.mode == "toc" and math.floor((self:chapter() - 1) / 8) * 8 or 0
+                if self.mode=="toc" then self:wheelTo(self:chapter()) else self.offset=0 end
+            elseif m=="toc" then
+                if y>=1350 then
+                    if x<420 then self:wheelTo(self.focus-11)
+                    elseif x>=852 then self:wheelTo(self.focus+11)
+                    else self:wheelTo(self:chapter()) end
+                elseif y>=322 and y<1334 then
+                    if x>=1104 then self:wheelAt(y)
+                    else
+                        local item=self.toc[self.offset+1+math.floor((y-322)/92)]
+                        if item and tonumber(item.page) and tonumber(item.page)>0 then go(item.page,true) end
+                    end
+                end
             elseif y >= 310 and y < 1350 then
                 local item = self:items()[self.offset + 1 + math.floor((y - 310) / 130)]
                 if item then go(item.page,true) end
