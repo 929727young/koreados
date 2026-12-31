@@ -6,6 +6,8 @@ KOReadOS 是为越狱 Kindle Paperwhite 第 12 代（PW6）设计的中文阅读
 
 [观看 PW6 实机演示](https://www.bilibili.com/video/BV1xp2DzpExv/) · [下载 9.3.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1) · [安装指南](#安装指南) · [技术实践](#技术实践)
 
+[架构图](#系统架构) · [自动化测试](docs/Development.md#自动化测试与发布校验) · [SHA256SUMS](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/SHA256SUMS.txt) · [AGPL-3.0-or-later](#许可证)
+
 ## 从传书到续读
 
 <p align="center">
@@ -75,6 +77,12 @@ KOReadOS 从原生图书馆启动，直接加载自己的桌面和阅读入口�
 
 [详细安装与校验](docs/Installation.md) · [常见问题](docs/Installation.md#常见问题与排查) · [使用手册](install/KIOS/README.txt) · [提交反馈](https://github.com/929727young/koreados/issues)
 
+## 系统架构
+
+[![KOReadOS 架构图，从 Kindle 原生图书馆、Lua 阅读桌面到 Go 工具和本机存储](ARCHITECTURE.svg)](ARCHITECTURE.md)
+
+[按模块查看源码与数据流](ARCHITECTURE.md) · [自动化测试与发布校验](docs/Development.md#自动化测试与发布校验)
+
 ## 技术实践
 
 | 阅读场景 | 实现与验证 |
@@ -111,4 +119,8 @@ KOReadOS 从原生图书馆启动，直接加载自己的桌面和阅读入口�
 
 ## 名称与版本
 
-原项目名为 KIOS，保留 `KIOS/` 和 `documents/KIOS.sh` 以兼容已有记录。KOReadOS 与 Amazon 和 KOReader 均无官方隶属关系。自有代码暂未指定整体开源许可证。
+原项目名为 KIOS，保留 `KIOS/` 和 `documents/KIOS.sh` 以兼容已有记录。KOReadOS 与 Amazon 和 KOReader 均无官方隶属关系。
+
+## 许可证
+
+KOReadOS 自有代码采用 **GNU Affero General Public License 第 3 版或任何后续版本**（SPDX 标识为 `AGPL-3.0-or-later`）。详见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。第三方项目、字体与测试依赖分别沿用[各自的许可](THIRD_PARTY.md)。

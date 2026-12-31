@@ -12,6 +12,10 @@ with tempfile.TemporaryDirectory() as folder:
     us=tmp/'install'
     with zipfile.ZipFile(archive) as z: z.extractall(us)
     assert (us/'KIOS/phone/receive').read_bytes().startswith(b'\x7fELF')
+    for src,dst in [('LICENSE','LICENSE'), ('NOTICE','NOTICE'),
+                    ('src/cloud/CERTIFI-LICENSE.txt','CERTIFI-LICENSE.txt')]:
+        assert (us/'KIOS'/dst).read_bytes()==(base/src).read_bytes(), dst
+    assert 'SPDX-License-Identifier: AGPL-3.0-or-later' in (us/'KIOS/NOTICE').read_text(encoding='utf8')
     desk=(us/'KIOS/reader-v4/desk69.lua').read_text(encoding='utf8')
     assert '/mnt/us/KIOS/phone/receive' in desk and 'BookBridge' not in desk
     shutil.copy(base/'library.lua',tmp)

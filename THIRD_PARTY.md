@@ -1,10 +1,10 @@
 # 第三方项目与许可
 
-感谢下列项目的维护者。这里按 KOReadOS 9.1.4 预览版实际调用或分发的内容列出依赖，方便安装、维护与核查。KOReadOS 是独立社区项目，与 Amazon、KOReader 和下列项目均无官方隶属关系。
+感谢下列项目的维护者。这里按 KOReadOS 9.3.4 及当前主分支调用或分发的内容列出依赖，方便安装、维护与核查。KOReadOS 是独立社区项目，与 Amazon、KOReader 和下列项目均无官方隶属关系。
 
-## 9.1.4 Full 1 的额外组件
+## Full 1 的额外组件
 
-全量版将 [KindleMTP v1.1.0](https://github.com/danihrndzld/kindlemtp.koplugin/releases/tag/v1.1.0) 原版文件置于 KIOS/usb/kindlemtp.koplugin，未改动用户的 KOReader 插件目录。随包附上游 AGPL-3.0 许可和同版本完整源码归档，见 KIOS/usb/LICENSE 和 KIOS/usb/kindlemtp-v1.1.0-source.zip。构建时仅调整 KOReadOS 的 USB 加载路径和说明，另附 Certifi 许可。以下依赖表以标准版为准。
+全量版将 [KindleMTP v1.1.0](https://github.com/danihrndzld/kindlemtp.koplugin/releases/tag/v1.1.0) 原版文件置于 KIOS/usb/kindlemtp.koplugin，未改动用户的 KOReader 插件目录。随包附上游 AGPL-3.0 许可和同版本完整源码归档，见 KIOS/usb/LICENSE 和 KIOS/usb/kindlemtp-v1.1.0-source.zip。全量构建调整 KOReadOS 的 USB 加载路径和说明。当前主分支的两种构建都会附带 Certifi 许可。以下依赖表以标准版为准。
 
 ## 由用户设备提供
 
@@ -27,7 +27,7 @@
 - [Kindle Modding 社区](https://github.com/KindleModding/kindlemodding.github.io/blob/main/content/jailbreaking/whats-next/installing-homebrew.md) 提供图书馆脚本启动机制的使用文档。KOReadOS 安装器不负责越狱或安装系统组件。
 - [Legado](https://github.com/gedoor/legado) 是可选的进度互通对象，相关实现见 [legado.go](src/cloud/legado.go)。本地阅读无需安装该应用或开通云盘。
 
-上述许可分别适用于对应组件。仓库尚未为 KOReadOS 自有代码指定整体开源许可证。公开分发前需另行核对源码来源、许可兼容性和各版本的再分发条件。旧版 KIOS 的历史归档不在本清单的逐项核查范围内。
+上述许可分别适用于对应组件。KOReadOS 自有代码采用 [AGPL-3.0-or-later](LICENSE)，具体授权见 [NOTICE](NOTICE)。该授权不替换第三方文件的许可。旧版 KIOS 的历史归档不在本清单的逐项核查范围内。
 
 ## 仅用于开发测试
 

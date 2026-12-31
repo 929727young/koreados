@@ -72,6 +72,8 @@ def build():
         + upstream
         + "\nOriginal plugin and corresponding source archive included.\n"
     ).encode()
+    for name in ("LICENSE", "NOTICE"):
+        data["KIOS/" + name] = (base / name).read_bytes()
     data["KIOS/CERTIFI-LICENSE.txt"] = (base / "src/cloud/CERTIFI-LICENSE.txt").read_bytes()
     with zipfile.ZipFile(archive, "w") as z:
         for n, b in sorted(data.items()):

@@ -23,6 +23,29 @@ try { python -B smoke.py } finally { Remove-Item Env:KOREADOS_TEST_FULL }
 
 电脑测试替代了设备服务，无法检验图书馆识别大脚本、实体屏幕残影、休眠电流或实际 USB 枚举。发布前请在目标设备验证首次安装、空书库、阅读、睡眠唤醒、传书、退出和卸载。反馈请隐去书名、账号、设备序列号和传书链接。
 
+## 自动化测试与发布校验
+
+以下为本地自动化测试。在仓库根目录执行上方构建命令后，再运行以下检查。Go 测试按模块执行，需要 Go 工具链在 PATH 中。
+
+~~~powershell
+go -C src/phone test ./...
+go -C src/shelf test ./...
+python -B verify_release.py
+~~~
+
+| 检查 | 通过条件 |
+| --- | --- |
+| [smoke.py](../smoke.py) | 标准与全量模式分别检查启动、阅读、休眠和返回流程，包内项目许可、授权声明及证书许可与源码一致。 |
+| [test_full.py](../test_full.py) | 临时目录中模拟首次安装，验证已有安装保护、损坏输入、写入失败回退和逐文件比对。 |
+| [手机传书](../src/phone)与[书架](../src/shelf) | Go 测试通过，包括路径检查、文件操作与回收站处理。 |
+| [verify_release.py](../verify_release.py) | 三个附件与清单逐项匹配，两份 ZIP 可读且无重复文件名，安装器内嵌的 ZIP 与全量 ZIP 字节一致。 |
+
+**核对已发布的 9.3.4。** 从 [Release](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1) 下载两个 ZIP、koreados-Full.sh 和 [SHA256SUMS.txt](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/SHA256SUMS.txt)，放进同一目录。执行 `python -B verify_release.py "下载目录"`，脚本只读取文件，不运行安装器。只下载一项时，按[手动校验指南](Installation.md)核对该项即可。
+
+**准备新版本。** 先同步更新构建脚本、校验脚本及文档中的版本号和文件名。从准备打标签的提交构建，运行两种模式的模拟测试、Go 测试和硬件检查。只上传两份 ZIP、单文件安装器及对应清单，保留同版本的构建源码与第三方许可。发布后重新下载附件核对。不要用新构建覆盖旧版本的附件或校验值。
+
+已发布的 v9.3.4-full1 早于项目许可文件的加入。当前主分支新构建包含额外许可文件，文件数与 SHA-256 会变化。复核历史包请使用原发布清单。
+
 ## 其他测试与界面预览
 
 执行 `python sample.py` 可生成原创注释体验册。使用 `texluajit preview84.lua home.svg calendar.svg search.svg excerpts.svg folder.svg detail.svg` 生成六张示例界面。Kindle 预览图按 1272 × 1696 渲染。`phone` 和 `manager` 是手机传书测试页面截图，使用模拟书库，仅供参考。

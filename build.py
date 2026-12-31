@@ -18,6 +18,10 @@ with tempfile.TemporaryDirectory() as temp:
         to=staging/name
         to.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(Path('install')/name,to)
+    for src,name in [('LICENSE','KIOS/LICENSE'),('NOTICE','KIOS/NOTICE'),
+                     ('src/cloud/CERTIFI-LICENSE.txt','KIOS/CERTIFI-LICENSE.txt')]:
+        shutil.copyfile(base/src,staging/name)
+        files.append(name)
     for mod,dst in [('phone','KIOS/phone/receive'),('shelf','KIOS/BookArt/shelf'),('cloud','KIOS/reader-v4/pwcloud63')]:
         (staging/dst).parent.mkdir(parents=True,exist_ok=True)
         subprocess.run([go,'build','-trimpath','-buildvcs=false','-ldflags=-s -w -buildid=','-o',str(staging/dst),'.'],env=env,cwd='src/'+mod,check=True)

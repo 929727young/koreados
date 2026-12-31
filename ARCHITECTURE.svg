@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 864" width="1200" height="864" role="img" aria-labelledby="title desc">
+  <title id="title">KOReadOS · Kindle PW6 运行架构</title>
+  <desc id="desc">原生图书馆启动 Shell 脚本，进入 KOReader 运行环境。Lua 桌面调度 EPUB 和 MOBI 阅读，按需调用 Go 书架、手机传书和云同步工具。书库和阅读记录留在本机。</desc>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#38786c"/></marker>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#123b36}
+      .head{font-size:34px;font-weight:700}.title{font-size:28px;font-weight:700}.sub{font-size:22px;fill:#365953}
+      .cap{font:700 20px Arial,sans-serif;letter-spacing:2px;fill:#176758}
+      .box{fill:#fff;stroke:#c3d7ce;stroke-width:2}.line{fill:none;stroke:#38786c;stroke-width:3;marker-end:url(#tip)}
+      .light{fill:#fff}.gold{fill:#ffcb74}.muted{fill:#c3e7db}
+    </style>
+  </defs>
+  <rect width="1200" height="864" rx="28" fill="#f6f7f1"/>
+  <path d="M47 30Q61 29 72 37Q83 29 97 30V63Q84 62 72 70Q60 62 47 63ZM72 37V70" fill="none" stroke="#176758" stroke-width="4"/>
+  <text x="115" y="62" class="head">KOReadOS · 运行架构</text>
+  <text x="1155" y="59" text-anchor="end" class="cap">KINDLE PW6　/　9.3.4</text>
+  <g text-anchor="middle">
+    <rect class="box" x="42" y="102" width="320" height="118" rx="17"/>
+    <text x="202" y="151" class="title">Kindle 原生图书馆</text>
+    <text x="202" y="190" class="sub">手动打开 · 退出后返回</text>
+    <rect class="box" x="438" y="102" width="324" height="118" rx="17"/>
+    <text x="600" y="151" class="title">启动脚本 KIOS.sh</text>
+    <text x="600" y="190" class="sub">检查环境 · 暂停与恢复服务</text>
+    <rect class="box" x="838" y="102" width="320" height="118" rx="17"/>
+    <text x="998" y="151" class="title">KOReader 运行环境</text>
+    <text x="998" y="190" class="sub">LuaJIT · 设备 · 输入与绘图</text>
+    <path class="line" d="M369 161H430" marker-start="url(#tip)"/>
+    <path class="line" d="M770 161H830"/>
+    <path class="line" d="M998 224V263"/>
+  </g>
+  <rect x="42" y="270" width="1116" height="195" rx="20" fill="#103e38"/>
+  <text x="76" y="316" class="title light">阅读主程序</text>
+  <text x="1124" y="313" class="cap gold" text-anchor="end">LUA　/　reader70.lua</text>
+  <path d="M76 338H1124M411 360V439M790 360V439" fill="none" stroke="#48716b" stroke-width="2"/>
+  <g text-anchor="middle">
+    <text x="225" y="389" class="title light">桌面与书库</text>
+    <text x="225" y="428" class="sub muted">封面 · 搜索 · 摘录 · 日历</text>
+    <text x="600" y="389" class="title light">EPUB 阅读</text>
+    <text x="600" y="428" class="sub muted">CREngine 排版 · 会话与进度</text>
+    <text x="975" y="389" class="title light">MOBI 漫画</text>
+    <text x="975" y="428" class="sub muted">记录索引 · 裁边 · 预读</text>
+  </g>
+  <path class="line" d="M219 470V545"/><path class="line" d="M600 470V545"/><path class="line" d="M981 470V545"/>
+  <rect x="453" y="488" width="294" height="40" rx="20" fill="#f6f7f1"/>
+  <text x="600" y="517" class="sub" text-anchor="middle">按需调用 Go 工具</text>
+  <g text-anchor="middle">
+    <rect class="box" x="42" y="552" width="354" height="134" rx="17"/>
+    <text x="219" y="595" class="title">书架索引</text>
+    <text x="219" y="633" class="sub">扫描目录 · 提取封面</text>
+    <text x="219" y="666" class="cap">shelf</text>
+    <rect class="box" x="423" y="552" width="354" height="134" rx="17"/>
+    <text x="600" y="595" class="title">手机传书</text>
+    <text x="600" y="633" class="sub">局域网 HTTP · 浏览器管理</text>
+    <text x="600" y="666" class="cap">receive</text>
+    <rect class="box" x="804" y="552" width="354" height="134" rx="17"/>
+    <text x="981" y="595" class="title">可选云同步</text>
+    <text x="981" y="633" class="sub">WebDAV · Legado 进度</text>
+    <text x="981" y="666" class="cap">pwcloud63</text>
+  </g>
+  <path d="M219 686V733M600 686V733M981 686V733" stroke="#739b90" stroke-width="3" stroke-dasharray="7 6"/>
+  <rect x="42" y="733" width="1116" height="96" rx="17" fill="#dbebe2"/>
+  <text x="75" y="792" class="title">本机存储</text>
+  <path d="M235 753V809" stroke="#98bbaf" stroke-width="2"/>
+  <text x="270" y="790" class="sub">book/ 与 documents/ 书库</text>
+  <text x="635" y="790" class="sub">KIOS/ 阅读数据</text>
+  <text x="864" y="790" class="sub">.sdr 与 KOReader 历史</text>
+</svg>

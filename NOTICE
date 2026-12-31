@@ -1,0 +1,24 @@
+KOReadOS — a local reading desktop for jailbroken Kindle Paperwhite devices
+Copyright (C) 2026 KOReadOS contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+KOReadOS is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
+
+KOReadOS is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for
+more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with KOReadOS. If not, see <https://www.gnu.org/licenses/>.
+
+Source and build instructions: https://github.com/929727young/koreados
+For a tagged build, use the source of the matching release tag.
+
+This grant covers original KOReadOS code. Third-party works retain their
+own licenses, including the font (fonts/OFL.txt), Go (GO-LICENSE.txt),
+Certifi (CERTIFI-LICENSE.txt), and, in Full, KindleMTP (usb/LICENSE).
+See https://github.com/929727young/koreados/blob/main/THIRD_PARTY.md
