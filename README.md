@@ -398,3 +398,23 @@ Go 测试在 `src/phone` 和 `src/shelf` 下运行 `go test ./...`。云服务�
 `covers-test.lua` 验证同名书封面、缩放缓存和缺图回退。`phone-test.lua` 和 `smoke.py` 在临时目录中测试文件管理、旁注、划线、统计、批量回收与恢复。手机传书的局域网服务只允许 `book` 和 `documents` 内受支持的文件。书籍修改经当前 koreados 前台执行，网页无永久清空入口。
 
 本地网页联调使用 Python、Node.js、playwright-core、Chrome 和 texluajit。在 Node 可找到 playwright-core 时运行 `python webcheck.py 临时预览目录`。测试只连回环地址，使用临时书库，检查上传、下载、中文改名、移动、批量回收与磁盘记录。可用 `CHROME_PATH` 指定本地 Chrome。
+
+---
+
+## 项目状态与共建调试
+
+本项目目前仍处于**初期快速迭代阶段**，主要在作者自用的 Kindle Paperwhite 12 代（PW6，固件 `5.20.1`）上实机验证，边缘场景与其他分辨率/机型的适配仍在持续完善中。
+
+如果你有 **Vibe Coding（AI 辅助编程）经验**，或者熟悉 Lua / Go / Shell，非常欢迎一起参与调试、改造与适配：
+
+- 仓库内置了完整的本地构建与模拟测试链路（`build.py`、`smoke.py`、`test_full.py`、`preview84.lua`、`webcheck.py`），可以直接借助 AI 工具在电脑上快速定位问题、渲染界面预览、跑完回归测试再上真机。
+- 欢迎一起探索更多机型分辨率适配、阅读排版细节、书库管理交互和稳定性优化。
+
+### 协作与反馈链接
+
+- 项目仓库：[https://github.com/929727young/koreados](https://github.com/929727young/koreados)
+- 问题反馈 / 调试讨论 / 机型适配登记：[GitHub Issues](https://github.com/929727young/koreados/issues)
+- 提交代码与改进：[Pull Requests](https://github.com/929727young/koreados/pulls)
+- 全部安装包下载：[GitHub Releases](https://github.com/929727young/koreados/releases)
+
+> 反馈实机问题时，建议附上**机型、固件版本、KOReader 版本与复现步骤**；若附带 `KIOS/reader-v4/reader.log`，分享前请先打码书名、路径、局域网地址与账号等个人隐私信息。
