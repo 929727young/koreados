@@ -6,7 +6,9 @@ KOReadOS 复用设备上已安装的 KOReader 排版与运行引擎（LuaJIT + C
 
 从 Kindle 原生图书馆一键点开，手动退出即可完整回到原系统；**不改系统分区、不安装开机任务、不改动已有 KOReader 插件与书籍文件**，装得安心、退得无痕。
 
-[核心优势](#核心优势) · [对比一览](#为什么选择-koreados) · [界面预览](#界面预览) · [安装前准备](#安装前准备) · [全量安装（推荐新装）](#全量安装--914-full-1) · [标准版与手动合并](#安装指南) · [常见问题](#常见问题与排查) · [升级与卸载](#升级回退与卸载)
+> **1 分钟视频看懂 KOReadOS（附 PW6 原速实机演示）**：[B 站宣传片 · BV1xp2DzpExv](https://www.bilibili.com/video/BV1xp2DzpExv/)
+
+[视频演示](https://www.bilibili.com/video/BV1xp2DzpExv/) · [与传统插件区别](#与传统-koreader-插件有什么不同) · [核心优势](#核心优势) · [安装前准备](#安装前准备) · [全量安装（推荐新装）](#全量安装--914-full-1) · [标准版与手动合并](#安装指南) · [常见问题](#常见问题与排查) · [升级与卸载](#升级回退与卸载)
 
 ## 界面预览
 
@@ -49,6 +51,20 @@ Kindle 原生系统封闭且本地整理弱，而标准 KOReader 功能强大但
 | **中文输入与搜书** | 原生键盘无本地多维目录检索 | 默认键盘在墨水屏选词与字体体验一般 | **重构墨水屏中文拼音键盘**（大 8 词候选栏、无乱码、点空白关闭）+ 文件夹/书名多关键词离线搜书 |
 | **资源与续航控制** | 后台常驻多服务与推荐任务 | 插件增多后缓存管理需手动留意 | 启动时暂停原生书架减负，控制中心一键清缓存，低内存自动停预读，**零后台定时唤醒** |
 | **系统安全与退路** | 系统锁定 | 插件直接写入 KOReader 目录 | **不碰系统分区、不装开机任务、不改 KOReader 插件**；随时退出回原生，删两项即无痕卸载 |
+
+### 与传统 KOReader 插件有什么不同
+
+很多折腾 Kindle 的朋友会问：**KOReadOS 和常见的 KOReader 插件（`.koplugin`）或用户补丁（`patches/`）有什么区别？** 简而言之，KOReadOS **不是往 KOReader 菜单里外挂一个新功能，而是一套完全独立的前端中文阅读桌面**：
+
+| 对比项 | 传统 KOReader 插件 / 用户补丁 | **KOReadOS** |
+| --- | --- | --- |
+| **架构形态** | 挂载在 KOReader 原有文件浏览器与多级菜单之上，受限于既有交互框架 | 仅复用设备上 `koreader/` 的底层运行时（LuaJIT + CREngine 引擎），从首页到阅读器**独立构建完整中文桌面** |
+| **安装与隔离** | 需写入 `koreader/plugins/` 或 `koreader/patches/`，主程序升级时易冲突、难排查 | **全量隔离在根目录 `KIOS/`**（连 Full 1 内置的 KindleMTP 也独立放在 `KIOS/usb/`），**零修改原版 KOReader 插件目录**，原版 KOReader 照常独立运行 |
+| **跨模块联动** | 单一功能各自为战（传书、统计、书架分属不同插件），挪动书籍后进度/封面/摘录易脱节 | Lua 桌面与 3 个原生 ARMv7 Go 伴生工具（书架索引 `shelf`、手机网页 `receive`、云同步 `pwcloud63`）一体化联动——手机改名/批量移动时由前台同步迁移进度与摘录 |
+| **系统与资源接管** | 在原 KOReader 进程内叠加运行，装多后易互相抢资源或拖慢启动 | 独立启动入口（`documents/KIOS.sh`）运行时主动暂停原生书架减负，统一管理封面/预读内存与超时子进程，退出时完整恢复 Kindle 原生桌面 |
+| **卸载与退路** | 需逐一核对并清理散落在插件/补丁/配置里的残留文件 | 删除 `KIOS/` 与 `documents/KIOS.sh` 即彻底无痕移除，原版 KOReader、书籍与 `.sdr` 毫发无损 |
+
+同时，KOReadOS **不把用户锁死在封闭格式里**：阅读记录仍兼容书籍旁的 `.sdr` 与 `koreader/history.lua`，遇到 PDF、CBZ 等复杂版式文档可无缝交回完整 KOReader 打开，兼顾「一体化顺手体验」与「随时平滑退回」。
 
 ---
 
@@ -412,6 +428,7 @@ Go 测试在 `src/phone` 和 `src/shelf` 下运行 `go test ./...`。云服务�
 
 ### 协作与反馈链接
 
+- 演示视频（B 站）：[受够原生整理和 KOReader 复杂菜单，我给越狱 Kindle PW6 重做了中文桌面 KOReadOS（附实机演示）](https://www.bilibili.com/video/BV1xp2DzpExv/)
 - 项目仓库：[https://github.com/929727young/koreados](https://github.com/929727young/koreados)
 - 问题反馈 / 调试讨论 / 机型适配登记：[GitHub Issues](https://github.com/929727young/koreados/issues)
 - 提交代码与改进：[Pull Requests](https://github.com/929727young/koreados/pulls)
