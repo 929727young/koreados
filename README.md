@@ -1,8 +1,8 @@
-# koreados
+# KOReadOS
 
 **专为已越狱 Kindle Paperwhite 12 代（PW6）打造的独立中文阅读桌面。**
 
-koreados 复用设备上已安装的 KOReader 排版与运行引擎（LuaJIT + CREngine），但从首页、书架、EPUB 与漫画阅读交互、手机端文件管理到摘录和阅读日历，全部围绕**中文沉浸阅读与本地书库整理**重新设计。
+KOReadOS 复用设备上已安装的 KOReader 排版与运行引擎（LuaJIT + CREngine），但从首页、书架、EPUB 与漫画阅读交互、手机端文件管理到摘录和阅读日历，全部围绕**中文沉浸阅读与本地书库整理**重新设计。
 
 从 Kindle 原生图书馆一键点开，手动退出即可完整回到原系统；**不改系统分区、不安装开机任务、不改动已有 KOReader 插件与书籍文件**，装得安心、退得无痕。
 
@@ -35,11 +35,11 @@ koreados 复用设备上已安装的 KOReader 排版与运行引擎（LuaJIT + C
 
 ---
 
-## 为什么选择 koreados
+## 为什么选择 KOReadOS
 
-Kindle 原生系统封闭且本地整理弱，而标准 KOReader 功能强大但更偏通用工具箱、界面繁复。koreados 取两者之长——保留 CREngine 强大的本地排版能力与开放数据格式，再补齐一套**开箱顺手、克制省电、中文优先**的日常阅读桌面：
+Kindle 原生系统封闭且本地整理弱，而标准 KOReader 功能强大但更偏通用工具箱、界面繁复。KOReadOS 取两者之长——保留 CREngine 强大的本地排版能力与开放数据格式，再补齐一套**开箱顺手、克制省电、中文优先**的日常阅读桌面：
 
-| 体验维度 | Kindle 原生系统 | 标准 KOReader | **koreados** |
+| 体验维度 | Kindle 原生系统 | 标准 KOReader | **KOReadOS** |
 | --- | --- | --- | --- |
 | **首页与续读** | 商店推荐多，本地书库层级深 | 文件浏览器风格，缺少中文书桌看板 | **极简中文书桌**：最近 5 本大封面轮播 + 七日柱状图 + 按书日历，点封面或日历直达续读 |
 | **中文 EPUB 体验** | 依赖转格式或云端推送，原版 EPUB 支持弱 | 选项丰富但菜单层级多，需逐项折腾 | **开箱即读中文排版**：内置霞鹜文楷与中文正文样式，支持**脚注弹窗预览**、本章剩余页数、跳转后**一键返回原文** |
@@ -70,7 +70,7 @@ Kindle 原生系统封闭且本地整理弱，而标准 KOReader 功能强大但
 ### 3. 免装 App 的手机扫码传书与网页书库工作台
 - **一部手机搞定传书与整理**：无需数据线、无需安装手机 App、也不依赖 KindleMTP。在「图书馆 → 手机传书」扫码，手机浏览器直接进入工作台，支持上传 **EPUB、MOBI、AZW、AZW3、PDF、CBZ**（单文件上限 1 GB），也支持将 Kindle 里的书下载回手机。
 - **真正的跨端文件管理**：可直接在手机端浏览 `book/` 与 `documents/`、搜索当前目录、新建文件夹、中文改名、多选批量移动、移入回收站及还原。
-- **整理不丢进度**：所有书籍移动与改名都经由前台 koreados 执行，**同步迁移本地阅读进度与摘录**，告别「一整理文件夹进度全丢」的痛点。
+- **整理不丢进度**：所有书籍移动与改名都经由前台 KOReadOS 执行，**同步迁移本地阅读进度与摘录**，告别「一整理文件夹进度全丢」的痛点。
 - **安全边界清晰**：每次开启生成临时局域网链接（免密码，仅建议在可信 Wi-Fi 或手机热点使用）；网页自动隐藏系统目录、脚本与旁注文件，**不提供永久清空入口**，并在结束传书、休眠或闲置约 3 分钟后自动关闭服务。
 
 ### 4. 可沉淀的摘录整理与防误删回收站
@@ -104,7 +104,7 @@ Kindle 原生系统封闭且本地整理弱，而标准 KOReader 功能强大但
 - [ ] **已完成 Vera 越狱并安装 Hotfix（默认自带原生图书馆 `.sh` 脚本启动）**。只要按 Vera 完整教程刷完配套的 Universal Hotfix（内含 `sh_integration`），无需再装额外插件即可直接点开 `documents/` 中的 `.sh` 脚本；若此前忘了跑 Hotfix、系统小更新后未重跑，或用的是旧版越狱（仅含 KUAL 菜单），请先确认已安装/升级带 `sh_integration` 的 Hotfix，详情可参考 [Kindle Modding 脚本说明](https://github.com/KindleModding/kindlemodding.github.io/blob/main/content/jailbreaking/whats-next/installing-homebrew.md)。
 - [ ] **已装好 Kindle 版 KOReader，且能独立启动并正常退出**。连接电脑后，在 Kindle 根目录应能直接看到 `koreader/luajit`、`koreader/reader.lua` 与 `koreader/koreader.sh`（不要多套一层 `koreader/koreader/`）。尚未安装请先看 [KOReader 官方 Kindle 安装指南](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices)。
 - [ ] **关闭设备密码锁**。进入 Kindle 原生「设置 → 设备选项 → 设备密码」，确认已关闭。开启密码锁时，安装器和启动器都会拒绝运行。
-- [ ] **退出当前阅读器并保持竖屏**。确认已从 KOReader 或旧版 koreados 退回原生 Kindle 界面，避免残留运行锁。
+- [ ] **退出当前阅读器并保持竖屏**。确认已从 KOReader 或旧版 KOReadOS 退回原生 Kindle 界面，避免残留运行锁。
 - [ ] **预留至少 150 MB 可用空间**。单文件安装器需在 Kindle 内部存储暂存、解压并逐文件校验，空间不足会导致解压失败。
 - [ ] **备份原有书库与记录**。先把以下路径复制到电脑保存：`book/`、`documents/` 内原有电子书、各书籍旁同名 `*.sdr/` 文件夹、`koreader/history.lua`，以及（若曾安装过）原有的 `KIOS/` 和 `documents/KIOS.sh`。
 
@@ -138,7 +138,7 @@ PW6 使用 **MTP 媒体传输协议**（不同于旧款 Kindle 的 U 盘模式�
 
 ## 全量安装 · 9.1.4 Full 1
 
-适用于已完成 Vera 越狱（含 Hotfix）并装好 Kindle 版 KOReader、且尚未安装过 KIOS / koreados 的 **PW6** 设备。发布页与校验清单见 [v9.1.4-full1](https://github.com/929727young/koreados/releases/tag/v9.1.4-full1)。
+适用于已完成 Vera 越狱（含 Hotfix）并装好 Kindle 版 KOReader、且尚未安装过 KIOS / KOReadOS 的 **PW6** 设备。发布页与校验清单见 [v9.1.4-full1](https://github.com/929727young/koreados/releases/tag/v9.1.4-full1)。
 
 ### 方式 1（推荐）· 单文件离线安装 `koreados-Full.sh`
 
@@ -156,7 +156,7 @@ PW6 使用 **MTP 媒体传输协议**（不同于旧款 Kindle 的 U 盘模式�
    点击后**保持设备唤醒，不要重新插线或长按电源键**。屏幕上方会陆续显示：
    - `koreados: Checking full package...`（正在本地离线解码，并逐个核对全部 50 个文件的 SHA-256，过程通常需要数秒至数十秒）
    - 自动创建根目录 `book/` 书库（已有 `book/` 目录时会保留其中的原有书籍），并将文件安装到 `KIOS/` 与 `documents/KIOS.sh`
-   - `koreados: Installed - opening koreados`（安装成功并直接拉起 koreados 首页）
+   - `koreados: Installed - opening koreados`（安装成功并直接拉起 KOReadOS 首页）
 5. **确认后续启动入口**  
    安装成功后，安装器会在复核自身哈希无误后自动移除 `documents/koreados-Full.sh`。以后每次打开，只需在原生图书馆点击 **`koreados`**（对应文件 `documents/KIOS.sh`）。
 
@@ -171,7 +171,7 @@ PW6 使用 **MTP 媒体传输协议**（不同于旧款 Kindle 的 U 盘模式�
 3. 数据线连接 Kindle，打开内部存储根目录（能同时看到 `documents` 和 `koreader` 的那一层）：
    - 将解压得到的 **`KIOS`** 文件夹复制到根目录。若旧版升级弹出覆盖提示，选择**合并并替换同名程序文件**（不会删除你的 `reading84.json` 统计数据）。
    - 打开解压目录里的 `documents` 文件夹，**只把里面的 `KIOS.sh`** 复制到 Kindle 已有的 `documents/` 文件夹内。**切勿用整个 `documents` 文件夹替换 Kindle 原有的 `documents`。**
-4. 若根目录还没有 `book` 文件夹，可顺手新建一个 `book` 文件夹（不建也会在首次启动 `koreados` 时自动创建）。
+4. 若根目录还没有 `book` 文件夹，可顺手新建一个 `book` 文件夹（不建也会在首次启动 KOReadOS 时自动创建）。
 5. 安全弹出并拔线，等原生图书馆刷新后，搜索并点击 **`koreados`** 启动（旧版缓存下可能仍显示为 **`KIOS`**）。
 
 ---
@@ -194,7 +194,7 @@ PW6 使用 **MTP 媒体传输协议**（不同于旧款 Kindle 的 U 盘模式�
 
 ### B · 常规安装或旧手动版升级（`koreados-9.1.4-preview1-PW6.zip`）
 
-1. **先备份（升级必做）**：先退出正在运行的 koreados，连电脑备份整个 `KIOS/`、`book/`、随书 `*.sdr/`、`koreader/history.lua` 及 `documents/KIOS.sh`。
+1. **先备份（升级必做）**：先退出正在运行的 KOReadOS，连电脑备份整个 `KIOS/`、`book/`、随书 `*.sdr/`、`koreader/history.lua` 及 `documents/KIOS.sh`。
 2. **下载并解压**：下载 [koreados-9.1.4-preview1-PW6.zip](https://github.com/929727young/koreados/releases/download/v9.1.4-preview1/koreados-9.1.4-preview1-PW6.zip) 并在电脑解压，应能看到 `KIOS` 和 `documents` 两个文件夹。
 3. **分别复制/合并**：
    - 将解压出的 **`KIOS`** 文件夹复制到 Kindle 根目录（升级时选择**合并并覆盖同名程序文件**，切勿先删旧 `KIOS/`，否则会丢失 `KIOS/reader-v4/reading84.json` 与独立摘录数据）。
@@ -271,7 +271,7 @@ shasum -a 256 koreados-Setup.sh koreados-9.1.4-preview1-PW6.zip
 
 ## 第一次打开
 
-进入 koreados 首页后，建议按下面 4 步做一次快速验收：
+进入 KOReadOS 首页后，建议按下面 4 步做一次快速验收：
 
 1. **放书与试读**  
    如果书库为空，可先下载 [注释体验册 EPUB](https://github.com/929727young/koreados/releases/download/v9.1.4-preview1/koreados-sample.epub) 放入 `book/`，进入底部「图书馆」打开试读（可轻点正文脚注标记测试弹窗预览）。翻几页退出到首页，检查首页封面能否正常续读。  
@@ -282,7 +282,7 @@ shasum -a 256 koreados-Setup.sh koreados-9.1.4-preview1-PW6.zip
    - **Full 1 全量版**已内置独立 `KindleMTP 1.1.0`，桌面内接数据线可直接使用 USB 传书（首次响应可能偏慢）。
    - **标准版**如需桌面内 USB，需另装兼容的 KindleMTP 插件；若未安装或遇到桌面内 USB 较慢，先退回原生 Kindle 再连电脑即可使用原生 MTP。
 4. **安全返回 Kindle 原生系统**  
-   在 koreados 首页轻点屏幕**最上方状态栏**展开控制中心，**长按最右侧「返回 Kindle」**即可干净退出。使用原生 USB 传书前请先退出 koreados。
+   在 KOReadOS 首页轻点屏幕**最上方状态栏**展开控制中心，**长按最右侧「返回 Kindle」**即可干净退出。使用原生 USB 传书前请先退出 KOReadOS。
 
 ---
 
@@ -329,18 +329,18 @@ shasum -a 256 koreados-Setup.sh koreados-9.1.4-preview1-PW6.zip
 
 无需逐级安装，可直接升级到 9.1.4（标准版或 Full 1 均可使用 `-PW6.zip` 原位升级）：
 
-1. 先退出 koreados 回到 Kindle 原生界面。
+1. 先退出 KOReadOS 回到 Kindle 原生界面。
 2. 连电脑备份整个 `KIOS/`、`book/`、随书 `*.sdr/`、`koreader/history.lua` 与 `documents/KIOS.sh`。
 3. 解压新版 `-PW6.zip`，将 `KIOS/` **合并**到根目录（覆盖同名程序文件，保留 `KIOS/reader-v4/reading84.json` 等个人数据），再把解压包中的 `documents/KIOS.sh` 复制进 Kindle 原有的 `documents/`。
 4. 安全拔线，在原生图书馆点击 `koreados`（若仍显示旧缓存名称，可搜 `KIOS`）。
 
 ### 版本回退
 
-如需退回旧版本，**不要直接用旧版 ZIP 覆盖新版目录**（可能残留新版新增文件）。正确做法是：退出 koreados → 删除当前根目录的 `KIOS/` 与 `documents/KIOS.sh` → 将升级前备份的对应旧版 `KIOS/` 与 `documents/KIOS.sh` 完整还原。
+如需退回旧版本，**不要直接用旧版 ZIP 覆盖新版目录**（可能残留新版新增文件）。正确做法是：退出 KOReadOS → 删除当前根目录的 `KIOS/` 与 `documents/KIOS.sh` → 将升级前备份的对应旧版 `KIOS/` 与 `documents/KIOS.sh` 完整还原。
 
 ### 干净卸载（全量版 / 标准版通用）
 
-1. 在 koreados 首页点顶部状态栏，长按「返回 Kindle」退出。若「回收站」里还有想保留的书籍，请先在卸载前进入回收站还原。
+1. 在 KOReadOS 首页点顶部状态栏，长按「返回 Kindle」退出。若「回收站」里还有想保留的书籍，请先在卸载前进入回收站还原。
 2. 连电脑备份整个 `KIOS/` 文件夹（特别是 `KIOS/reader-v4/reading84.json`、摘录与配置）。
 3. **只删除**以下项目：
    - 根目录下的 **`KIOS/`** 文件夹（全量版附带的 `KIOS/usb/` 会一并清除，不会影响 `koreader/plugins/`）
@@ -373,7 +373,7 @@ shasum -a 256 koreados-Setup.sh koreados-9.1.4-preview1-PW6.zip
 
 ## 名称与版本
 
-原 KIOS 公开版现更名为 koreados。安装目录仍叫 `KIOS`，启动脚本仍是 `documents/KIOS.sh`。旧版用户请原位合并，保留书库和阅读记录。本次沿用 `9.1.4-preview1`，不含个人设备的自启和 USB 实验功能。手机传书协议继续使用 `X-KIOS` 请求头。
+原 KIOS 公开版现更名为 KOReadOS。安装目录仍叫 `KIOS`，启动脚本仍是 `documents/KIOS.sh`。旧版用户请原位合并，保留书库和阅读记录。本次沿用 `9.1.4-preview1`，不含个人设备的自启和 USB 实验功能。手机传书协议继续使用 `X-KIOS` 请求头。
 
 ## 本地构建
 
@@ -395,7 +395,7 @@ shasum -a 256 koreados-Setup.sh koreados-9.1.4-preview1-PW6.zip
 
 Go 测试在 `src/phone` 和 `src/shelf` 下运行 `go test ./...`。云服务只随包交叉编译，不在测试中访问用户的云盘。
 
-`covers-test.lua` 验证同名书封面、缩放缓存和缺图回退。`phone-test.lua` 和 `smoke.py` 在临时目录中测试文件管理、旁注、划线、统计、批量回收与恢复。手机传书的局域网服务只允许 `book` 和 `documents` 内受支持的文件。书籍修改经当前 koreados 前台执行，网页无永久清空入口。
+`covers-test.lua` 验证同名书封面、缩放缓存和缺图回退。`phone-test.lua` 和 `smoke.py` 在临时目录中测试文件管理、旁注、划线、统计、批量回收与恢复。手机传书的局域网服务只允许 `book` 和 `documents` 内受支持的文件。书籍修改经当前 KOReadOS 前台执行，网页无永久清空入口。
 
 本地网页联调使用 Python、Node.js、playwright-core、Chrome 和 texluajit。在 Node 可找到 playwright-core 时运行 `python webcheck.py 临时预览目录`。测试只连回环地址，使用临时书库，检查上传、下载、中文改名、移动、批量回收与磁盘记录。可用 `CHROME_PATH` 指定本地 Chrome。
 
