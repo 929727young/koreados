@@ -16,7 +16,7 @@ fail() {
 }
 [ -x /mnt/us/koreader/luajit ] && [ -f /mnt/us/koreader/reader.lua ] || fail "KOReader required"
 [ ! -f /var/local/system/userpasswdenabled ] || fail "Device passcode not supported"
-for f in "$lab/reader70.lua" "$lab/desk69.lua" "$lab/engine.lua" "$lab/links82.lua" "$lab/ahead83.lua" "$lab/quick83.lua" "$lab/stats84.lua" "$lab/dashboard84.lua" /mnt/us/KIOS/fonts/LXGWWenKai-Regular.ttf /mnt/us/KIOS/BookArt/shelf; do
+for f in "$lab/reader70.lua" "$lab/desk69.lua" "$lab/engine.lua" "$lab/links82.lua" "$lab/ahead83.lua" "$lab/quick83.lua" "$lab/stats84.lua" "$lab/dashboard84.lua" "$lab/calendar90.lua" "$lab/catalog90.lua" /mnt/us/KIOS/fonts/LXGWWenKai-Regular.ttf /mnt/us/KIOS/BookArt/shelf; do
     [ -s "$f" ] || fail "Copy the complete KIOS folder"
 done
 mkdir -p /mnt/us/book || fail "Cannot create book folder"

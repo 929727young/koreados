@@ -203,8 +203,10 @@ return function(device,root)
         elseif powerPage then
             label(b,"‹  返回",143,130,20)
             label(b,"电源",636,130,24)
+            label(b,"KIOS  9.0",1098,130,15,nil,230)
             label(b,"自动休眠由 Kindle 系统管理",636,226,21)
-            if warning~="" then label(b,warning,636,290,18) end
+            if warning~="" then label(b,warning,636,290,18)
+            elseif self.lastWakeMs then label(b,"上次唤醒后界面响应  "..self.lastWakeMs.." ms",636,290,16) end
             local seconds=self.lastSlept
             local stat=seconds and ("上次锁屏期间系统挂起 "..math.floor(seconds/60).." 分 "..(seconds%60).." 秒") or "本次启动暂无系统挂起记录"
             if self.lastKeyMs then stat=stat.."   ·   电源键 "..self.lastKeyMs.." ms" end

@@ -16,7 +16,7 @@ return function(stats,notes,text,title,thumb)
         local days,total,peak=stats:week()
         b:paintRect(52,1030,1168,2,gray)
         text(b,"阅读统计",158,1091,22,216)
-        text(b,stats.bad and "统计文件异常" or stats.writeError and "统计暂未保存" or "近七天",1122,1091,16,240)
+        text(b,stats.bad and "统计文件异常" or stats.writeError and "统计暂未保存" or "日历  ›",1122,1091,16,240)
         local values={duration(days[7].seconds),tostring(days[7].turns),duration(total)}
         for i,name in ipairs({"今日阅读","今日翻页","七天阅读"}) do
             local x=636+(i-2)*390
@@ -91,6 +91,12 @@ return function(stats,notes,text,title,thumb)
     function D:gesture(g)
         local x,y=g.pos.x,g.pos.y
         local n=#self.rows
+        if y>=1030 and y<1545 and g.ges=="tap" and not stats.bad then
+            if y>=1294 then
+                return "calendar",math.max(1,math.min(7,math.floor((x-636)/164+4.5)))
+            end
+            return "calendar",7
+        end
         if y<260 or y>=1030 then return end
         if n==0 then
             if g.ges=="tap" and y>=678 and y<=812 and x>=410 and x<=860 then return "library" end

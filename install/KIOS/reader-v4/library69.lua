@@ -3,6 +3,7 @@ return function(root,controls,text,title,percent,thumb,mobi)
     local lfs=require("libs/libkoreader-lfs")
     local white,black,gray=BB.COLOR_WHITE,BB.COLOR_BLACK,BB.COLOR_GRAY
     local grid={cache={}}
+    local catalog=dofile(root.."/catalog90.lua")
     local file=root.."/library69.mode"
     local f=io.open(file,"r")
     grid.on=not f or f:read("*l")~="list"
@@ -23,7 +24,7 @@ return function(root,controls,text,title,percent,thumb,mobi)
         if r.dir then
             local first
             for name in lfs.dir(path) do
-                if not name:find("[\r\n]") and not name:match("^%.") and name:lower():match("%.mobi$") and (not first or name<first) then
+                if not name:find("[\r\n]") and not name:match("^%.") and name:lower():match("%.mobi$") and (not first or catalog.less(name,first)) then
                     first=name
                 end
             end

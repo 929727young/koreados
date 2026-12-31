@@ -155,10 +155,12 @@ return function(root,device,controls,desk,text)
         -- Flag dithered=true so PW6 MTK Carta 1300 uses native 16-level hardware dithering!
         local view=require("ui/widget/container/inputcontainer"):new{
             covers_fullscreen=true,dithered=true,dimen=require("ui/geometry"):new{x=0,y=0,w=W,h=H}}
+        local lastSaved,opening,protect=nil,true,false
+        local nextPath
         local function save()
-            if not current then return end
-            local out=io.open(file..".new","w")
-            if out then out:write(current.."\n");if out:close() then os.rename(file..".new",file) end end
+            if not current or protect or current==lastSaved then return end
+            if sync.atomic_write(file,current.."\n") then lastSaved=current
+            else message="漫画进度保存失败" end
         end
         local function decode(i,target)
             -- Single-pass high-res decode when cropping to prevent double-scaling softness
@@ -205,7 +207,11 @@ return function(root,device,controls,desk,text)
                 else success,drawn=pcall(decode,i) end
                 if success and drawn then
                     current=i;menu=false;message=nil
-                    if (ordinal[i]-1)%5==0 then save() end
+                    nextPath=nil
+                    if not opening then
+                        protect=false
+                        if (ordinal[i]-1)%5==0 then save() end
+                    end
                     collectgarbage("step",256)
                     return true
                 end
@@ -216,16 +222,32 @@ return function(root,device,controls,desk,text)
         local pf=io.open(file,"r")
         local start=first
         if pf then start=tonumber(pf:read("*l")) or first;pf:close() end
-        if not load(first,1) then f:close();return false end
-        local jacket=frame:copy()
-        if start>current and start<last and start==math.floor(start) then load(start,1) end
+        -- Decode the saved record first. Probing a jacket must never save page one.
+        local resume=start>first and start<last and start==math.floor(start)
+        if not (resume and load(start,1)) then
+            if not load(first,1) then f:close();return false end
+            if resume then protect=true;menu=true;message="原页不可用，已保留进度" end
+        end
+        if pf then lastSaved=start end
+        opening=false
+        local jacket=current==first and frame:copy() or nil
+        local function cover()
+            if not jacket then
+                local tmp=BB.new(W,H,BB.TYPE_BB8)
+                local ok,drawn=pcall(decode,first,tmp)
+                if ok and drawn then jacket=tmp else tmp:free();jacket=frame:copy() end
+                controls.cover=jacket
+            end
+            return jacket
+        end
         print("[comic] ready",current,first,last)
         local stats=controls.stats
         local function pct() return math.floor(ordinal[current]*100/total) end
         local function exit(code)
             if stats then stats:finish(pct()) end
             paused=true;ahead:close();animation(nil);save();f:close()
-            controls.leaveReader=nil;controls.saveComic=nil;controls.cover=nil;controls.title=nil;jacket:free()
+            controls.leaveReader=nil;controls.saveComic=nil;controls.cover=nil;controls.title=nil;controls.comicCover=nil
+            if jacket then jacket:free();jacket=nil end
             UI:close(view)
             if frame then frame:free();frame=nil end
             if code~=nil then UI:quit(code) else
@@ -235,9 +257,10 @@ return function(root,device,controls,desk,text)
             return true
         end
         controls.leaveReader=exit;controls.saveComic=save
-        controls.cover=jacket
+        controls.cover=jacket;controls.comicCover=cover
         controls.title=path:match("([^/]+)%.[^%.]+$") or "漫画"
         function view:paintTo(b)
+            if controls.wakePainted then controls.wakePainted() end
             if stats then stats:block("menu",menu==true) end
             if not menu and not paused then ahead:plan(pages[ordinal[current]+1],style()) end
             b:blitFrom(frame,0,0,0,0,W,H)
@@ -248,6 +271,12 @@ return function(root,device,controls,desk,text)
                 text(b,message or path:match("([^/]+)$"),624,139,19,570)
                 text(b,crop and "去白边 · 开" or "去白边 · 关",1090,139,18,320)
                 b:paintRect(0,201,W,3,black)
+                if nextPath then
+                    b:paintRoundedRect(78,1250,1116,140,white,24)
+                    b:paintBorder(78,1250,1116,140,4,black,24)
+                    text(b,"下一卷  ›",253,1320,20,264)
+                    text(b,nextPath:match("([^/]+)%.[^%.]+$"),778,1320,18,734)
+                end
                 -- Bottom progress, contrast enhancement & flip-direction panel
                 b:paintRect(0,1430,W,266,white)
                 b:paintRect(0,1430,W,3,black)
@@ -291,7 +320,12 @@ return function(root,device,controls,desk,text)
                 animation(nil);UI:setDirty(self,"full",nil,true);return true
             end
             if g.ges=="tap" then
-                if menu and y<74 then controls:show();return true
+                if menu and nextPath and x>=78 and x<=1194 and y>=1250 and y<=1390 then
+                    local path=nextPath
+                    exit()
+                    desk:openFile(path,"MOBI")
+                    return true
+                elseif menu and y<74 then controls:show();return true
                 elseif menu and y<204 and x<320 then return exit()
                 elseif menu and y<204 and x>=926 then
                     crop=not crop
@@ -324,7 +358,17 @@ return function(root,device,controls,desk,text)
                     dir=(nextSwipe~=rtl) and 1 or -1
                 end
             else return true end
-            if dir and not load(current+dir,dir) then menu=true;message=dir==1 and "已到末页或图片不可用" or "已到首页";dir=nil end
+            if dir and not load(current+dir,dir) then
+                menu=true;message=dir==1 and "已到末页或图片不可用" or "已到首页"
+                if dir==1 and ordinal[current]==total then
+                    message="本卷已读完"
+                    local ok,p=pcall(function()
+                        return dofile(root.."/catalog90.lua").nextVolume(path,require("libs/libkoreader-lfs"))
+                    end)
+                    if ok then nextPath=p end
+                end
+                dir=nil
+            end
             animation(dir)
             if dir then
                 turns=turns+1
@@ -336,7 +380,7 @@ return function(root,device,controls,desk,text)
             return true
         end
         function view:onSuspend() paused=true;ahead:clear();save();controls:onSuspend() end
-        function view:onResume() paused=false;controls:onResume();UI:setDirty(self,controls.resumePaint or "full",nil,true) end
+        function view:onResume() paused=false;controls:onResume();if not controls.resumePaint then UI:setDirty(self,"full",nil,true) end end
         function view:onBack() return exit() end
         UI:close(desk);UI:show(view,"full",nil,nil,nil,true)
         if stats then stats:begin(path,pct()) end

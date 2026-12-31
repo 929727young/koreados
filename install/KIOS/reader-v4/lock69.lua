@@ -32,6 +32,10 @@ return function(root,device,controls)
             return
         end
         local cover=controls.cover
+        if not cover and controls.comicCover and controls.lockMode~="title" then
+            local ok,img=pcall(controls.comicCover)
+            if ok then cover=img end
+        end
         local function excerpt()
             local s=controls.book
             local q=s and s.quote and s:quote()
@@ -78,7 +82,7 @@ return function(root,device,controls)
     function saver:show()
         if device.screen_saver_mode then return end
         UI:unschedule(repaintBanner)
-        since=os.time();cycle=nil
+        since=os.time();cycle=nil;controls.resumePaint=nil;controls.wakePainted=nil
         device.screen_saver_mode=true
         if device:canDoSwipeAnimation() then device.screen:setSwipeAnimations(false) end
         UI:show(layer,"full");UI:forceRePaint()
@@ -92,13 +96,19 @@ return function(root,device,controls)
         local deep=elapsed>=delay
         device.screen_saver_mode=false
         controls.resumePaint=deep and "full" or "partial"
-        UI:close(layer,controls.resumePaint)
         local token={}
         cycle=token
+        local paintMs
+        controls.wakePainted=function()
+            paintMs=math.floor(1000*(mono()-started)+.5)
+            controls.wakePainted=nil
+        end
+        UI:close(layer,controls.resumePaint)
         UI:tickAfterNext(function()
             if cycle~=token or device.screen_saver_mode then return end
-            print("[wake84] lock_s",elapsed,"paint",controls.resumePaint,"ui_ticks_ms",math.floor(1000*(mono()-started)+.5))
-            controls.resumePaint=nil
+            controls.lastWakeMs=math.floor(1000*(mono()-started)+.5)
+            print("[wake90] lock_s",elapsed,"paint",controls.resumePaint,"paint_start_ms",paintMs or -1,"ui_ticks_ms",controls.lastWakeMs)
+            controls.resumePaint=nil;controls.wakePainted=nil
         end)
         if deep then
             -- Kindle's banner can be drawn *after* our first frame. The
@@ -108,7 +118,7 @@ return function(root,device,controls)
                 local t=require("libs/libkoreader-lfs").attributes("/var/local/system/powerd/hibernate_session_tracker","modification")
                 return t and math.abs(now-t)<=60
             end)
-            UI:scheduleIn(ok and stock and .55 or 1.65,repaintBanner)
+            if not (ok and stock) then UI:scheduleIn(1.65,repaintBanner) end
         end
         -- UI:close has already dirtied the uncovered widgets. Suppress
         -- the additional next-tick full refresh requested for stock savers.

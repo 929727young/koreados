@@ -12,6 +12,9 @@ return function(root,now)
             and not p:find("/%.") and not p:find("[%c\\]") and not p:find("//",1,true)
             and (p:lower():match("%.epub$") or p:lower():match("%.mobi$"))
     end
+    local function validCount(x)
+        return type(x)=="number" and x>=0 and x<1e9 and x==math.floor(x)
+    end
     local f,_,code=io.open(file,"rb")
     if f then
         local data=f:read("*a");f:close()
@@ -19,7 +22,10 @@ return function(root,now)
             local obj,pos=json.decode(data)
             assert(type(obj)=="table" and type(obj.days)=="table" and type(obj.recent)=="table" and not data:sub(pos):find("%S"))
             for k,v in pairs(obj.days) do
-                assert(k:match("^%d%d%d%d%-%d%d%-%d%d$") and type(v.seconds)=="number" and v.seconds>=0 and type(v.turns)=="number" and v.turns>=0)
+                assert(k:match("^%d%d%d%d%-%d%d%-%d%d$") and validCount(v.seconds) and validCount(v.turns))
+                for p,r in pairs(v.books or {}) do
+                    assert(validPath(p) and validCount(r.seconds) and validCount(r.turns))
+                end
             end
             for _,v in ipairs(obj.recent) do assert(validPath(v.Path) and type(v.Pct)=="number") end
             S.days=obj.days;S.recent=obj.recent
@@ -29,6 +35,16 @@ return function(root,now)
     local function day(k)
         S.days[k]=S.days[k] or {seconds=0,turns=0}
         return S.days[k]
+    end
+    local function record(k,seconds,turns)
+        if seconds==0 and turns==0 then return end
+        local v=day(k)
+        v.seconds=v.seconds+seconds;v.turns=v.turns+turns
+        local path=S.current.Path
+        v.books=v.books or {}
+        local r=v.books[path] or {seconds=0,turns=0}
+        r.seconds=r.seconds+seconds;r.turns=r.turns+turns
+        v.books[path]=r
     end
     local function save()
         if S.bad then return end
@@ -48,9 +64,9 @@ return function(root,now)
         if a~=b then
             local d=os.date("*t",stop)
             local after=math.min(n,d.hour*3600+d.min*60+d.sec)
-            day(b).seconds=day(b).seconds+after;n=n-after
+            record(b,after,0);n=n-after
         end
-        day(a).seconds=day(a).seconds+n
+        record(a,n,0)
     end
     function S:begin(path,pct)
         if not validPath(path) then return end
@@ -75,7 +91,7 @@ return function(root,now)
         if not self.start then return end
         settle(t);self.start=t
         if turn then
-            local v=day(key(t));v.turns=v.turns+1
+            record(key(t),0,1)
         end
         if t-self.saved>=120 then save();self.saved=t end
     end
@@ -86,7 +102,24 @@ return function(root,now)
         save()
     end
     function S:move(old,new)
-        for _,v in ipairs(self.recent) do if v.Path==old and validPath(new) then v.Path=new;save();return end end
+        if old==new or not validPath(new) then return end
+        local changed=false
+        for _,v in ipairs(self.recent) do
+            if v.Path==old then v.Path=new;changed=true end
+        end
+        for _,v in pairs(self.days) do
+            local r=v.books and v.books[old]
+            if r then
+                local dest=v.books[new] or {seconds=0,turns=0}
+                dest.seconds=dest.seconds+r.seconds;dest.turns=dest.turns+r.turns
+                v.books[old]=nil;v.books[new]=dest;changed=true
+            end
+        end
+        if changed then save() end
+    end
+    function S:date()
+        local t=now()
+        return key(t),key(t-90*86400)
     end
     function S:week()
         local result,total,peak={},0,1
@@ -96,7 +129,7 @@ return function(root,now)
             local t=noon-(7-i)*86400
             local v=self.days[key(t)] or {}
             local sec=v.seconds or 0
-            result[i]={label=i==7 and "今天" or os.date("%m/%d",t),seconds=sec,turns=v.turns or 0}
+            result[i]={key=key(t),label=i==7 and "今天" or os.date("%m/%d",t),seconds=sec,turns=v.turns or 0}
             total=total+sec;peak=math.max(peak,sec)
         end
         return result,total,peak

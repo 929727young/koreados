@@ -9,14 +9,16 @@ return function(device,open,controls,root)
     local desk=require("ui/widget/container/inputcontainer"):new{
         covers_fullscreen=true,dimen=require("ui/geometry"):new{x=0,y=0,w=W,h=H}}
     controls.stats=dofile(root.."/stats84.lua")(root)
-    local dashboard
+    local dashboard,find,calendar
+    local catalog=dofile(root.."/catalog90.lua")
     local books,rows,cache={}, {}, {}
     local loaded,tab,page,folder,notice=false,1,1,"",""
     local phone,state,misses,qr,url
-    local function text(b,t,x,y,size,max,color)
+    local function text(b,t,x,y,size,max,color,align)
         local l=Text:new{text=t,face=Font:getFace("cfont",size),max_width=max or 1140,fgcolor=color or black}
         local d=l:getSize()
-        l:paintTo(b,math.floor(x-d.w/2),math.floor(y-d.h/2))
+        local left=align=="left" and x or align=="right" and x-d.w or x-d.w/2
+        l:paintTo(b,math.floor(left),math.floor(y-d.h/2))
         l:free()
     end
     local function pillBtn(b,x,y,w,h,str,size,active)
@@ -96,10 +98,7 @@ return function(device,open,controls,root)
             end
         end)
         if not ok then notice="文件夹不可用" end
-        table.sort(out,function(a,b)
-            if (a.dir~=nil)~=(b.dir~=nil) then return a.dir~=nil end
-            return a.Path<b.Path
-        end)
+        catalog.sort(out)
         print("[comic] folder entries",#out)
         return out
     end
@@ -168,8 +167,8 @@ return function(device,open,controls,root)
                     end
                 end)
             end
-            table.sort(dirs,function(a,b)return a.dir<b.dir end)
-            table.sort(rows,function(a,b)return a.Path<b.Path end)
+            catalog.sort(dirs)
+            catalog.sort(rows)
             for _,r in ipairs(rows) do dirs[#dirs+1]=r end
             rows=dirs
         end
@@ -195,12 +194,15 @@ return function(device,open,controls,root)
             end)
             return data
         end)
-        if ok then books=list; loaded=true; notice=""
+        if ok then
+            books=list; loaded=true; notice=""
+            if find then find:set(books) end
         else print("[desk] shelf",list); notice="读取失败，请刷新" end
         rebuild()
     end
     local home
     function desk:returned(path,pct,warning)
+        find=nil;calendar=nil
         home.active=true;home:reset();tab,page,folder=1,1,""
         if not loaded then self:load() end
         for i,r in ipairs(books) do
@@ -219,6 +221,7 @@ return function(device,open,controls,root)
         notice="无法打开此书"
     end
     function desk:comicReturned()
+        calendar=nil
         if home.active then rebuild() end
     end
     local function thumb(r,hero)
@@ -335,6 +338,7 @@ return function(device,open,controls,root)
     end
     home=dofile(root.."/home68.lua")(desk,controls,open,text,title,root)
     local function navigate(active)
+        find=nil;calendar=nil
         home.active=active;home:reset();clear()
         if not active then startTab,startFolder=preferred() end
         tab,page,folder,notice=active and 1 or startTab,1,active and "" or startFolder,""
@@ -507,6 +511,7 @@ return function(device,open,controls,root)
         controls.beginUSB=nil
     end
     function desk:paintTo(b)
+        if controls.wakePainted then controls.wakePainted() end
         b:fill(white)
         if usb then
             text(b,"USB 传书",636,450,38)
@@ -547,11 +552,13 @@ return function(device,open,controls,root)
             return
         end
         controls:bar(b,false)
+        if find then find:paint(b);home:nav(b);return end
+        if calendar then calendar:paint(b);home:nav(b);return end
         if home.active then
             if home:detailOpen() then home:paint(b);home:nav(b);return end
             home:tabs(b)
         else
-            text(b,"图书馆",128,113,25,210)
+            pillBtn(b,52,82,180,62,"搜索",17,true)
             pillBtn(b,258,82,156,62,grid.on and "列表" or "封面",17)
             pillBtn(b,436,82,160,62,"刷新",17)
             pillBtn(b,662,82,272,62,"文件管理",18)
@@ -657,6 +664,7 @@ return function(device,open,controls,root)
     function desk:onBack()
         if usb then return true end
         if phone then finish()
+        elseif find or calendar then find=nil;calendar=nil;redraw()
         elseif home.active then home:back()
         elseif tab==4 and folder==download.inbox then folder="";notice="";page=1;clear();rebuild();redraw()
         elseif tab==4 and folder~=docs then
@@ -678,6 +686,22 @@ return function(device,open,controls,root)
         elseif controls:powerGesture(g) then return true
         elseif g.ges=="swipe" and y<126 and g.direction=="south" then controls:show()
         elseif g.ges=="tap" and y>=1545 then navigate(x<636)
+        elseif (find or calendar) and g.ges=="tap" and y<74 then controls:show()
+        elseif find then
+            local action,r=find:gesture(g)
+            if action=="close" then find=nil;redraw()
+            elseif action=="open" then openEntry(r)
+            elseif action=="manage" then
+                files:quickActions(r,function(changed,summary)
+                    if changed then clear();self:load() end
+                    if summary and summary~="" then notice=summary end
+                    redraw()
+                end,function() openEntry(r) end)
+            end
+        elseif calendar then
+            local action,r=calendar:gesture(g)
+            if action=="close" then calendar=nil;redraw()
+            elseif action=="open" then openEntry(r) end
         elseif home.active and home:detailOpen() then home:gesture(g,books)
         elseif home.active and g.ges=="tap" and y<260 then
             if y<74 then controls:show()
@@ -690,6 +714,9 @@ return function(device,open,controls,root)
         elseif home.active then
             local action,r=dashboard:gesture(g)
             if action=="library" then navigate(false)
+            elseif action=="calendar" then
+                calendar=dofile(root.."/calendar90.lua")(controls.stats,books,text,title,redraw,r)
+                redraw()
             elseif action=="switch" then
                 notice=""
                 UI:setDirty(desk,"ui",require("ui/geometry"):new{x=0,y=260,w=1272,h=770})
@@ -734,6 +761,12 @@ return function(device,open,controls,root)
                 elseif x>=246 then
                     local first=(page-1)*per()
                     grid:toggle();page=1+math.floor(first/per());clear();redraw()
+                elseif x>=34 then
+                    find=catalog.new(text,title,redraw,function(options)
+                        local ime=package.loaded["pw6/ime72"] or dofile(root.."/ime72.lua")
+                        ime.show(options)
+                    end)
+                    find:set(books);redraw()
                 end
             elseif not home.active and y<290 then
                 tab,page,folder,notice=math.min(4,math.floor(x/424)+2),1,"",""
@@ -761,6 +794,6 @@ return function(device,open,controls,root)
     function desk:onNetworkConnected() controls:onNetworkConnected() end
     function desk:onNetworkDisconnected() controls:onNetworkDisconnected() end
     function desk:onSuspend() if job then endUSB() end;controls:onSuspend();if phone then self:stop();notice="已暂停传书" end end
-    function desk:onResume() controls:onResume();UI:setDirty(self,controls.resumePaint or "full") end
+    function desk:onResume() controls:onResume();if not controls.resumePaint then UI:setDirty(self,"full") end end
     return desk
 end

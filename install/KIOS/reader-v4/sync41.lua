@@ -292,7 +292,7 @@ function M.load_prefs(path)
             p.anim = (v ~= "0")
         elseif k == "footer" then
             local n = tonumber(v)
-            if n == 1 or n == 2 or n == 3 then p.footer = n end
+            if n == 1 or n == 2 or n == 3 or n == 4 then p.footer = n end
         elseif k == "night" then
             p.night = (v == "1")
         end

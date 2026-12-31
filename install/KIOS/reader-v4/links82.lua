@@ -37,6 +37,12 @@ return function(s,env)
         end
         if best then return best.section~="" and best.section or best.uri,best.a_xpointer end
     end
+    function L:remember(xp)
+        if not xp or xp=="" or back[#back]==xp then return end
+        if #back>=12 then table.remove(back,1) end
+        back[#back+1]=xp
+    end
+    function L:hasBack() return #back>0 end
     local function go(xp,push)
         if not xp or not call("isXPointerInDocument",xp) then return false end
         local previous=s.page
@@ -49,8 +55,7 @@ return function(s,env)
             return false
         end
         if push and page~=previous then
-            if #back>=12 then table.remove(back,1) end
-            back[#back+1]=orig
+            L:remember(orig)
         end
         s.page=page
         return true
@@ -173,7 +178,10 @@ return function(s,env)
         local p=panel
         if not p then
             if g.ges~="tap" then return false end
-            if #back>0 and y>=1600 and x<360 then return self:back() end
+            if #back>0 and y>=1600 and x<480 then
+                if x<350 then return self:back() end
+                back={};env.refresh(1600,96);return true
+            end
             if y>=1625 then return false end
             local ok,used=pcall(open,x,y)
             if not ok then show(y,"链接不可用","无法读取这条链接。");return true end
@@ -205,7 +213,8 @@ return function(s,env)
     end
     function L:paint(b,label,mid,white,black,gray)
         if #back>0 then
-            b:paintRect(32,1621,320,74,white)
+            b:paintRect(32,1621,435,74,white)
+            mid(b,"×",407,1659,23,94)
             b:paintBorder(36,1626,304,65,2,black,16)
             mid(b,"‹  返回原文",188,1659,17,284)
         end

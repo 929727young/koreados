@@ -238,6 +238,7 @@ local function run()
             arrow(b, 1189, 1530, 1)
             bar(b, 177, 1095, 1530, (n - 1) / math.max(1, s.count - 1))
             label(b, ("第 %d 页，共 %d 页"):format(n, s.count), 62, 1630, 16)
+            middle(b,s:remaining(n),690,1630,16,475)
             label(b, math.floor(n * 100 / s.count) .. "%", W - 62, 1630, 16, "right")
 
             if s.mode == "more" then
@@ -254,7 +255,7 @@ local function run()
                 label(b, "用 KOReader 打开", 632, 820, 21)
                 arrow(b, 1175, 820, 1)
                 label(b, "阅读进度", 632, 684, 21)
-                label(b, ({ "页码", "章节", "隐藏" })[s.footer], 1190, 684, 19, "right")
+                label(b, ({ "页码", "章节", "隐藏", "剩余页数" })[s.footer], 1190, 684, 19, "right")
             end
         end
 
@@ -342,6 +343,7 @@ local function run()
             UI:scheduleIn(60.1-os.time()%60,minuteTick)
         end
         function view:paintTo(b)
+            if controls.wakePainted then controls.wakePainted() end
             controls.stats:block("menu",s.mode~="read")
             if s.mode == "peek" then
                 b:fill(BB.COLOR_GRAY)
@@ -354,7 +356,11 @@ local function run()
             end
             b:blitFrom(s:draw(), 0, 0, 0, 0, W, H)
             if s.mode == "read" then
-                if s.footer == 1 then
+                if links and links:hasBack() then
+                    -- The navigation chip occupies the left footer until dismissed.
+                elseif s.footer == 4 then
+                    label(b,s:remaining(),56,H-34,14,nil,475)
+                elseif s.footer == 1 then
                     label(b, "第 " .. s.page .. " 页", 56, H - 34, 14)
                 elseif s.footer == 2 then
                     label(b, s:chapter_title(), 56, H - 34, 14, nil, 475)
@@ -463,16 +469,20 @@ local function run()
             leave("browser",44)
             return true
         end
-        local function linkGesture(g)
+        local function ensureLinks()
             if not links then
-                if g.ges~="tap" then return false end
                 links=dofile(root.."/links82.lua")(s,{
                     refresh=linkRefresh,image=linkImage,browser=browse,
                     em=Font:getFace("cfont",22).size,
                     plain=function(html) return require("util").htmlToPlainText(html) end,
                 })
             end
-            return links:gesture(g)
+            return links
+        end
+        s.remember=function(xp) ensureLinks():remember(xp) end
+        local function linkGesture(g)
+            if not links and g.ges~="tap" then return false end
+            return ensureLinks():gesture(g)
         end
         function view:onGesture(g)
             if leaving then return true end
@@ -536,7 +546,7 @@ local function run()
         function view:onSuspend() suspended=true;s.ahead:clear();UI:unschedule(minuteTick);controls:onSuspend();s:save(true) end
         function view:onNetworkConnected() controls:onNetworkConnected() end
         function view:onNetworkDisconnected() controls:onNetworkDisconnected() end
-        function view:onResume() suspended=false;startClock();controls:onResume();UI:setDirty(self,controls.resumePaint or "full") end
+        function view:onResume() suspended=false;startClock();controls:onResume();if not controls.resumePaint then UI:setDirty(self,"full") end end
         function view:onBack()
             if s.mode=="read" and links and links:back() then return true end
             leave("back"); return true

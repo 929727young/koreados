@@ -34,6 +34,8 @@ local function create(root, book, mark, opts)
     local d = engine.open(book, s, mark)
     local buf = engine.bb.new(1272, 1696)
 
+    local boundaries={}
+    local hasChapters
     local function index()
         s.count = math.max(1, d:getPages() or 1)
         local toc = d:getToc()
@@ -42,6 +44,20 @@ local function create(root, book, mark, opts)
         else
             s.toc = toc
         end
+        -- Layout changes invalidate page numbers. Keep the document's original
+        -- TOC indices for bookmarks and Legado, and binary search a separate map.
+        boundaries={}
+        for i,entry in ipairs(s.toc) do
+            local p=tonumber(entry.page)
+            if p and p>=1 and p<=s.count then
+                boundaries[#boundaries+1]={page=p,index=i}
+            end
+        end
+        table.sort(boundaries,function(a,b)
+            if a.page==b.page then return a.index<b.index end
+            return a.page<b.page
+        end)
+        hasChapters=#boundaries>1 and boundaries[1].page~=boundaries[#boundaries].page
     end
     index()
 
@@ -53,12 +69,27 @@ local function create(root, book, mark, opts)
     end
     s.page = d:getCurrentPage()
 
-    function s:chapter_for(page_num)
-        local cur = 1
-        for i, t in ipairs(self.toc) do
-            if t.page and t.page <= page_num then cur = i end
+    local function boundary(n)
+        local lo,hi=1,#boundaries
+        while lo<=hi do
+            local mid=math.floor((lo+hi)/2)
+            if boundaries[mid].page<=n then lo=mid+1 else hi=mid-1 end
         end
-        return cur
+        return hi
+    end
+    function s:chapter_for(page_num)
+        local v=boundaries[boundary(page_num)]
+        return v and v.index or 1
+    end
+    function s:remaining(page)
+        page=page or self.page
+        if page>=self.count then return "全书最后一页" end
+        if not hasChapters then return "全书还剩 "..(self.count-page).." 页" end
+        local i=boundary(page)
+        local nextEntry=boundaries[i+1]
+        local left=(nextEntry and nextEntry.page-1 or self.count)-page
+        if i==0 then return "正文前还剩 "..left.." 页" end
+        return left==0 and "本章最后一页" or "本章还剩 "..left.." 页"
     end
 
     function s:chapter()
@@ -191,10 +222,15 @@ local function create(root, book, mark, opts)
     end
 
     local function clamp(n, a, b) return math.max(a, math.min(n, b)) end
-    local function go(n)
+    local function go(n,jump)
+        local dest=tonumber(n)
+        if not dest then return end
+        local old=s.page
+        local origin=jump and s.remember and d:getXPointer()
         s.peek = nil
-        d:gotoPage(clamp(n, 1, s.count))
+        d:gotoPage(clamp(dest, 1, s.count))
         s.page = d:getCurrentPage()
+        if origin and old~=s.page then s.remember(origin) end
         s.mode = "read"
     end
 
@@ -247,7 +283,7 @@ local function create(root, book, mark, opts)
         self.warning = nil
         if m == "read" then
             if y > 1600 and x < 530 then
-                self.footer = self.footer % 3 + 1
+                self.footer = ({4,3,1,2})[self.footer] or 1
                 self:save(false)
             elseif y < 340 or (x >= 356 and x < 916) then
                 self.mode = "menu"
@@ -280,7 +316,7 @@ local function create(root, book, mark, opts)
                 self.peek = clamp(n, 1, self.count)
                 self.mode = "peek"
             elseif m == "peek" and x >= 261 and x < 1011 and y >= 275 and y < 1275 then
-                go(self.peek)
+                go(self.peek,true)
             else
                 self.peek = nil
                 self.mode = "read"
@@ -298,7 +334,7 @@ local function create(root, book, mark, opts)
             elseif x >= 580 and x < 1244 and y >= 752 and y < 888 then
                 return "handoff"
             elseif x >= 580 and y >= 616 and y < 752 then
-                self.footer = self.footer % 3 + 1
+                self.footer = ({4,3,1,2})[self.footer] or 1
                 self:save(false)
             else
                 self.mode = "menu"
@@ -349,7 +385,7 @@ local function create(root, book, mark, opts)
                 self.offset = self.mode == "toc" and math.floor((self:chapter() - 1) / 8) * 8 or 0
             elseif y >= 310 and y < 1350 then
                 local item = self:items()[self.offset + 1 + math.floor((y - 310) / 130)]
-                if item then go(item.page) end
+                if item then go(item.page,true) end
             elseif y >= 1350 then
                 self.offset = clamp(
                     self.offset + (x < 636 and -8 or 8),
