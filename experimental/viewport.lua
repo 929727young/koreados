@@ -65,6 +65,8 @@ local function open(device,native,BB,Geom)
             local vertical=g.direction=="north" or g.direction=="south"
             result.distance=g.distance*(vertical and H/h or W/w)
         end
+        -- Two-finger span is a length in physical pixels, just like distance.
+        if type(g.span)=="number" then result.span=g.span*(W/w+H/h)/2 end
         return result
     end
     local function region(widget,r)
