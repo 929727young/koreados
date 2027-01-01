@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "name": "KOReadOS",
+      "priority": 0,
+      "items": [
+        {
+          "name": "Start KOReadOS (Testing)",
+          "priority": 1,
+          "action": "/mnt/us/documents/KIOS.sh",
+          "exitmenu": false,
+          "status": false,
+          "internal": "status Starting KOReadOS . . ."
+        }
+      ]
+    }
+  ]
+}

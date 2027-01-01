@@ -36,3 +36,21 @@ birth=444
 stop_reader
 [ "$calls" = " -TERM:999 -KILL:999" ]
 echo "PASS: bounded reader shutdown and child identity"
+
+lipc-set-prop() {
+    [ "$1" = com.lab126.appmgrd ] && [ "$2" = start ] || exit 1
+    returned=$3
+}
+pidof() { [ "$1" = KPPMainApp ] && [ "$running" = yes ]; }
+running=no
+go_home
+[ "$returned" = 'app://com.lab126.booklet.home' ]
+running=yes
+go_home
+[ "$returned" = 'app://com.lab126.KPPMainApp/?view=KPP_HOME' ]
+running=no
+touch fake-kpp.conf
+returned=
+go_home
+[ "$returned" = 'app://com.lab126.KPPMainApp/?view=KPP_HOME' ]
+echo 'PASS: native Java home, running KPP and installed KPP'

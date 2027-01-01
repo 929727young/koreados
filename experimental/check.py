@@ -27,7 +27,9 @@ with TemporaryDirectory() as tmp, ZipFile(out) as z:
     root = Path(tmp)/"KIOS/reader-v4"
     launcher=z.read("documents/KIOS.sh").decode()
     assert "pause_service volumd" in launcher and "resume_services" in launcher
+    assert sum(line.strip()=="go_home" for line in launcher.splitlines())==3
     helpers=launcher.split("unset LD_PRELOAD",1)[0]
+    helpers=helpers.replace("/etc/upstart/kppmainapp.conf","./fake-kpp.conf")
     run([shell,"-s"],input=(helpers+"\n"+(HERE/"service-test.sh").read_text()).encode(),cwd=tmp,check=True)
     assert "power:setIntensity(value)" in (root/"controls66.lua").read_text(encoding="utf8")
     assert "usbWorker" not in (root/"desk69.lua").read_text(encoding="utf8")

@@ -55,6 +55,29 @@ plan();device.screen_saver_mode=true;idle();assert(draws==before+1)
 device.screen_saver_mode=false;plan();s.ahead:clear();assert(not next(tasks))
 s.checkpointed=true;s:close();assert(alive==0)
 doc.getToc=function()return {{page=1,title="一"},{page=4,title="二"},{page=4,title="二·一"},{page=8,title="三"}} end
+do
+    local mock,resolve=dofile,doc.getPageFromXPointer
+    local marks=real(root.."/marks.lua")
+    local saved={"/missing","/same","/1","/2","/3","/4","/5","/6","/7","/8"}
+    local failSave=true
+    marks.load=function()return saved end
+    marks.save=function(_,rows)if failSave then return false end;saved=rows;return true end
+    doc.getPageFromXPointer=function(_,xp)return xp=="/same" and 1 or tonumber(xp:sub(2)) end
+    dofile=function(p)if p:find("/marks.lua") then return marks end;return mock(p) end
+    local r=dofile(root.."/session65.lua")(root,"test.epub")
+    r.mode="marks";r.offset=8
+    r:holdMark(200,350);r:tap(200,350)
+    assert(r.warning and #saved==10 and r.offset==8 and #r.marked==9)
+    failSave=false
+    r:holdMark(200,350);r:tap(400,500);assert(#saved==10 and not r.pendingMark)
+    r:holdMark(200,350);r:tap(200,350);assert(#saved==9 and r.offset==0)
+    r:holdMark(200,350);r:tap(200,350)
+    assert(#saved==8 and saved[1]=="/missing" and saved[2]=="/1" and r.page==1)
+    r:tap(200,480);assert(r.page==2)
+    r.checkpointed=true;r:close()
+    dofile=mock;doc.getPageFromXPointer=resolve
+    print("PASS bookmark cancel, write failure, pagination, exact deletion and jump")
+end
 local jump=dofile(root.."/session65.lua")(root,"test.epub")
 local origin
 jump.remember=function(x) origin=x end

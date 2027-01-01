@@ -108,11 +108,13 @@ KOReader 仍然负责文字排版、绘图、触摸输入和设备接口。你�
 
 感谢 [@muyujingtong](https://github.com/muyujingtong) 在 KPW3 漫画版上完成实机测试，适配 KUAL 启动和旧固件返回首页，并贡献双指截图、跨书与本书书签管理、KOReader 字体目录读取及排版修复。
 
-[原始补丁与测试记录](https://github.com/929727young/koreados/issues/1) · [9.4.0 开发进度及分项审查](https://github.com/929727young/koreados/blob/dev/9.4.0/docs/Review-9.4.0.md)
+[原始补丁与测试记录](https://github.com/929727young/koreados/issues/1) · [9.4.0 开发进度及分项审查](docs/Review-9.4.0.md)
 
 欢迎[反馈问题](https://github.com/929727young/koreados/issues)或[提交改动](https://github.com/929727young/koreados/pulls)。请附机型、固件、KOReader 版本和复现步骤，隐去账号、书名、设备序列号及传书二维码。
 
 ## 版本与许可
+
+**9.4.0 开发中**　主分支已合入可选 KUAL 入口、旧固件首页适配、双指间距换算和本书书签删除。下方 9.3.8 安装包仍是原发布版本。
 
 [9.3.8 发行说明](https://github.com/929727young/koreados/releases/tag/v9.3.8-universal02) · [KPW3 社区版说明](https://github.com/929727young/koreados/releases/tag/v9.3.4-kpw3-community-v3) · [全部历史版本](https://github.com/929727young/koreados/releases)
 
