@@ -307,14 +307,99 @@ local function create(root, book, mark, opts)
         {"Source Han Serif CN","思源宋体"},{"Noto Sans CJK SC","思源黑体"}}
     function s:has_font(face) return engine.has_font(face) end
 
+    -- The document TOC remains immutable for progress, notes and sync.
+    -- Track only the visible indices in the wheel. A collapsed parent
+    -- represents the current chapter until its ancestors are expanded.
+    local function heading(title,unit)
+        local n=tostring(title or ""):gsub("%s+",""):match("^第(.-)"..unit)
+        if not n or n=="" then return false end
+        for _,digit in ipairs({"零","〇","一","二","三","四","五","六","七","八","九","十","百","千","两","万"}) do
+            n=n:gsub(digit,"")
+        end
+        return not n:find("%D")
+    end
+    function s:openToc()
+        local toc=self.toc
+        local tree={parent={},level={},last={},open={}}
+        self.tocTree=tree
+        local flat=true
+        for i=2,#toc do
+            if (tonumber(toc[i].depth) or 1)~=(tonumber(toc[1].depth) or 1) then flat=false;break end
+        end
+        local volume,stack=nil,{}
+        for i,t in ipairs(toc) do
+            local depth=tonumber(t.depth) or 1
+            if flat then
+                local name=tostring(t.title or "")
+                if heading(name,"卷") and not name:match("卷.*第.-章") then
+                    volume=i
+                elseif volume and (heading(name,"章") or heading(name,"回") or heading(name,"节")) then
+                    depth=depth+1
+                else volume=nil end
+            end
+            while #stack>0 and stack[#stack].depth>=depth do
+                tree.last[stack[#stack].index]=i-1
+                stack[#stack]=nil
+            end
+            tree.parent[i]=stack[#stack] and stack[#stack].index
+            tree.level[i]=#stack
+            stack[#stack+1]={depth=depth,index=i}
+        end
+        for _,node in ipairs(stack) do tree.last[node.index]=#toc end
+        -- Skip a single wrapper around the whole book, but keep a lone volume folded.
+        if tree.last[1]==#toc and #toc>1 and not heading(toc[1].title,"卷") then
+            tree.open[1]=true
+        end
+        self:tocCurrent()
+    end
+    function s:tocRows()
+        local tree=self.tocTree
+        local current=self:chapter()
+        self.visibleToc={}
+        self.visibleChapter=1
+        local i=1
+        while i<=#self.toc do
+            local rows=self.visibleToc
+            rows[#rows+1]=i
+            if i<=current then self.visibleChapter=#rows end
+            i=tree.open[i] and i+1 or tree.last[i]+1
+        end
+    end
+    function s:tocCurrent()
+        if not self.tocTree then return self:openToc() end
+        -- Include the current row itself when reading a volume introduction.
+        local i=self:chapter()
+        while i do
+            if self.tocTree.last[i]>i then self.tocTree.open[i]=true end
+            i=self.tocTree.parent[i]
+        end
+        self:tocRows()
+        self:wheelTo(self.visibleChapter)
+    end
+    function s:tocTap(row)
+        local i=self.visibleToc and self.visibleToc[row] or (not self.visibleToc and row)
+        if not i then return end
+        local tree=self.tocTree
+        if tree and tree.last[i]>i then
+            tree.open[i]=not tree.open[i]
+            self:tocRows()
+            self.focus=row
+            self.offset=clamp(self.offset,0,math.max(0,#self.visibleToc-11))
+            if tree.open[i] and row-self.offset>8 then self.offset=math.min(row-5,math.max(0,#self.visibleToc-11)) end
+        else
+            local t=self.toc[i]
+            if t and tonumber(t.page) and tonumber(t.page)>0 then go(t.page,true) end
+        end
+    end
+
     -- A single window for both hit testing and painting. The focus stays
     -- centered except at the ends, where empty slots would hide useful titles.
     function s:wheelTo(i)
-        self.focus=clamp(i,1,math.max(1,#self.toc))
-        self.offset=clamp(self.focus-6,0,math.max(0,#self.toc-11))
+        self.focus=clamp(i,1,math.max(1,#(self.visibleToc or self.toc)))
+        self.offset=clamp(self.focus-6,0,math.max(0,#(self.visibleToc or self.toc)-11))
     end
     function s:wheelAt(y)
-        self:wheelTo(1+math.floor(clamp((y-322)/1012,0,1)*math.max(0,#self.toc-1)+.5))
+        self:wheelTo(1+math.floor(clamp((y-322)/1012,0,1)*math.max(0,#(self.visibleToc or self.toc)-1)+.5))
     end
     function s:tap(x, y)
         local m = self.mode
@@ -342,7 +427,7 @@ local function create(root, book, mark, opts)
                 if x < 320 then return "exit"
                 elseif x < 402 then return
                 elseif x < 598 then self.mode = "font"
-                elseif x < 765 then self.mode = "toc"; self:wheelTo(self:chapter())
+                elseif x < 765 then self.mode = "toc"; self:openToc()
                 elseif x < 938 then self:toggle()
                 elseif x < 1114 then return "search"
                 else self.mode = "more" end
@@ -416,17 +501,16 @@ local function create(root, book, mark, opts)
                 self.mode = "read"
             elseif y < 310 and m ~= "matches" then
                 self.mode = x < 550 and "toc" or "marks"
-                if self.mode=="toc" then self:wheelTo(self:chapter()) else self.offset=0 end
+                if self.mode=="toc" then self:openToc() else self.offset=0 end
             elseif m=="toc" then
                 if y>=1350 then
                     if x<420 then self:wheelTo(self.focus-11)
                     elseif x>=852 then self:wheelTo(self.focus+11)
-                    else self:wheelTo(self:chapter()) end
+                    else self:tocCurrent() end
                 elseif y>=322 and y<1334 then
                     if x>=1104 then self:wheelAt(y)
                     else
-                        local item=self.toc[self.offset+1+math.floor((y-322)/92)]
-                        if item and tonumber(item.page) and tonumber(item.page)>0 then go(item.page,true) end
+                        self:tocTap(self.offset+1+math.floor((y-322)/92))
                     end
                 end
             elseif y >= 310 and y < 1350 then

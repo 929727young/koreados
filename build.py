@@ -3,12 +3,12 @@ import hashlib, os, subprocess, tempfile, zipfile, shutil
 from pathlib import Path
 base=Path(__file__).resolve().parent
 os.chdir(base)
-out=base.parent/'release'/'koreados-9.3.4-preview1'
+out=base.parent/'release'/'koreados-9.3.8-universal02'
 out.mkdir(exist_ok=True,parents=True)
 go=shutil.which("go") or str(base.parent/'pw-kit/tools/go/bin/go.exe')
 env=dict(os.environ,GOOS='linux',GOARCH='arm',GOARM='7',CGO_ENABLED='0',GOPROXY='off',GOTOOLCHAIN='local',GOWORK='off')
 if not shutil.which("go"): env["GOROOT"]=str(Path(go).parents[1])
-target=out/'koreados-9.3.4-PW6.zip'
+target=out/'KOReadOS-9.3.8-PW6.zip'
 with tempfile.TemporaryDirectory() as temp:
     staging=Path(temp)
     files=Path('files.txt').read_text().splitlines()
@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory() as temp:
         assert z.testzip() is None and set(z.namelist())==set(files)
         assert all(z.read(f)==(staging/f).read_bytes() for f in files)
 digest=hashlib.sha256(target.read_bytes()).hexdigest()
-(out/'SHA256SUMS.txt').write_text(f"{digest}  {target.name}\n",encoding='ascii')
+target.with_suffix('.zip.sha256').write_text(f"{digest}  {target.name}\n",encoding='ascii')
 shutil.copyfile(base/'install/KIOS/README.txt',out/'先读我.txt')
 shutil.copyfile(base/'分享文案.txt',out/'分享文案.txt')
 print(target,len(files),target.stat().st_size,digest)

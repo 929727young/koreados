@@ -39,7 +39,7 @@ model=$(cd koreader && ./luajit - <<'KOREADOS_PROBE'
 KOREADOS_PROBE
 ) || fail "Unknown model or KOReader"
 case "$model" in
-    PW6) variant=pw6; extra=KIOS/usb/kindlemtp.koplugin/bin/kindlemtp-ipcf ;;
+    PW6) variant=pw6; extra= ;;
     KV|KPW3|PW4|PW5|PW5SE|Basic4|Basic5) variant=multi; extra=KIOS/BookArt/shelf-legacy ;;
     *) fail "Unsupported model" ;;
 esac
@@ -52,7 +52,7 @@ esac
 free=$(df -k . | awk 'END {print $(NF-2)}')
 case "$free" in ''|*[!0-9]*) fail "Cannot check storage" ;; esac
 [ "$free" -ge 153600 ] || fail "Need 150 MiB free"
-stage=.koreados-universal-01.tmp
+stage=.koreados-universal-02.tmp
 mkdir "$stage" || fail "Check existing setup folder"
 moving=0
 cleanup() {
@@ -62,7 +62,7 @@ cleanup() {
        [ -d KIOS ] && [ ! -L KIOS ] && [ -f KIOS/.installing ]; then
         mv KIOS "$stage/KIOS" || { say "Rollback incomplete - check KIOS"; return 1; }
     fi
-    rm -rf .koreados-universal-01.tmp
+    rm -rf .koreados-universal-02.tmp
     trap - HUP TERM INT
 }
 trap cleanup EXIT
@@ -82,7 +82,7 @@ unzip -q "$stage/package.zip" -d "$stage" || fail "Extraction failed - use ZIP"
 @VARIANTS@
     esac
 ) >/dev/null || fail "Incomplete extraction"
-for f in KIOS/BookArt/shelf KIOS/BookArt/run.sh KIOS/reader-v4/pwcloud63 KIOS/phone/receive documents/KIOS.sh "$extra"; do
+for f in KIOS/BookArt/shelf KIOS/BookArt/run.sh KIOS/reader-v4/pwcloud63 KIOS/phone/receive documents/KIOS.sh $extra; do
     chmod +x "$stage/$f" 2>/dev/null || [ -x "$stage/$f" ] || fail "Check file permissions"
 done
 fresh

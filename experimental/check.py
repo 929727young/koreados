@@ -30,7 +30,7 @@ with TemporaryDirectory() as tmp, ZipFile(out) as z:
     helpers=launcher.split("unset LD_PRELOAD",1)[0]
     run([shell,"-s"],input=(helpers+"\n"+(HERE/"service-test.sh").read_text()).encode(),cwd=tmp,check=True)
     assert "power:setIntensity(value)" in (root/"controls66.lua").read_text(encoding="utf8")
-    assert "local hasMtp=false" in (root/"desk69.lua").read_text(encoding="utf8")
+    assert "usbWorker" not in (root/"desk69.lua").read_text(encoding="utf8")
     lua = which("texluajit") or which("luajit")
     run([lua, str(HERE/"test.lua"), *sorted(p.name for p in root.glob("*.lua"))],
         cwd=root, check=True)

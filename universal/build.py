@@ -8,8 +8,7 @@ import sys
 
 HERE=Path(__file__).resolve().parent
 INSTALL="KOReadOS-Install.sh"
-MULTI="KOReadOS-9.3.4-multi-testing03.zip"
-FULL="905867f7e0df23e566380f5ead5fa210eaa71f3dd447af4ebbd8c8365f5b846a"
+MULTI="KOReadOS-9.3.8-multi-testing04.zip"
 
 def digest(data):
     return sha256(data).hexdigest()
@@ -19,12 +18,22 @@ def files(path):
         return {name:z.read(name) for name in z.namelist()}
 
 def build(full,out):
-    if digest(full.read_bytes())!=FULL:
-        raise ValueError("Use the published Full 1 PW6 ZIP")
+    if digest(full.read_bytes())!=full.with_suffix(".zip.sha256").read_text().split()[0]:
+        raise ValueError("PW6 ZIP checksum mismatch")
     multi=out/MULTI
     if digest(multi.read_bytes())!=multi.with_suffix(".zip.sha256").read_text().split()[0]:
         raise ValueError("Multi ZIP checksum mismatch")
     bundles={"pw6":files(full),"multi":files(multi)}
+    for bundle in bundles.values():
+        if any(n.lower().startswith("kios/usb/") for n in bundle):
+            raise ValueError("Unexpected USB component")
+        root="KIOS/reader-v4/"
+        if any(marker in bundle[root+n+".lua"].lower()
+               for n in ("controls66","desk69","quick83")
+               for marker in (b"usbworker", b"manualusb", b"checkusb", b"kindlemtp", b"usbon", b"usbcharging")):
+            raise ValueError("Desktop USB still enabled")
+        if any(b"visibleToc" not in bundle[root+n+".lua"] for n in ("reader70","session65")):
+            raise ValueError("Missing folding TOC")
     common={n:b for n,b in bundles["pw6"].items() if bundles["multi"].get(n)==b}
     buf=BytesIO()
     branches=[]
@@ -53,7 +62,7 @@ def build(full,out):
         "@VARIANTS@","\n".join(branches)).replace("@ZIP@",digest(payload))
     header=header.replace("@LINE@",str(header.count("\n")+1))
     (out/INSTALL).write_bytes(header.encode("ascii")+base64.encodebytes(payload))
-    sums="".join(f"{digest((out/n).read_bytes())}  {n}\n" for n in (INSTALL,MULTI))
+    sums="".join(f"{digest((out/n).read_bytes())}  {n}\n" for n in (INSTALL,MULTI,full.name))
     (out/"SHA256SUMS.txt").write_bytes(sums.encode("ascii"))
     print(sums)
 

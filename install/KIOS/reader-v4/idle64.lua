@@ -30,7 +30,7 @@ return function(root,device,controls,UI)
         stopped=false;activity()
     end
     function controls:sleepNow()
-        if stopped or device.screen_saver_mode or self.transferBusy or self.usb or self.endTransfer then return false end
+        if stopped or device.screen_saver_mode or self.transferBusy or self.endTransfer then return false end
         local ok,state=pcall(device.powerd.getPowerdState,device.powerd)
         if not ok or (state~="active" and state~="Active") then return false end
         if self.book then pcall(self.book.save,self.book,false) end

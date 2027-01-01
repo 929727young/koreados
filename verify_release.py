@@ -1,5 +1,6 @@
-"""Verify local PW6 release files without executing the installer."""
+"""Verify universal release files without executing the installer."""
 import base64
+from io import BytesIO
 import hashlib
 import re
 import sys
@@ -9,7 +10,7 @@ from pathlib import Path
 
 def check(folder):
     rows = (folder / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines()
-    expected = {"koreados-Full.sh", "koreados-9.3.4-full1-PW6.zip", "koreados-9.3.4-PW6.zip"}
+    expected = {"KOReadOS-Install.sh", "KOReadOS-9.3.8-multi-testing04.zip", "KOReadOS-9.3.8-PW6.zip"}
     checked = set()
     for row in rows:
         match = re.fullmatch(r"([0-9a-f]{64})  (.+)", row)
@@ -27,14 +28,22 @@ def check(folder):
         print("PASS", name)
     if checked != expected:
         raise ValueError("Missing checksum entry")
-    script = (folder / "koreados-Full.sh").read_bytes()
+    script = (folder / "KOReadOS-Install.sh").read_bytes()
     encoded = script.partition(b"\nexit 1\n")[2]
     payload = base64.b64decode(b"".join(encoded.splitlines()), validate=True)
-    if payload != (folder / "koreados-9.3.4-full1-PW6.zip").read_bytes():
-        raise ValueError("Installer payload differs from Full ZIP")
-    print("PASS embedded Full ZIP")
+    with zipfile.ZipFile(BytesIO(payload)) as archive:
+        if len(archive.namelist()) != len(set(archive.namelist())):
+            raise ValueError("Duplicate installer entry")
+        for variant, name in [("pw6", "KOReadOS-9.3.8-PW6.zip"), ("multi", "KOReadOS-9.3.8-multi-testing04.zip")]:
+            selected = {n.removeprefix(variant+"/"):n for n in archive.namelist()
+                        if n.startswith(("KIOS/", "documents/", variant+"/"))}
+            with zipfile.ZipFile(folder / name) as manual:
+                if set(selected) != set(manual.namelist()) or any(
+                        archive.read(path) != manual.read(n) for n, path in selected.items()):
+                    raise ValueError("Installer payload differs from " + name)
+            print("PASS embedded", variant)
 
 
 if __name__ == "__main__":
     check(Path(sys.argv[1]) if len(sys.argv) > 1 else
-          Path(__file__).resolve().parent.parent / "release/koreados-9.3.4-full1")
+          Path(__file__).resolve().parent.parent / "release/koreados-9.3.8-universal02")

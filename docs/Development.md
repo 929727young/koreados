@@ -2,24 +2,11 @@
 
 [项目首页](../README.md) · [技术实践](Engineering.md) · [第三方许可](../THIRD_PARTY.md)
 
-以下流程适用于 Windows PowerShell。安装 Python 3.10+、Go 1.24+、Git for Windows 和带 texluajit 的 TeX Live。确保 python、go、texluajit 都能从终端运行，Git Bash 位于默认安装目录。首次构建 Full 1 需要连接 GitHub 获取 KindleMTP 发行包及源码。
+以下流程适用于 Windows PowerShell。安装 Python 3.10+、Go 1.24+、Git for Windows 和带 texluajit 的 TeX Live。确保 python、go、texluajit 都能从终端运行，Git Bash 位于默认安装目录。另需 Go 1.23.12 编译旧内核书架。
 
-## 从干净的仓库构建 9.3.4
+## 从干净的仓库构建 9.3.8
 
-在仓库根目录执行以下命令。构建结果写到仓库**上一级**的 release 文件夹，建议在独立工作目录执行，避免覆盖旧产物。
-
-~~~powershell
-python -B build.py
-python -B smoke.py
-python -B test_full.py
-$env:KOREADOS_TEST_FULL = '1'
-try { python -B smoke.py } finally { Remove-Item Env:KOREADOS_TEST_FULL }
-~~~
-
-- build.py 按 files.txt 清单打包，交叉编译书架、云同步和传书程序，输出标准 ZIP 到 ../release/koreados-9.3.4-preview1/。
-- test_full.py 会调用 make_full.py 生成全量 ZIP 和单文件脚本，输出到 ../release/koreados-9.3.4-full1/。用临时目录检查每个文件、安装保护、失败回退与首次启动。只需打包时也可以直接运行 python make_full.py。
-- smoke.py 默认使用标准版。两个版本的手机端、书架和阅读流程测试使用 [dkjson 测试副本](../tests/vendor/dkjson.lua)，无需维护仓库外的引擎目录。
-- make_setup.py 与 test_setup.py 仅用于历史 9.1.4 标准版，勿用于生成 9.3.4。
+按[通用构建步骤](../universal/README.md)依次生成 PW6、多机型和通用包。三个版本从同一份源代码构建。旧版 make_full.py、test_full.py 和 make_setup.py 仅供历史标签参考。
 
 电脑测试替代了设备服务，无法检验图书馆识别大脚本、实体屏幕残影、休眠电流或实际 USB 枚举。发布前请在目标设备验证首次安装、空书库、阅读、睡眠唤醒、传书、退出和卸载。反馈请隐去书名、账号、设备序列号和传书链接。
 
@@ -35,16 +22,12 @@ python -B verify_release.py
 
 | 检查 | 通过条件 |
 | --- | --- |
-| [smoke.py](../smoke.py) | 标准与全量模式分别检查启动、阅读、休眠和返回流程，包内项目许可、授权声明及证书许可与源码一致。 |
-| [test_full.py](../test_full.py) | 临时目录中模拟首次安装，验证已有安装保护、损坏输入、写入失败回退和逐文件比对。 |
+| [smoke.py](../smoke.py) | 检查 PW6 的启动、阅读、休眠和返回流程，包内项目许可、授权声明及证书许可与源码一致。 |
+| [universal/check.py](../universal/check.py) | 临时目录中模拟首次安装，验证已有安装保护、损坏输入、写入失败回退和逐文件比对。 |
 | [手机传书](../src/phone)与[书架](../src/shelf) | Go 测试通过，包括路径检查、文件操作与回收站处理。 |
-| [verify_release.py](../verify_release.py) | 三个附件与清单逐项匹配，两份 ZIP 可读且无重复文件名，安装器内嵌的 ZIP 与全量 ZIP 字节一致。 |
+| [verify_release.py](../verify_release.py) | 三个附件与清单逐项匹配，两份 ZIP 可读且无重复文件名，安装器内两个分支分别与对应的手动包逐文件一致。 |
 
-**核对已发布的 9.3.4。** 从 [Release](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1) 下载两个 ZIP、koreados-Full.sh 和 [SHA256SUMS.txt](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/SHA256SUMS.txt)，放进同一目录。执行 `python -B verify_release.py "下载目录"`，脚本只读取文件，不运行安装器。只下载一项时，按[手动校验指南](Installation.md)核对该项即可。
-
-**准备新版本。** 先同步更新构建脚本、校验脚本及文档中的版本号和文件名。从准备打标签的提交构建，运行两种模式的模拟测试、Go 测试和硬件检查。只上传两份 ZIP、单文件安装器及对应清单，保留同版本的构建源码与第三方许可。发布后重新下载附件核对。不要用新构建覆盖旧版本的附件或校验值。
-
-已发布的 v9.3.4-full1 早于项目许可文件的加入。当前主分支新构建包含额外许可文件，文件数与 SHA-256 会变化。复核历史包请使用原发布清单。
+下载发布页的两个 ZIP、KOReadOS-Install.sh 和 SHA256SUMS.txt 放进同一目录，执行 python -B verify_release.py "下载目录" 即可离线验证。
 
 ## 其他测试与界面预览
 

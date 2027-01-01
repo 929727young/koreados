@@ -205,19 +205,10 @@ return function(device,open,controls,root)
         rebuild()
     end
     local home
-    local usbShelfRaw
-    local function applyPendingShelf()
-        if not usbShelfRaw then return end
-        local raw=usbShelfRaw;usbShelfRaw=nil
-        clear();desk:load(raw)
-    end
     function desk:returned(path,pct,warning)
         find=nil;calendar=nil
         home.active=true;home:reset();tab,page,folder=1,1,""
-        if usbShelfRaw then
-            local raw=usbShelfRaw;usbShelfRaw=nil
-            clear();self:load(raw)
-        elseif not loaded then self:load() end
+        if not loaded then self:load() end
         for i,r in ipairs(books) do
             if r.Path==path then
                 r.Pct=pct;r.Rank=1
@@ -235,7 +226,6 @@ return function(device,open,controls,root)
     end
     function desk:comicReturned()
         calendar=nil
-        applyPendingShelf()
         if home.active then rebuild() end
     end
     local function thumb(r,hero)
@@ -281,7 +271,7 @@ return function(device,open,controls,root)
     controls.releaseShelf=clear
     -- MTK consumes the flag at the next refresh. Keep existing dirty rectangles.
     local function slide(left)
-        if device.screen_saver_mode or controls.usb or controls.transferBusy or controls.endTransfer
+        if device.screen_saver_mode or controls.transferBusy or controls.endTransfer
             or (device.kiosMemory and device.kiosMemory.low) then return end
         local screen=device.screen
         if screen and screen.setSwipeDirection and screen.setSwipeAnimations
@@ -361,7 +351,6 @@ return function(device,open,controls,root)
     end
     function desk:stop()
         care:stop()
-        if controls.stopUSB then controls:stopUSB(true) end
         UI:unschedule(poll);UI:unschedule(service)
         if phone then
             os.remove(marker)
@@ -379,7 +368,6 @@ return function(device,open,controls,root)
     local receiver="/mnt/us/KIOS/phone/receive"
     local function start(forComic)
         if controls.syncBusy and controls:syncBusy() then notice="同步中，请稍后开启传书";redraw();return end
-        if controls.stopUSB then controls:stopUSB(true) end
         if lfs.attributes(receiver,"mode")~="file" then
             UI:show(require("ui/widget/infomessage"):new{text="传书组件缺失，请完整复制 KIOS 文件夹。"})
             return
@@ -460,313 +448,6 @@ return function(device,open,controls,root)
         local since=download:consume()
         if since then inbox(since) end
     end
-    -- Smartphone-like automatic silent USB MTP daemon:
-    -- Connects automatically on cable plug-in (without taking over the screen or
-    -- requiring manual controls), ignores wall chargers silently after timeout,
-    -- flushes & refreshes the bookshelf on unplug, and tears down cleanly on sleep/exit.
-    local job
-    local util=require("ffi/util")
-    local ffi=require("ffi")
-    local C=ffi.C
-    local clock=require("ui/time")
-    local function usbNow() return clock.to_number(clock.monotonic()) end
-    local mtpCore="/mnt/us/koreader/plugins/kindlemtp.koplugin/kindlemtp_core.lua"
-    local hasMtp=lfs.attributes(mtpCore,"mode")=="file"
-    local chargerTimeout=false
-    local function refreshBar()
-        if not device.screen_saver_mode and UI.setDirty then
-            UI:setDirty("all","ui",require("ui/geometry"):new{x=0,y=0,w=W,h=70})
-        end
-    end
-    local function setUsbConnected(on)
-        local was=controls.usb==true
-        controls.usb=on==true
-        if was~=controls.usb then refreshBar() end
-    end
-    local function hint(text)
-        controls.usbHint=text
-        if controls.refreshUSB then controls.refreshUSB() end
-    end
-    local function sysLine(path)
-        local f=io.open(path,"r")
-        if not f then return "" end
-        local line=f:read("*l");f:close()
-        return line or ""
-    end
-    local function supplyOnline()
-        local online=false
-        pcall(function()
-            for n in lfs.dir("/sys/class/power_supply") do
-                if n:sub(1,1)~="." then
-                    local dir="/sys/class/power_supply/"..n.."/"
-                    local kind=sysLine(dir.."type")
-                    if (kind=="Mains" or (kind:match("^USB") and kind~="USB_WET"))
-                        and sysLine(dir.."online")=="1" then online=true;break end
-                end
-            end
-        end)
-        return online
-    end
-    local function cableAttached()
-        if supplyOnline() then return true end
-        local okc,c=pcall(function() return device.powerd and device.powerd:isCharging() end)
-        if okc and c==true then return true end
-        local found=false
-        pcall(function()
-            for name in lfs.dir("/sys/class/udc") do
-                if name:sub(1,1)~="." then
-                    local f=io.open("/sys/class/udc/"..name.."/state","r")
-                    if f then
-                        local st=f:read("*l") or ""
-                        f:close()
-                        if st~="" and not st:match("^not attached") then found=true;break end
-                    end
-                end
-            end
-        end)
-        return found
-    end
-    local function usbWorker(pid,outfd,infd,manual)
-        local core
-        local function send(s) assert(util.writeToFD(outfd,s)) end
-        local stop=ffi.new("struct pollfd[1]")
-        stop[0].fd=infd;stop[0].events=C.POLLIN
-        local function cancelled(ms)
-            return C.poll(stop,1,ms)>0
-        end
-        local function run()
-            local dir="/mnt/us/koreader/plugins/kindlemtp.koplugin/"
-            local M=dofile(dir.."kindlemtp_core.lua")
-            local ipc=dir.."bin/kindlemtp-ipcf"
-            os.execute("chmod +x "..ipc.." 2>/dev/null")
-            local env=M.posix_env{ipcf=ipc,liblipc=false,now=usbNow}
-            local shell=env.sh
-            env.sh=function(cmd)
-                -- A disconnected controller already has an empty binding.
-                -- Avoid invoking the reset script on a non-existent device.
-                if M.MTP_SH and M.GADGET and cmd==M.MTP_SH.." udc disable" and core and core.mode=="ipcf" then
-                    local binding=env.read(M.GADGET.."/UDC")
-                    if binding and binding:match("^%s*$") then return "",true end
-                end
-                local startTime=usbNow()
-                local result,ok=shell(cmd)
-                local ms=math.floor((usbNow()-startTime)*1000)
-                if ms>=300 then
-                    local what=cmd:find("lipc%-") and "power" or cmd:find("ipcf",1,true) and "ipcf"
-                        or cmd:find("dbus",1,true) and "dbus" or cmd:find("udc",1,true) and "udc" or "other"
-                    print("[usb914] slow",what,ms)
-                end
-                return result,ok
-            end
-            core=M.new(env,{pid=pid})
-            if cancelled(0) then return "D" end
-            if core.cable_in and not core:cable_in() then
-                if not manual then print("[usb934] worker no cable");return "D" end
-                -- Explicit user request: allow one bounded host detection window,
-                -- still subject to the original marker, probe and MTP timeout.
-                env.charging=function() return true end
-            end
-            local t=usbNow()
-            -- On recent Kindles the IPCF responder may still be waking.
-            -- Retry an inconclusive ping once before the slower LIPC fallback.
-            if core.control and env.ipcf and core:control()=="lipc" and not core.mode then
-                if cancelled(180) then return "D" end
-            end
-            local probe=core:probe(true)
-            print("[usb914] probe_ms",math.floor((usbNow()-t)*1000))
-            if not probe.ok then return "E"..tostring(probe.reason) end
-            if cancelled(0) then return "D" end
-            t=usbNow()
-            local ok,why=core:start()
-            if manual then env.charging=function() return false end end
-            print("[usb914] start_ms",math.floor((usbNow()-t)*1000))
-            if not ok then return "E"..tostring(why) end
-            send("W")
-            local connected,unplugged,hostStopped=false,0,false
-            local waitingAt=usbNow()
-            local udc
-            -- Read the controller directly during a stable session instead of
-            -- forking a shell every poll. Fall back to the plugin on ambiguity.
-            pcall(function()
-                local fs=require("libs/libkoreader-lfs")
-                for name in fs.dir("/sys/class/udc") do
-                    if name:sub(1,1)~="." then
-                        if udc then udc=nil;break end
-                        udc="/sys/class/udc/"..name.."/state"
-                    end
-                end
-            end)
-            local function cable()
-                if udc and env.read then
-                    local st=env.read(udc)
-                    if st and st:match("^configured") then return true end
-                    if st and st:match("^not attached") then return supplyOnline() end
-                end
-                return core:udc_configured() or core:cable_in()
-            end
-            while true do
-                if cancelled(connected and 800 or 250) then hostStopped=true;break end
-                local event,reason=core:poll()
-                if not core:active() then
-                    if event=="timeout" then return "T" end
-                    if event=="failed" then return "E"..tostring(reason) end
-                    if event=="released" then return "D" end
-                    break
-                end
-                if event=="connected" then
-                    connected=true;send("C")
-                    print("[usb914] host_ms",math.floor((usbNow()-waitingAt)*1000))
-                end
-                if connected and usbNow()-core.connected_at>3 then
-                    -- A full battery may produce NotCharging without a disconnect.
-                    if cable() then unplugged=0
-                    else unplugged=unplugged+1 end
-                    if unplugged>=2 then break end
-                end
-            end
-            if core:active() then core:stop() end
-            if not connected or hostStopped then return "D" end
-            -- MTP uses base-us. Allow fsp to invalidate its directory entries.
-            util.usleep(1000000)
-            local f=io.open("/mnt/us/KIOS/BookArt/run.sh","r")
-            if f then
-                f:close()
-                local p=io.popen("/bin/sh /mnt/us/KIOS/BookArt/run.sh shelf","r")
-                local raw=p and p:read("*a")
-                if p then p:close() end
-                if raw and raw:match("^%s*%[") then return "B"..raw end
-            end
-            return "D"
-        end
-        local ok,result=pcall(run)
-        if not ok then
-            if core and (core:active() or core.state=="starting" or core.state=="stopping") then pcall(core.stop,core) end
-            result="Ebackend"
-        end
-        send(result)
-    end
-    local pollUSB,tryAutoUSB
-    pollUSB=function()
-        local j=job
-        if not j then return end
-        local done=util.isSubProcessDone(j.pid)
-        local n=util.getNonBlockingReadSize(j.fd) or 0
-        if n>0 then
-            local buf=ffi.new("char[?]",n)
-            local count=C.read(j.fd,buf,n)
-            if count>0 then
-                local chunk=ffi.string(buf,count)
-                while not j.result and #chunk>0 do
-                    local code=chunk:sub(1,1);chunk=chunk:sub(2)
-                    if code=="W" or code=="C" then
-                        print("[usb-auto]",code,math.floor((usbNow()-j.start)*1000))
-                        if code=="C" then j.connected=true;controls.usbPending=false;setUsbConnected(true);hint(nil) end
-                    else j.result=code end
-                end
-                if #chunk>0 then j.parts[#j.parts+1]=chunk end
-            end
-        end
-        if not done then UI:scheduleIn(j.result and .02 or j.connected and .6 or .2,pollUSB);return end
-        C.close(j.fd)
-        if j.request then C.close(j.request) end
-        job=nil
-        local data=table.concat(j.parts)
-        print("[usb-auto]",j.result or "done",math.floor((usbNow()-j.start)*1000))
-        controls.usbPending=false
-        setUsbConnected(false)
-        hint(j.manual and not j.connected and (j.result=="E" and "USB 服务不可用" or "未检测到电脑，请重试") or nil)
-        if j.result=="T" then
-            -- Wall charger (no computer): stay quiet until cable is unplugged.
-            chargerTimeout=true
-        elseif j.result=="B" then
-            chargerTimeout=false
-            if not controls.reading and not controls.saveComic and not phone and not find and not calendar and UI:getTopmostVisibleWidget()==desk then
-                clear();home:reset(true);desk:load(data);redraw()
-            else
-                usbShelfRaw=data
-            end
-        end
-    end
-    local watchCable,wasOnline
-    local function stopUSB(waitDone)
-        if waitDone and UI.unschedule then UI:unschedule(watchCable) end
-        controls.usbPending=false;controls.usbHint=nil
-        if UI.unschedule then UI:unschedule(tryAutoUSB) end
-        local j=job
-        if not j then setUsbConnected(false);return end
-        if j.request then C.close(j.request);j.request=nil end
-        setUsbConnected(false)
-        if waitDone then
-            if UI.unschedule then UI:unschedule(pollUSB) end
-            for _=1,80 do
-                if util.isSubProcessDone(j.pid) then break end
-                if util.usleep then util.usleep(50000) end
-            end
-            if j.fd then C.close(j.fd);j.fd=nil end
-            job=nil
-        end
-    end
-    local function connect(manual)
-        if not hasMtp then hint("缺少 USB 组件");return end
-        if job or device.screen_saver_mode then return end
-        if phone or controls.transferBusy or controls.endTransfer then
-            if manual then hint("请先关闭手机传书") end
-            return
-        end
-        if not manual and chargerTimeout then return end
-        if controls.syncBusy and controls:syncBusy() then
-            if manual then hint("同步中，请稍后重试")
-            elseif UI.scheduleIn then UI:scheduleIn(4,tryAutoUSB) end
-            return
-        end
-        if not manual and not cableAttached() then print("[usb934] no cable");return end
-        print("[usb934] start",manual and "manual" or "auto")
-        local ok,pid,fd,request=pcall(util.runInSubProcess,function(a,b,c) usbWorker(a,b,c,manual) end,"bidi")
-        if not ok or not pid then hint("USB 启动失败");return end
-        job={pid=pid,fd=fd,request=request,parts={},start=usbNow(),connected=false,manual=manual}
-        controls.usbPending=true
-        hint(manual and "请保持插线，等待电脑" or nil)
-        if UI.scheduleIn then UI:scheduleIn(.2,pollUSB) end
-    end
-    tryAutoUSB=function() connect(false) end
-    controls.manualUSB=function()
-        if job then return end
-        chargerTimeout=false
-        UI:unschedule(tryAutoUSB)
-        connect(true)
-    end
-    watchCable=function()
-        if device.screen_saver_mode then return end
-        if not job and not phone and UI:getTopmostVisibleWidget()==desk then
-            local online=supplyOnline()
-            if wasOnline~=online then
-                if online then
-                    print("[usb934] supply online")
-                    chargerTimeout=false;tryAutoUSB()
-                elseif wasOnline then chargerTimeout=false end
-                wasOnline=online
-            end
-        end
-        UI:scheduleIn(4.25,watchCable)
-    end
-    controls.desk=desk
-    controls.checkUSB=function(_,delay)
-        if not hasMtp or not UI.scheduleIn then return end
-        UI:unschedule(tryAutoUSB)
-        UI:scheduleIn(delay or 1.5,tryAutoUSB)
-        UI:unschedule(watchCable);UI:scheduleIn(4.25,watchCable)
-    end
-    controls.usbCharging=function()
-        chargerTimeout=false
-        controls:checkUSB(1.5)
-    end
-    controls.usbNotCharging=function()
-        if not cableAttached() then
-            chargerTimeout=false
-            if job and not job.manual and not job.connected and usbNow()-job.start>15 then stopUSB(false) end
-        end
-    end
-    controls.stopUSB=function(_,waitDone) stopUSB(waitDone) end
     function desk:paintTo(b)
         if controls.wakePainted then controls.wakePainted() end
         b:fill(white)
@@ -1103,7 +784,6 @@ return function(device,open,controls,root)
     function desk:onCharging() controls:onCharging() end
     function desk:onNotCharging() controls:onNotCharging() end
     function desk:onSuspend() care:stop();controls:onSuspend();if phone then transferChanged=true;self:stop();notice="已暂停传书" end end
-    function desk:onResume() controls:onResume();reloadTransfer();applyPendingShelf();if not controls.resumePaint then UI:setDirty(self,"full") end end
-    if hasMtp then controls:checkUSB(1.5) end
+    function desk:onResume() controls:onResume();reloadTransfer();if not controls.resumePaint then UI:setDirty(self,"full") end end
     return desk
 end

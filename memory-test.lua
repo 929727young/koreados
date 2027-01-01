@@ -35,7 +35,7 @@ free=91;now=105;cache:plan(3,"a");assert(r.low and not next(events) and clean==1
 free=110;now=110;cache:plan(3,"a");assert(r.low and not next(events))
 free=128;now=115;cache:plan(3,"a");tick(.75)
 assert(not r.low)
-for _,flag in ipairs{"transferBusy","endTransfer","usb"} do
+for _,flag in ipairs{"transferBusy","endTransfer"} do
     panel[flag]=true;assert(not r:trim(true));panel[flag]=nil
 end
 busy=true;assert(not r:trim(true));busy=false
@@ -58,4 +58,4 @@ assert(r:launch("cloud","/cloud",""));busy=true;now=now+92;tick(92)
 assert(killed==1)
 busy=false;r.audit();assert(killed==2)
 procs[pid]=nil;assert(r:launch("cloud","/cloud",""));r:suspend();assert(not next(events))
-print("PASS memory pressure and recovery, idle, manual, USB, busy transfer, delayed cleanup, PID reuse and sleep")
+print("PASS memory pressure and recovery, idle, manual, busy transfer, delayed cleanup, PID reuse and sleep")

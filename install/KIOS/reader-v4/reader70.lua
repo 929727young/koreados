@@ -316,11 +316,14 @@ local function run()
             end
             cross(b, 1125, 235)
             if s.mode=="toc" then
-                local total,current=#s.toc,s:chapter()
+                if not s.visibleToc then s:openToc() end
+                local total,current=#s.visibleToc,s.visibleChapter
+                local tree=s.tocTree
                 local focus=s.focus or current
                 for slot=1,11 do
                     local idx=s.offset+slot
-                    local entry=s.toc[idx]
+                    local source=s.visibleToc[idx]
+                    local entry=s.toc[source]
                     if entry then
                         local y=368+(slot-1)*92
                         local chosen=idx==focus
@@ -330,11 +333,18 @@ local function run()
                             rect(b,101,y+44,994,2)
                         end
                         if idx==current then rect(b,100,y-22,7,44) end
-                        local left=235+math.min(3,math.max(0,(tonumber(entry.depth) or 1)-1))*29
-                        label(b,("%02d"):format(idx),204,y,14,"right",88)
+                        local left=235+math.min(3,tree.level[source])*32
+                        local branch=tree.last[source]>source
+                        if branch then
+                            rect(b,155,y-2,30,4)
+                            if not tree.open[source] then rect(b,168,y-15,4,30) end
+                        else
+                            label(b,("%02d"):format(source),204,y,14,"right",88)
+                        end
                         local name=tostring(entry.title or ""):gsub("%s+"," ")
                         label(b,name:match("%S") and name or "未命名章节",left,y,chosen and 21 or (gap<3 and 18 or 16),nil,957-left)
-                        label(b,tostring(entry.page or "—"),1088,y,chosen and 18 or 15,"right",124)
+                        local info=branch and ((tree.last[source]-source).." 项") or tostring(entry.page or "—")
+                        label(b,info,1088,y,chosen and 18 or 15,"right",124)
                     end
                 end
                 if total>1 then

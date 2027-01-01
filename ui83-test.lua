@@ -38,7 +38,7 @@ local bt="0"
 package.loaded.liblipclua={init=function()return {close=nop,
  get_string_property=function(_,srv,key)assert(srv=="com.lab126.btfd" and key=="BTstate");return bt end,
  set_string_property=function(_,srv,key,v)assert(srv=="com.lab126.btfd" and key=="BTenable");bt=v end}end}
-local sleep,usb=0,0
+local sleep,ended=0,0
 local power={getCapacity=function()return 78 end,getPowerdState=function()return "active" end,
  toggleSuspend=function()sleep=sleep+1 end,frontlightIntensity=function()return 10 end,
  setIntensity=function(self,v)self.light=v end,setWarmth=function(self,v)self.warm=v end,fromNativeWarmth=function(_,v)return v end}
@@ -52,7 +52,7 @@ panel:begin();panel:show()
 assert(paint(panel):find("蓝牙") and buttons==7)
 assert(paint(panel):find("一键清理"))
 tap(1050,511);assert(paint(panel):find("已清理缓存"))
-panel.usb=true;tap(1050,511);assert(paint(panel):find("传输或同步中"));panel.usb=false
+panel.transferBusy=true;tap(1050,511);assert(paint(panel):find("传输或同步中"));panel.transferBusy=false
 tap(114,150);assert(ui.wifi)
 tap(287,150);assert(bt=="1");tick(.7);assert(paint(panel):find("蓝牙已开启"))
 tap(287,150);tick(.7);assert(bt=="0" and paint(panel):find("蓝牙已关闭"))
@@ -62,8 +62,8 @@ tap(1155,150);assert(not ui.exit)
 tap(984,150);assert(paint(panel):find("自动休眠由 Kindle 系统管理") and not panel.setIdle)
 tap(450,211);assert(sleep==0)
 tick(60);assert(not next(scheduled) or scheduled[next(scheduled)]==3)
-panel.endTransfer=function()usb=usb+1;panel.endTransfer=nil end
-panel.activity();tick(60);tick(120);assert(sleep==0 and usb==1)
+panel.endTransfer=function()ended=ended+1;panel.endTransfer=nil end
+panel.activity();tick(60);tick(120);assert(sleep==0 and ended==1)
 tap(260,455);assert(sleep==1)
 panel.desk={};ui.top=panel.desk
 panel:show();paint(panel);assert(buttons==7)

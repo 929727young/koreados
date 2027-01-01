@@ -155,16 +155,11 @@ return function(UI,BB,label,refresh)
         end
     end
 
-    function Q:statusIcons(b,connected,wifiOn,charge,charging,usbOn)
-        -- Modern airy right cluster at y=35: [USB pill] [BT] [Wi-Fi] [78%] [Capsule Battery]
+    function Q:statusIcons(b,connected,wifiOn,charge,charging)
+        -- Modern airy right cluster at y=35: [BT] [Wi-Fi] [78%] [Capsule Battery]
         local cursor=972
         if self.enabled then
             drawBluetooth(b,cursor,35,.48,2.4,black)
-            cursor=cursor-46
-        end
-        if usbOn then
-            b:paintRoundedRect(cursor-48,22,56,26,black,8)
-            label(b,"USB",cursor-20,35,11,white,52)
         end
         if connected then
             drawWifi(b,1022,35,.64,2.8,black,false)
@@ -212,7 +207,7 @@ return function(UI,BB,label,refresh)
         if self.enabled then drawBluetooth(b,972,35,.48,2.4,black) end
     end
 
-    -- Always 7 clean balanced tiles (USB runs silently like a smartphone)
+    -- Always 7 clean balanced tiles
     local keys={"wifi","bt","refresh","cloud","lock","power","exit"}
     function Q:hit(x,y)
         if y<84 or y>274 or x<42 or x>=1230 then return end

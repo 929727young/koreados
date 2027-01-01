@@ -65,6 +65,53 @@ jump.mode="toc";jump:tap(500,500);assert(jump.page==4 and origin=="1")
 jump.mode="peek";jump.peek=8;jump:tap(600,800);assert(jump.page==8 and origin=="4")
 jump:tap(1120,652);assert(jump.page==9 and origin=="4")
 jump.checkpointed=true;jump:close();assert(alive==0)
+do
+    local function open(entries)
+        doc.getToc=function()return entries end
+        local r=dofile(root.."/session65.lua")(root,"test.epub")
+        r.mode="menu";r:tap(650,125)
+        assert(r.mode=="toc")
+        return r
+    end
+    for _,flat in ipairs({false,true}) do
+        local d=flat and 1 or 2
+        local r=open{{title="第一卷 起程",depth=1,page=1},{title="第一章",depth=d,page=1},
+            {title="第二章",depth=d,page=3},{title="第二卷",depth=1,page=4},
+            {title="第三章",depth=d,page=4},{title="第四章",depth=d,page=7}}
+        assert(#r.visibleToc==4 and #r.toc==6 and r.focus==2 and r.visibleToc[4]==4)
+        r:tap(300,368)
+        assert(#r.visibleToc==2 and r.page==1)
+        r:tap(300,460)
+        assert(#r.visibleToc==4 and r.page==1 and r.mode=="toc")
+        r:tap(300,460);assert(#r.visibleToc==2 and r.page==1)
+        r:tap(300,460);r:tap(300,644)
+        assert(r.page==7 and r.mode=="read" and r:chapter()==6)
+        r.mode="menu";r:tap(650,125)
+        assert(#r.visibleToc==4 and r.visibleChapter==4 and r.visibleToc[r.focus]==6)
+        r:tap(300,460)
+        assert(#r.visibleToc==2 and r.visibleChapter==2)
+        r:tap(636,1426);assert(r.focus==4 and r.visibleToc[r.focus]==6)
+        r.checkpointed=true;r:close()
+    end
+    local r=open{{title="序",page=1},{title="第一章",page=2},{title="第二章",page=3}}
+    assert(#r.visibleToc==3)
+    r:tap(350,460);assert(r.page==2)
+    r.checkpointed=true;r:close()
+    local many={{title="书名",page=1,depth=1}}
+    for v=1,30 do
+        many[#many+1]={title="第"..v.."卷",page=v==1 and 1 or 2,depth=2}
+        for i=1,60 do many[#many+1]={title="章",depth=3,page=2} end
+    end
+    r=open(many);assert(#r.visibleToc==91 and r.focus==2)
+    r:tap(300,460);assert(#r.visibleToc==31)
+    r:wheelAt(1333);assert(r.focus==31)
+    r:tap(400,1288);assert(#r.visibleToc==91)
+    r:wheelAt(1333);assert(r.focus==91 and r.visibleToc[91]==#many)
+    r.page=2;r:openToc()
+    assert(#r.visibleToc==91 and r.focus==91 and r.offset==80 and not r.tocTree.open[2])
+    r.checkpointed=true;r:close()
+    print("PASS folded volumes, flat titles, chapter jump, current chapter, 1831-row wheel")
+end
 print("PASS chapter boundaries, repeated TOC pages, jump origins and ordinary turns")
 print("PASS EPUB: zero draw calls on prepared turn, skip text, fallback, fast turns, position, night, layout, cleanup")
 package.loaded["ui/uimanager"]=ui

@@ -34,7 +34,6 @@ return function(device,root)
     local function refresh()
         if showing then UI:setDirty(panel,"ui",panel.dimen) end
     end
-    panel.refreshUSB=refresh
     local function status()
         local raw=read("status60") or ""
         local code=raw:match("^(%w+)") or ""
@@ -49,7 +48,7 @@ return function(device,root)
         return code=="" and "尚未同步" or (label or code).."   "..os.date("%m/%d %H:%M",when)
     end
     function panel:apply()
-        if self.usb or self.endTransfer or self.reading or (not auto and not self.manual) then return end
+        if self.endTransfer or self.reading or (not auto and not self.manual) then return end
         local pending=io.open(root.."/pending60.json","rb")
         if pending then pending:close(); os.execute(worker.." apply >/dev/null 2>&1") end
     end
@@ -68,7 +67,7 @@ return function(device,root)
     end
     function panel:sync(reason)
         local manual=reason=="manual" or reason=="device" or reason=="cloud"
-        if self.usb or self.endTransfer or asleep or (not manual and not auto) then return end
+        if self.endTransfer or asleep or (not manual and not auto) then return end
         local connected=linked()
         if not connected then wasUp=false; tip="离线，联网后同步";return end
         if not manual and level()<20 and not get(function() return power:isCharging() end,false) then
@@ -124,7 +123,6 @@ return function(device,root)
     end
     function panel:onSuspend()
         UI:unschedule(updateRadio)
-        if self.stopUSB then self:stopUSB(true) end
         if self.stats then self.stats:block("sleep",true) end
         if not asleep then beforeSleep=sleepTotal() end
         if self.cancelPowerHold then self.cancelPowerHold() end
@@ -142,19 +140,16 @@ return function(device,root)
         beforeSleep=nil
         UI:unschedule(updateRadio);UI:scheduleIn(2.2,updateRadio)
         asleep=false;wasUp=false;runtime.audit();self:idleResume();self:activeAgain();refresh()
-        if self.checkUSB then self:checkUSB(1.8) end
     end
     function panel:onCharging()
         if not asleep and not device.screen_saver_mode then
             UI:setDirty("all","ui",require("ui/geometry"):new{x=0,y=0,w=1272,h=showing and 588 or 70})
         end
-        if self.usbCharging then self:usbCharging() end
     end
     function panel:onNotCharging()
         if not asleep and not device.screen_saver_mode then
             UI:setDirty("all","ui",require("ui/geometry"):new{x=0,y=0,w=1272,h=showing and 588 or 70})
         end
-        if self.usbNotCharging then self:usbNotCharging() end
     end
     function panel:onNetworkConnected() self:sync("online"); refresh() end
     function panel:onNetworkDisconnected() wasUp=false;refresh() end
@@ -200,7 +195,7 @@ return function(device,root)
         label(b,os.date("%H:%M"),99,35,15)
         quick:chevron(b,up)
         local conn=linked()
-        quick:statusIcons(b,conn,conn or wifi(),level(),charging(),self.usb==true)
+        quick:statusIcons(b,conn,conn or wifi(),level(),charging())
     end
     local function conflict()
         return not panel.reading and (read("status60") or ""):match("^conflict")
@@ -217,7 +212,7 @@ return function(device,root)
         elseif powerPage then
             label(b,"‹  返回",143,130,20)
             label(b,"电源",636,130,24)
-            label(b,"KOReadOS  9.3.4",1074,130,14,nil,280)
+            label(b,"KOReadOS  9.3.8",1074,130,14,nil,280)
             label(b,"自动休眠由 Kindle 系统管理",636,226,21)
             if warning~="" then label(b,warning,636,290,18)
             elseif self.lastWakeMs then label(b,"上次唤醒后界面响应  "..self.lastWakeMs.." ms",636,290,16) end
@@ -283,9 +278,7 @@ return function(device,root)
             end
             local info=quick.message or ((tip:find("网络") or tip:find("调节")) and tip)
             local mem=runtime:label()
-            label(b,self.usbHint or info or mem,312,511,15,nil,520)
-            b:paintBorder(596,480,278,60,2,black,18)
-            label(b,self.usb and "USB 已连接" or self.usbPending and "连接中…" or "USB 传书",735,510,16,nil,252)
+            label(b,info or mem,465,511,15,nil,792)
             b:paintBorder(905,480,309,60,2,black,18)
             label(b,"一键清理",1059,510,16,nil,276)
         end
@@ -359,7 +352,6 @@ return function(device,root)
                     elseif device.screen_saver_mode then return self:onBack()
                     else
                         self:onBack()
-                        if self.stopUSB then self:stopUSB(true) end
                         if self.leaveReader then self.leaveReader(46) else UI:quit(46) end
                         return true
                     end
@@ -374,7 +366,6 @@ return function(device,root)
                     elseif x>=452 and x<=820 then powerPage="restart"
                     elseif x>=852 and x<=1220 then
                         self:onBack()
-                        if self.stopUSB then self:stopUSB(true) end
                         if self.leaveReader then self.leaveReader(0) else UI:quit(0) end
                         return true
                     end
@@ -408,10 +399,6 @@ return function(device,root)
         if cloud and not conflict() and g.ges=="tap" and y>=398 and y<=494 and x>=656 then
             legado=true;refresh();return true
         end
-        if not cloud and g.ges=="tap" and y>=477 and y<545 and x>=586 and x<884 then
-            if self.manualUSB then self:manualUSB() end
-            refresh();return true
-        end
         if not cloud and g.ges=="tap" and y>=477 and y<545 and x>=890 and x<1240 then
             local _,msg=runtime:trim(true)
             quick.message=msg.."  ·  "..runtime:label()
@@ -423,7 +410,6 @@ return function(device,root)
                 if self.transferBusy or self.endTransfer or self:syncBusy() then
                     quick.message="传输或同步中，请稍后再试";refresh()
                 else
-                    if self.stopUSB then self:stopUSB(true) end
                     if self.leaveReader then self.leaveReader(0) else UI:quit(0) end
                 end
             elseif g.ges=="tap" then

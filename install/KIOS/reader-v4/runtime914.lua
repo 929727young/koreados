@@ -71,7 +71,7 @@ return function(device,panel,ui,sys)
                 local age=sys.clock()-w.since
                 local expired=kind=="cloud" and age>=90 and not panel:syncBusy()
                     or kind=="phone" and w.closed and sys.clock()-w.closed>=12 and not panel.endTransfer
-                if expired and not panel.transferBusy and not panel.usb then
+                if expired and not panel.transferBusy then
                     local tick,arg=identity(w.pid)
                     if tick==w.born and arg==w.path then
                         local ok,sent=pcall(sys.stop,w.pid)
@@ -115,7 +115,7 @@ return function(device,panel,ui,sys)
     end
     function R:trim(manual)
         audit()
-        if panel.transferBusy or panel.endTransfer or panel.usb or panel:syncBusy() then
+        if panel.transferBusy or panel.endTransfer or panel:syncBusy() then
             return false,"传输或同步中，稍后再试"
         end
         if panel.releaseShelf then panel.releaseShelf() end

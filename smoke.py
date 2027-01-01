@@ -2,7 +2,7 @@ from pathlib import Path
 import subprocess, shutil, tempfile, zipfile, os
 assert os.name=='nt'
 base=Path(__file__).resolve().parent
-archive=base.parent/'release/koreados-9.3.4-preview1/koreados-9.3.4-PW6.zip'
+archive=base.parent/'release/koreados-9.3.8-universal02/KOReadOS-9.3.8-PW6.zip'
 if os.environ.get('KOREADOS_TEST_FULL')=='1':
     archive=base.parent/'release/koreados-9.3.4-full1/koreados-9.3.4-full1-PW6.zip'
 sh=r'C:\Program Files\Git\bin\sh.exe'

@@ -2,7 +2,9 @@
 
 感谢下列项目的维护者。这里按 KOReadOS 9.3.4 及当前主分支调用或分发的内容列出依赖，方便安装、维护与核查。KOReadOS 是独立社区项目，与 Amazon、KOReader 和下列项目均无官方隶属关系。
 
-## Full 1 的额外组件
+## 历史版 Full 1 的额外组件
+
+9.3.8 已移除桌面 USB 功能，不再分发或加载 KindleMTP。
 
 全量版将 [KindleMTP v1.1.0](https://github.com/danihrndzld/kindlemtp.koplugin/releases/tag/v1.1.0) 原版文件置于 KIOS/usb/kindlemtp.koplugin，未改动用户的 KOReader 插件目录。随包附上游 AGPL-3.0 许可和同版本完整源码归档，见 KIOS/usb/LICENSE 和 KIOS/usb/kindlemtp-v1.1.0-source.zip。全量构建调整 KOReadOS 的 USB 加载路径和说明。当前主分支的两种构建都会附带 Certifi 许可。以下依赖表以标准版为准。
 
@@ -12,7 +14,6 @@
 | --- | --- | --- |
 | [KOReader](https://github.com/koreader/koreader) · [许可](https://github.com/koreader/koreader/blob/master/COPYING) | 必需。使用设备已有的 LuaJIT、界面、输入、设备和网络模块，以及中文拼音数据。未随安装包分发完整 KOReader。 | [启动脚本](install/documents/KIOS.sh)、[阅读入口](install/KIOS/reader-v4/reader70.lua)、[输入法](install/KIOS/reader-v4/ime72.lua) |
 | [koreader-base](https://github.com/koreader/koreader-base) 和 [KOReader 的 CREngine 分支](https://github.com/koreader/crengine) | 从 KOReader 运行目录加载排版引擎、绘制和二维码等接口，无需单独安装。 | [EPUB 引擎](install/KIOS/reader-v4/engine.lua) |
-| [KindleMTP](https://github.com/danihrndzld/kindlemtp.koplugin) | 可选。桌面内 USB 功能访问设备上已有的 kindlemtp_core.lua 与 kindlemtp-ipcf。手机传书无需此插件。 | [桌面 USB 调用](install/KIOS/reader-v4/desk69.lua) |
 
 ## 随安装包提供
 

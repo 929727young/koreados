@@ -130,7 +130,7 @@ return function(root,sync,UI,device,controls,desk,text)
     end
     local nextCheck,scheduled,queue,lastCheck=0,false,nil,0
     local function idle()
-        return not device.screen_saver_mode and not controls.usb and not controls.endTransfer
+        return not device.screen_saver_mode and not controls.endTransfer
             and not controls.transferBusy and not controls.reading and not controls.saveComic
             and UI:getTopmostVisibleWidget()==desk
     end
@@ -189,7 +189,7 @@ return function(root,sync,UI,device,controls,desk,text)
     local lastIdle=0
     function C:idleLog()
         local t=os.time()
-        if valid(t) and (t-lastIdle>=3600 or t<lastIdle) and not device.screen_saver_mode and not controls.usb and not controls.endTransfer then
+        if valid(t) and (t-lastIdle>=3600 or t<lastIdle) and not device.screen_saver_mode and not controls.endTransfer then
             lastIdle=t
             pcall(rotate,t)
         end

@@ -20,5 +20,5 @@ For a tagged build, use the source of the matching release tag.
 
 This grant covers original KOReadOS code. Third-party works retain their
 own licenses, including the font (fonts/OFL.txt), Go (GO-LICENSE.txt),
-Certifi (CERTIFI-LICENSE.txt), and, in Full, KindleMTP (usb/LICENSE).
+and Certifi (CERTIFI-LICENSE.txt).
 See https://github.com/929727young/koreados/blob/main/THIRD_PARTY.md

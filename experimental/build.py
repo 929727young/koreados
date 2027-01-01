@@ -1,4 +1,4 @@
-"""Build an isolated test ZIP from the exact manual PW6 release."""
+"""Build an isolated test ZIP from the current manual PW6 build."""
 from pathlib import Path
 from hashlib import sha256
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -9,8 +9,7 @@ import subprocess
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-BASE = "9c732138814518653a1e4c14db28ea485d56ff0704b830e31393a6dc8a339c3b"
-NAME = "KOReadOS-9.3.4-multi-testing03.zip"
+NAME = "KOReadOS-9.3.8-multi-testing04.zip"
 
 def legacy_shelf():
     go = shutil.which("go") or str(HERE.parents[1]/"pw-kit/tools/go/bin/go.exe")
@@ -94,14 +93,12 @@ def adapt(path, s):
         local limit=(label=="KV" or label=="KPW3") and 4 or (label=="PW4" and 6 or 9)
         if #order>=limit then''')
     if path.endswith("/controls66.lua"):
-        s = once(s, '"KOReadOS  9.3.4"', 'package.loaded["kios/test-label"].." 测试中"')
+        s = once(s, '"KOReadOS  9.3.8"', 'package.loaded["kios/test-label"].." 测试中"')
         s = once(s, 'ipairs({"亮度","暖光"})', 'ipairs(device:hasNaturalLight() and {"亮度","暖光"} or {"亮度"})')
         s = once(s, 'local warm=y>=387', 'local warm=y>=387\n            if warm and not device:hasNaturalLight() then return true end')
         s = once(s, 'function panel:sync(reason)', '''function panel:sync(reason)
         if device.kiosLegacy then tip="旧内核暂不支持云同步";return end''')
     if path.endswith("/desk69.lua"):
-        s = once(s, 'local hasMtp=lfs.attributes(mtpCore,"mode")=="file"', 'local hasMtp=false')
-        s = once(s, '缺少 USB 组件', '请返回 Kindle 后连接 USB')
         s = once(s, 'local function start(forComic)', '''local function start(forComic)
         if device.kiosLegacy then notice="旧内核请退出后用 USB 传书";redraw();return end''')
         s = once(s, 'function desk:load(raw)', '''function desk:load(raw)
@@ -124,8 +121,8 @@ def adapt(path, s):
 
 
 def build(base, dest):
-    if sha256(base.read_bytes()).hexdigest() != BASE:
-        raise ValueError("Expected original koreados-9.3.4-PW6.zip")
+    if sha256(base.read_bytes()).hexdigest() != base.with_suffix(".zip.sha256").read_text().split()[0]:
+        raise ValueError("PW6 ZIP checksum mismatch")
     dest.mkdir(exist_ok=True, parents=True)
     out = dest / NAME
     legacy=legacy_shelf()
@@ -152,8 +149,6 @@ exec "$helper" "$@"''').encode()
         dst.writestr(executable,legacy,ZIP_DEFLATED)
         for name in ("viewport.lua","compat.lua"):
             dst.writestr(ZipInfo("KIOS/reader-v4/"+name), (HERE/name).read_bytes().replace(b"\r\n", b"\n"))
-        for name in ("LICENSE","NOTICE","src/cloud/CERTIFI-LICENSE.txt"):
-            dst.writestr(ZipInfo("KIOS/"+Path(name).name), (HERE.parent/name).read_bytes())
     digest = sha256(out.read_bytes()).hexdigest()
     (dest / (NAME+".sha256")).write_text(digest+"  "+NAME+"\n", encoding="ascii")
     print(out, digest)
