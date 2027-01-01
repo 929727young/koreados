@@ -45,3 +45,13 @@ stop_reader() {
     fi
     child=
 }
+
+# @muyujingtong, issue #1. Older Java home and KPP use different URIs.
+go_home() {
+    if [ -f /etc/upstart/kppmainapp.conf ] || pidof KPPMainApp >/dev/null 2>&1; then
+        home_target='app://com.lab126.KPPMainApp/?view=KPP_HOME'
+    else
+        home_target='app://com.lab126.booklet.home'
+    fi
+    lipc-set-prop com.lab126.appmgrd start "$home_target" || :
+}

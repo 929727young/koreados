@@ -34,6 +34,10 @@ def once(s, old, new):
 def adapt(path, s):
     if path == "documents/KIOS.sh":
         s = once(s, "# Name: koreados", "# Name: KOReadOS 测试中")
+        home = "lipc-set-prop com.lab126.appmgrd start 'app://com.lab126.KPPMainApp/?view=KPP_HOME' || :"
+        if s.count(home) != 3:
+            raise ValueError("Review native home return paths")
+        s = s.replace(home, "go_home")
         s = once(s, 'unset LD_PRELOAD', (HERE/"storage.sh").read_text(encoding="utf8")+"\nunset LD_PRELOAD")
         s = once(s, '''wm=$(pidof awesome || :)
         if [ -n "$wm" ]; then kill -STOP $wm || :; export AWESOME_STOPPED=yes; fi
