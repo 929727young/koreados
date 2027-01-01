@@ -2,148 +2,141 @@
 
 **让 Kindle 成为一台更好用的本地阅读设备。**
 
-> **通用安装器 02 · 测试中**　[查看发行说明](https://github.com/929727young/koreados/releases/tag/v9.3.8-universal02) · [安装与回退](docs/Installation.md)
->
-> 首次安装可下载 [KOReadOS-Install.sh](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/KOReadOS-Install.sh)，自动识别 KV、KPW3、KPW4、KPW5 / SE、Basic 4 / 5 和 PW6。已通过电脑模拟，通用安装器尚待真机验证。
+KOReadOS 是为越狱 Kindle 设计的中文阅读桌面。用手机扫码传书，在封面书架上点开 EPUB 或 MOBI 漫画，读完还能按书回看摘录、按日期查找阅读记录。
 
-KOReadOS 是为越狱 Kindle 设计的中文阅读桌面，主要在 Paperwhite 第 12 代（PW6）上开发和测试。从原生图书馆打开，用手机整理书库，读 EPUB 和 MOBI 漫画，再从日历或摘录回到书里。它使用设备上已有的 KOReader 运行环境，保留原生首页和手动启动方式。
+它复用已安装的 KOReader，保留 Kindle 原生首页。主要开发设备是 Paperwhite 第 12 代（PW6）。
 
-[观看 PW6 实机演示](https://www.bilibili.com/video/BV1xp2DzpExv/) · [下载 9.3.8 测试版](https://github.com/929727young/koreados/releases/tag/v9.3.8-universal02) · [安装指南](#安装指南) · [技术实践](#技术实践)
+[看 PW6 实机演示](https://www.bilibili.com/video/BV1xp2DzpExv/) · [选版本](#版本选择) · [安装指南](#安装指南) · [和 KOReader 插件的区别](#与传统-koreader-插件有什么不同) · [系统架构](#系统架构)
 
-[架构图](#系统架构) · [自动化测试](docs/Development.md#自动化测试与发布校验) · [SHA256SUMS](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/SHA256SUMS.txt) · [AGPL-3.0-or-later](#许可证)
+## 版本选择
 
-> **KPW3 漫画版社区实测**　[独立完整包](https://github.com/929727young/koreados/releases/download/v9.3.4-kpw3-community-v3/KOReadOS-KPW3-community-v3.zip) · [KUAL 安装与回退](community/kpw3/README.md) · [社区贡献者](#社区贡献者)
->
-> 仅有固件 5.13.6、KOReader v2026.07.2 的实测反馈。该版本基于 9.3.4，使用 KUAL 启动，请勿与通用版混装。
+**9.3.8 通用测试版** 支持 Voyage（KV）、KPW3、KPW4、KPW5 / SE、Basic 4 / 5 和 PW6。通用安装器已通过电脑模拟，仍待真机验证。型号不确定时请先核实。
 
-## 从传书到续读
+已有安装请先看[升级与回退](docs/Installation.md#升级回退与卸载)。**个人自启版请勿直接覆盖。**
 
-<p align="center">
-  <strong>手机扫码传书</strong><br>
-  ↓<br>
-  文件夹与封面书架<br>
-  ↓<br>
-  EPUB / 漫画阅读<br>
-  ↓<br>
-  划线、摘录与笔记<br>
-  ↓<br>
-  阅读统计与阅读日历<br>
-  ↓<br>
-  <strong>锁屏展示与继续阅读</strong>
-</p>
+| 使用场景 | 选择对应文件 |
+| --- | --- |
+| 首次安装，原生图书馆能运行 `.sh` | **[9.3.8 通用安装器](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/KOReadOS-Install.sh)** |
+| PW6 手动安装或升级 | [9.3.8 PW6 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/KOReadOS-9.3.8-PW6.zip) |
+| 上述其他机型手动安装或升级 | [9.3.8 多机型 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/KOReadOS-9.3.8-multi-testing04.zip) |
+| KPW3 漫画版，用 KUAL 启动 | [社区版 v3 完整 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.4-kpw3-community-v3/KOReadOS-KPW3-community-v3.zip) |
+
+**KPW3 漫画版怎么选？** 想用折叠目录且能从原生图书馆启动脚本，选 9.3.8。想用 KUAL、双指截图和跨书书签，选[社区版](community/kpw3/README.md)。社区版基于 9.3.4，贡献者在固件 5.13.6、KOReader v2026.07.2 上实测。两版共用数据目录，请勿混装。
 
 ## 界面预览
 
-| 首页 · 最近五本与七日统计 | 阅读日历 · 按日按书续读 | 摘录整理 · 分书封面归档 |
+| 首页 · 最近五本 | 阅读日历 · 按天找书 | 摘录 · 按书整理 |
 | --- | --- | --- |
-| ![模拟首页](qa/home.svg) | ![模拟日历](qa/calendar.svg) | ![模拟摘录](qa/excerpts.svg) |
+| ![首页展示最近阅读的封面与七日统计](qa/home.svg) | ![日历展示每天读过的书](qa/calendar.svg) | ![按书籍封面浏览摘录](qa/excerpts.svg) |
 
-以上为基于模拟书库按 PW6 竖屏分辨率（`1272 × 1696`）渲染的界面预览。
+以上为模拟书库按 PW6 竖屏尺寸渲染的预览。点击图片可放大。
 
 <details>
-<summary>查看更多界面预览（离线搜书、摘录详情与手机浏览器书库管理）</summary>
+<summary>查看更多 Kindle 界面和手机传书页面</summary>
 
-**Kindle 端：离线搜书与摘录浏览**
-
-| 离线多关键词搜书 | 摘录分书目录 | 摘录详情与摘要 |
+| 离线搜书 | 摘录目录 | 摘录详情 |
 | --- | --- | --- |
 | ![离线搜书](qa/search.svg) | ![摘录目录](qa/folder.svg) | ![摘录详情](qa/detail.svg) |
 
-**手机浏览器端：免 App 扫码传书与全功能书库管理**
-
-| 扫码直接传书 | 浏览与管理书库 | 批量多选移动 / 回收 | 回收站一键还原 |
+| 手机传书 | 管理书库 | 批量移动 | 回收站还原 |
 | --- | --- | --- | --- |
 | ![手机传书](qa/phone.png) | ![手机文件管理](qa/manager.png) | ![手机多选操作](qa/multi.png) | ![回收站还原](qa/recycle.png) |
 
 </details>
 
-## 与传统 KOReader 插件有什么不同
-
-KOReadOS 从原生图书馆启动，直接加载自己的桌面和阅读入口。KOReader 提供排版、绘图、输入和设备接口。你可以保留原有的 KOReader 配置，按需分别打开两个入口。KOReadOS 运行时会暂时暂停部分原生服务，退出时尝试恢复。9.3.8 已移除桌面 USB 传书、插线检测和内置 KindleMTP。请从控制中心长按「返回 Kindle」，等原生首页能操作后再接线。
-
-常见桌面插件由 KOReader 加载。KOReadOS 通过自己的入口启动，打开 EPUB 时直接调用 CREngine，跳过标准文件浏览器和 ReaderUI 的初始化。少加载一套界面，不代表每本书都能更快打开。书籍大小、插图、字体和排版缓存都会影响等待时间。比较时请用同一本书，分别记录首次打开和再次打开的耗时，以正文可以翻页为准。详见[开书流程与验证方法](docs/Engineering.md#engine)。
-
-## 日常阅读
-
-**9.3.8 新增折叠目录。** 打开 EPUB 目录时，当前章节所在的卷和上级目录自动展开，其他卷先收起。点卷名展开或收起，点章节跳转。「回到当前章」可以重新定位。
-
-- **从上次停下的地方继续。** 首页保留最近五本在读书籍，漫画单独收纳。点七日统计中的某一天，找到那天读过的书，从当前进度续读。
-- **翻回一句话，不丢进度。** 从摘录打开原文，读完上下文点「返回进度」。想改从这里续读，再选「从此处读」。
-- **按卷看漫画。** MOBI 漫画支持裁白边、预读和按卷号排序。按卷号排列时，第 9 卷会排在第 10 卷之前。
-- **读 EPUB 时少走回头路。** 长目录用滚轮定位，脚注可以在原页预览。通过目录或搜索跳转后，点左下角「返回原文」回到原来的位置。
-- **手机整理书库。** 在「图书馆 → 手机传书」扫码，用浏览器上传、改名、移动或从回收站还原。链接免密码，仅在可信网络使用，结束后请关闭传书。
-
 ## 安装指南
 
-**首次安装只需一个文件。** 确认越狱后能从图书馆运行 .sh，KOReader 正常，设备密码锁关闭。备份后把 [KOReadOS-Install.sh](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/KOReadOS-Install.sh) 复制到 documents，至少留 150 MiB 空间。弹出拔线，点「KOReadOS Install (Testing)」。[查看检查、回滚与故障排查](docs/Installation.md#通用安装器)
+安装前请备份书籍、随书 `.sdr` 和阅读记录。已有公开版请按机型合并 ZIP，跳过下方首次安装步骤。
 
-已有安装请勿重复运行。以下为分机型备用下载。
+### 首次安装 9.3.8
 
-| 我的设备 | 应该下载什么 | 安装方式 |
-| --- | --- | --- |
-| Paperwhite 6（第 12 代） | [PW6 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/KOReadOS-9.3.8-PW6.zip) | 备份后按安装指南合并 |
-| KV、KPW3、KPW4、KPW5 / SE、Basic 4 / 5 | [多机型测试版 04 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/KOReadOS-9.3.8-multi-testing04.zip) | **测试中**，按[独立安装指南](experimental/README.md)手动复制 |
-| 其他机型或型号不确定 | 暂不安装 | 请先核实机型，不能只看屏幕尺寸 |
+1. 确认 Kindle 已越狱，原生图书馆能运行 `.sh`，KOReader 能正常启动和退出，设备密码锁已关闭。
+2. 从[版本选择](#版本选择)下载通用安装器，核对 [SHA-256](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/SHA256SUMS.txt)。保留文件名 `KOReadOS-Install.sh`，复制到 Kindle 的 `documents/`，复制后至少留 **150 MiB** 可用空间。
+3. 安全弹出并拔线，在原生图书馆点 **KOReadOS Install (Testing)**。安装成功后会尝试自动打开桌面，以后从原生图书馆启动。
 
-**多机型测试版**运行时请勿连接电脑，先返回原生首页再用 USB。旧内核可能无法使用手机网页传书和云同步。KV、KPW3 关闭后台预读，KPW4 限制为单页。KV 支持压感键翻页，KPW5 / SE 保留暖光和自适应预读。
+找不到安装入口时，查看[手动安装](docs/Installation.md#分机型备用方案)或[常见问题](docs/Installation.md#常见问题与排查)。KPW3 社区版请按 [KUAL 安装说明](community/kpw3/README.md)操作。
 
-**已有安装请先读[升级与回退](docs/Installation.md#升级回退与卸载)。** 个人自启设备请勿直接覆盖。卸载不会撤销书籍移动或回滚阅读记录。反馈问题时请隐藏账号、书名、序列号和传书二维码。
+> **电脑传书**　9.3.8 已移除桌面 USB 传书。请在控制中心长按「返回 Kindle」，等原生首页可以操作后再接线。
 
-[详细安装与校验](docs/Installation.md) · [常见问题](docs/Installation.md#常见问题与排查) · [使用手册](install/KIOS/README.txt) · [提交反馈](https://github.com/929727young/koreados/issues)
+## 从传书到续读
+
+**手机扫码传书 → 文件夹与封面书架 → EPUB / 漫画阅读 → 划线、摘录与笔记 → 阅读统计与日历 → 锁屏展示与继续阅读**
+
+- **手机整理书库**　在「图书馆 → 手机传书」扫码，用浏览器上传、改名、移动或还原书籍。链接免密码，请仅在可信网络使用，用完点「结束传书」。
+- **按卷找章节**　9.3.8 打开 EPUB 目录时自动展开当前卷。点卷名展开或收起，点章节跳转，点「回到当前章」重新定位。脚注可在原页预览。
+- **连续看漫画**　MOBI 漫画按卷号排序，支持自动裁白边。部分机型会提前解码下一页，减少翻页等待。
+- **回看摘录，保留进度**　例如读到第 12 章，想回看第 2 章的划线。打开摘录看完上下文，点「返回进度」就能接着读第 12 章。想从第 2 章重新读，选「从此处读」。
+- **找回最近读的书**　首页展示最近五本，漫画单独收纳。点阅读日历中的某一天，就能找到当天读过的书，按保存的进度续读。
+
+<details>
+<summary>不同机型的预读、暖光和联网限制</summary>
+
+- KV 和 KPW3 关闭后台预读。KV 支持压感键翻页。
+- KPW4 最多预读一页。KPW5 / SE 支持暖光和自适应预读。
+- 多机型版在 Linux 低于 3.2 或无法识别内核时停用手机网页传书和云同步。
+
+[多机型适配说明](experimental/README.md) · [PW6 使用手册](install/KIOS/README.txt)
+
+</details>
+
+## 与传统 KOReader 插件有什么不同
+
+常见桌面插件需要先启动 KOReader，再由它加载插件。**KOReadOS 有自己的启动入口、书架和阅读菜单**，打开 EPUB 时直接调用 CREngine，跳过 KOReader 的文件浏览器和默认阅读界面（ReaderUI）。
+
+KOReader 仍然负责文字排版、绘图、触摸输入和设备接口。你可以保留原有配置，按需单独打开 KOReader。
+
+省去界面初始化不保证每本书都打开得更快。插图、字体和排版缓存也会影响等待时间。[查看首次开书与再次打开的测速方法](docs/Engineering.md#engine)
 
 ## 系统架构
 
 [![KOReadOS 架构图，从 Kindle 原生图书馆、Lua 阅读桌面到 Go 工具和本机存储](ARCHITECTURE.svg)](ARCHITECTURE.md)
 
-[按模块查看源码与数据流](ARCHITECTURE.md) · [自动化测试与发布校验](docs/Development.md#自动化测试与发布校验)
+[模块与数据流](ARCHITECTURE.md) · [从源码构建](docs/Development.md) · [自动化测试与发布校验](docs/Development.md#自动化测试与发布校验)
 
 ## 技术实践
 
 | 阅读场景 | 实现与验证 |
 | --- | --- |
-| 从原生图书馆打开 EPUB | [直接调用 CREngine，精简启动流程](docs/Engineering.md#engine) |
-| 翻到下一张漫画时减少等待 | [MOBI 记录解析、裁边与图片预读](docs/Engineering.md#comic) |
-| 退出后回到 Kindle 首页 | [原生进程的暂停与恢复](docs/Engineering.md#process) |
-| 滑动目录不让底层正文透出来 | [墨水屏局部刷新与手势识别](docs/Engineering.md#display) |
+| 打开 EPUB | [直接调用 CREngine，精简启动流程](docs/Engineering.md#engine) |
+| 翻到下一页漫画 | [MOBI 解析、裁边与图片预读](docs/Engineering.md#comic) |
+| 退出到 Kindle 首页 | [原生进程的暂停与恢复](docs/Engineering.md#process) |
+| 滑动长目录 | [墨水屏局部刷新与手势识别](docs/Engineering.md#display) |
 | 在手机上改书名后接着读 | [网页文件管理与阅读记录迁移](docs/Engineering.md#files) |
-| 回看摘录时保留原进度 | [预览与进度写入隔离](docs/Engineering.md#excerpt) |
-
-[从源码构建与测试](docs/Development.md) · [参与讨论与贡献](https://github.com/929727young/koreados/pulls)
+| 从摘录跳回原文 | [预览与进度写入隔离](docs/Engineering.md#excerpt) |
 
 ## 社区贡献者
 
-| 贡献者 | 实机与贡献 |
+感谢 [@muyujingtong](https://github.com/muyujingtong) 在 KPW3 漫画版上完成实机测试，适配 KUAL 启动和旧固件返回首页，并贡献双指截图、跨书与本书书签管理、KOReader 字体目录读取及排版修复。
+
+[原始补丁与测试记录](https://github.com/929727young/koreados/issues/1) · [9.4.0 开发进度及分项审查](https://github.com/929727young/koreados/blob/dev/9.4.0/docs/Review-9.4.0.md)
+
+欢迎[反馈问题](https://github.com/929727young/koreados/issues)或[提交改动](https://github.com/929727young/koreados/pulls)。请附机型、固件、KOReader 版本和复现步骤，隐去账号、书名、设备序列号及传书二维码。
+
+## 版本与许可
+
+[9.3.8 发行说明](https://github.com/929727young/koreados/releases/tag/v9.3.8-universal02) · [KPW3 社区版说明](https://github.com/929727young/koreados/releases/tag/v9.3.4-kpw3-community-v3) · [全部历史版本](https://github.com/929727young/koreados/releases)
+
+<details>
+<summary>旧版下载与数据目录</summary>
+
+项目原名 KIOS。为兼容已有记录，各版本沿用 `KIOS/` 和 `documents/KIOS.sh`。回退前请备份当前数据。
+
+| PW6 历史版本 | 主要变化 |
 | --- | --- |
-| [@muyujingtong](https://github.com/muyujingtong) | 在 KPW3 漫画版上完成 KUAL 启动、旧固件返回首页适配和实机测试，贡献双指截图、跨书与本书书签管理、KOReader 字体目录读取及排版修复。[原始补丁与测试记录](https://github.com/929727young/koreados/issues/1) |
+| [9.3.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1) | 统一状态栏、滚轮目录、摘录预览、桌面 USB |
+| [9.1.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.1.4-full1) · [标准版](https://github.com/929727young/koreados/releases/tag/v9.1.4-preview1) | 阅读缓存管理，Full 1 附带 USB 组件 |
+| [9.1](https://github.com/929727young/koreados/releases/tag/v9.1-preview1) | 手机网页批量整理与回收站 |
+| [9.0](https://github.com/929727young/koreados/releases/tag/v9.0-preview1) | 阅读日历与离线筛选 |
+| [8.4](https://github.com/929727young/koreados/releases/tag/v8.4-preview1) | 最近五本与七日统计 |
 
-社区版和通用版的功能有所不同。[9.4.0 分项审查记录](https://github.com/929727young/koreados/blob/dev/9.4.0/docs/Review-9.4.0.md) 列出了已接入开发分支的部分和待验证项目。
+8.4、9.0 和 9.1 的历史源码标签仅保留部分文件。需要安装时，请下载对应发行页中的 PW6 安装包。
 
-## 依赖与致谢
+</details>
 
-感谢 [KOReader](https://github.com/koreader/koreader)、[koreader-base](https://github.com/koreader/koreader-base) 和 [CREngine](https://github.com/koreader/crengine) 提供阅读运行环境。安装包使用 [霞鹜文楷](https://github.com/lxgw/LxgwWenKai)、[Go](https://go.dev/) 和 [Certifi](https://github.com/certifi/python-certifi) 根证书。详见 [第三方来源、使用位置和许可](THIRD_PARTY.md)。
+### 依赖与致谢
 
-## 版本选择
+感谢 [KOReader](https://github.com/koreader/koreader)、[koreader-base](https://github.com/koreader/koreader-base) 和 [CREngine](https://github.com/koreader/crengine) 提供阅读运行环境。安装包还使用 [霞鹜文楷](https://github.com/lxgw/LxgwWenKai)、[Go](https://go.dev/) 和 [Certifi](https://github.com/certifi/python-certifi) 根证书。
 
-首次安装选通用安装器。升级请用对应机型的 ZIP，两个分支请勿混装。
+### 许可证
 
-| 版本与下载 | 主要功能 | 适合谁 |
-| --- | --- | --- |
-| **[通用安装器 02（测试中）](https://github.com/929727young/koreados/releases/tag/v9.3.8-universal02)** | 折叠目录、自动展开当前卷，USB 交由原生系统 | 上述机型，含 PW6 |
-| **[9.3.4 Full 1（历史版本）](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1)** | 现代状态栏与统一圆角 UI、PW6 滑动/斜滑优化、新版 EPUB 菜单与滚轮快滑目录、首页隐藏漫画、取消划线与摘录预览不改进度、纯内存双页预读、自动+手动兜底独立 USB | 历史 PW6 版 |
-| [9.1.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.1.4-full1) | 9.1.4 基础版 + 内含独立 USB 组件、自动校验和首次启动 | 保留经典 9.1.4 交互的用户 |
-| [9.1.4 · 标准版](https://github.com/929727young/koreados/releases/tag/v9.1.4-preview1) | 内存面板、阅读缓存清理，沿用旧数据目录 | 对比 9.1.4 标准版 |
-| [9.1 · 历史版](https://github.com/929727young/koreados/releases/tag/v9.1-preview1) | 手机网页批量整理、回收还原、摘录封面匹配 | 对比手机传书和文件管理 |
-| [9.0 · 历史版](https://github.com/929727young/koreados/releases/tag/v9.0-preview1) | 按书阅读日历、离线筛选、跳转后返回原文 | 回看早期书库和阅读交互 |
-| [8.4 · 历史版](https://github.com/929727young/koreados/releases/tag/v8.4-preview1) | 最近五本封面、每日时长和七日趋势 | 回看极简首页 |
-
-**一次只安装一个版本。** 历史安装包保留 KIOS 名称与原校验值。各版共用 `KIOS` 和 `documents/KIOS.sh`。个人自启设备请勿直接套用。
-
-8.4、9.0 和 9.1 历史标签保存从原始发行包提取的脚本、说明和校验值，缺少当时的 Go 源码、编译产物和字体。对应 Release 的 PW6 安装包包含运行所需的工具和字体。当前 `main` 分支维护 **9.3.8** 测试版工程。
-
-## 名称与版本
-
-原项目名为 KIOS，保留 `KIOS/` 和 `documents/KIOS.sh` 以兼容已有记录。KOReadOS 与 Amazon 和 KOReader 均无官方隶属关系。
-
-## 许可证
-
-KOReadOS 自有代码采用 **GNU Affero General Public License 第 3 版或任何后续版本**（SPDX 标识为 `AGPL-3.0-or-later`）。详见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。第三方项目、字体与测试依赖分别沿用[各自的许可](THIRD_PARTY.md)。
+自有代码采用 **AGPL-3.0-or-later**，详见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。第三方组件遵循[各自的许可证](THIRD_PARTY.md)。KOReadOS 是独立社区项目，与 Amazon 和 KOReader 均无官方隶属关系。
