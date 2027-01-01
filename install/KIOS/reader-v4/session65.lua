@@ -233,19 +233,49 @@ local function create(root, book, mark, opts)
         end
     end
 
-    function s:toggle()
-        local copy = {}
-        local found = false
-        for _, t in ipairs(self.marked) do
-            if t.page == self.page then found = true else copy[#copy + 1] = t.xp end
-        end
-        if not found then copy[#copy + 1] = d:getXPointer() end
+    local function saveMarks(copy)
         if #copy > 100 or not marks.save(mpath, copy) then
-            self.warning = "书签保存失败"
-            return
+            s.warning = "书签保存失败"
+            return false
         end
         raw = copy
         mapped()
+        return true
+    end
+
+    function s:toggle()
+        local copy, remove = {}, {}
+        for _, t in ipairs(self.marked) do
+            if t.page == self.page then remove[t.xp] = true end
+        end
+        -- Keep unresolved positions. A different edition may resolve them later.
+        for _, xp in ipairs(raw) do
+            if not remove[xp] then copy[#copy + 1] = xp end
+        end
+        if not next(remove) then copy[#copy + 1] = d:getXPointer() end
+        return saveMarks(copy)
+    end
+
+    function s:markAt(x,y)
+        if self.mode=="marks" and x>=60 and x<1212 and y>=310 and y<1350 then
+            return self.marked[self.offset+1+math.floor((y-310)/130)]
+        end
+    end
+
+    function s:holdMark(x,y)
+        local item=self:markAt(x,y)
+        self.warning=nil
+        self.pendingMark=item and item.xp
+    end
+
+    local function removeMark(xp)
+        local copy={}
+        for _,saved in ipairs(raw) do
+            if saved~=xp then copy[#copy+1]=saved end
+        end
+        if #copy<#raw and saveMarks(copy) then
+            s.offset=math.min(s.offset,math.max(0,math.floor((#s.marked-1)/8)*8))
+        end
     end
 
     local function clamp(n, a, b) return math.max(a, math.min(n, b)) end
@@ -404,6 +434,12 @@ local function create(root, book, mark, opts)
     function s:tap(x, y)
         local m = self.mode
         self.warning = nil
+        if self.pendingMark then
+            local xp,item=self.pendingMark,self:markAt(x,y)
+            self.pendingMark=nil
+            if item and item.xp==xp then removeMark(xp) end
+            return "ui"
+        end
         if m == "read" then
             if y > 1600 and x < 530 then
                 self.footer = ({4,3,1,2})[self.footer] or 1
