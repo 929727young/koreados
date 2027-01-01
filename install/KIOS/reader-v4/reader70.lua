@@ -303,7 +303,9 @@ local function run()
             label(b,("第 %d / %d 页"):format(s.page,s.count),1192,119,15,"right",295)
             rect(b,60,160,1152,2)
             rule(b,60,1508,1152)
-            if s.mode=="toc" then
+            if s.mode=="marks" then
+                middle(b,s.warning or (s.pendingMark and "点同一书签确认删除，点其他位置取消" or "轻点书签跳转   ·   长按书签可删除"),636,1588,15,1150)
+            elseif s.mode=="toc" then
                 middle(b,"上下滑动浏览目录   ·   拖动右侧快速定位   ·   点章节跳转",636,1588,15,1150)
             end
             if s.mode == "matches" then
@@ -371,7 +373,7 @@ local function run()
                         or (s.mode ~= "toc" and t.page == s.page)
                     if current then rect(b, 100, y + 36, 10, 58) end
                     local left = 140 + math.min(2, math.max(0, (t.depth or 1) - 1)) * 38
-                    label(b, t.title or "书签", left, y + 65, 20, nil, 955 - left)
+                    label(b, (s.pendingMark and t.xp==s.pendingMark) and "确认删除这条书签？" or t.title or "书签", left, y + 65, 20, nil, 955 - left)
                     label(b, tostring(t.page), 1136, y + 65, 17, "right")
                 end
             end
@@ -627,6 +629,11 @@ local function run()
                 (sdir=="south" and (sp or g.pos).y<110) then
                 controls:show();return true
             end
+            if s.mode=="marks" and g.ges=="hold" and s:markAt(g.pos.x,g.pos.y) then
+                s:holdMark(g.pos.x,g.pos.y)
+                UI:setDirty(self,"ui")
+                return true
+            end
             if g.ges == "hold" and g.pos.x < W * .22 and g.pos.y > H * .8 then
                 leave("hold")
                 return true
@@ -698,7 +705,7 @@ local function run()
             return true
         end
 
-        function view:onSuspend() wheelDrag=nil;panState={};suspended=true;s.ahead:clear();UI:unschedule(minuteTick);controls:onSuspend();s:save(true) end
+        function view:onSuspend() s.pendingMark=nil;wheelDrag=nil;panState={};suspended=true;s.ahead:clear();UI:unschedule(minuteTick);controls:onSuspend();s:save(true) end
         function view:onNetworkConnected() controls:onNetworkConnected() end
         function view:onNetworkDisconnected() controls:onNetworkDisconnected() end
         function view:onCharging()

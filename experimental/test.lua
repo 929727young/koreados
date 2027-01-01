@@ -33,8 +33,9 @@ for _,model in ipairs({"KindleVoyage","KindlePaperWhite3","KindlePaperWhite4","K
     assert(freed==1)
     for _,x in ipairs({0,w-1,math.floor(w/2)}) do
         for _,y in ipairs({0,h-1,math.floor(h/2)}) do
-            local g={pos={x=x,y=y},relative={x=-30,y=48},distance=50,direction="south"}
+            local g={pos={x=x,y=y},relative={x=-30,y=48},span=850,distance=50,direction="south"}
             local a=widget:onGesture(g)
+            assert(g.span==850 and math.abs(a.span-425*(1272/w+1696/h))<0.001)
             assert(g.pos.x==x and g.pos.y==y and a.relative.x<0 and a.relative.y>0)
             assert(a.pos.x==math.floor((x+.5)*1272/w) and a.pos.y==math.floor((y+.5)*1696/h))
             local r=ui:setDirty(widget,"ui",{x=a.pos.x,y=a.pos.y,w=1,h=1})

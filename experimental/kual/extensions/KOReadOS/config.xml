@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension><information><name>KOReadOS</name><version>1.0</version><author>muyujingtong / KOReadOS</author><id>KOReadOS</id></information><menus><menu type="json" dynamic="true">menu.json</menu></menus></extension>
