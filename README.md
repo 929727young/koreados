@@ -12,6 +12,10 @@ KOReadOS 是为越狱 Kindle 设计的中文阅读桌面，主要在 Paperwhite 
 
 [架构图](#系统架构) · [自动化测试](docs/Development.md#自动化测试与发布校验) · [SHA256SUMS](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/SHA256SUMS.txt) · [AGPL-3.0-or-later](#许可证)
 
+> **KPW3 漫画版社区实测**　[独立完整包](https://github.com/929727young/koreados/releases/download/v9.3.4-kpw3-community-v3/KOReadOS-KPW3-community-v3.zip) · [KUAL 安装与回退](community/kpw3/README.md) · [社区贡献者](#社区贡献者)
+>
+> 仅有固件 5.13.6、KOReader v2026.07.2 的实测反馈。该版本基于 9.3.4，使用 KUAL 启动，请勿与通用版混装。
+
 ## 从传书到续读
 
 <p align="center">
@@ -105,6 +109,14 @@ KOReadOS 从原生图书馆启动，直接加载自己的桌面和阅读入口�
 | 回看摘录时保留原进度 | [预览与进度写入隔离](docs/Engineering.md#excerpt) |
 
 [从源码构建与测试](docs/Development.md) · [参与讨论与贡献](https://github.com/929727young/koreados/pulls)
+
+## 社区贡献者
+
+| 贡献者 | 实机与贡献 |
+| --- | --- |
+| [@muyujingtong](https://github.com/muyujingtong) | 在 KPW3 漫画版上完成 KUAL 启动、旧固件返回首页适配和实机测试，贡献双指截图、跨书与本书书签管理、KOReader 字体目录读取及排版修复。[原始补丁与测试记录](https://github.com/929727young/koreados/issues/1) |
+
+社区版和通用版的功能有所不同。[9.4.0 分项审查记录](https://github.com/929727young/koreados/blob/dev/9.4.0/docs/Review-9.4.0.md) 列出了已接入开发分支的部分和待验证项目。
 
 ## 依赖与致谢
 
