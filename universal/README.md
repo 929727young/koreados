@@ -6,8 +6,8 @@
 
     python -B build.py
     python -B smoke.py
-    $out = "../release/koreados-9.3.8-universal03"
-    $pw = "$out/KOReadOS-9.3.8-PW6-r2.zip"
+    $out = "../release/koreados-9.4.0-beta2"
+    $pw = "$out/KOReadOS-9.4.0-PW6-beta2.zip"
     python -B experimental/build.py $pw $out
     python -B experimental/check.py $out
     python -B universal/build.py $pw $out

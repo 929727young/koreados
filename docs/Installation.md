@@ -2,23 +2,25 @@
 
 [项目首页](../README.md) · [版本选择速查](#版本选择速查) · [首次安装](#通用安装器) · [常见问题](#常见问题与排查) · [升级与卸载](#升级回退与卸载)
 
+9.4.0 Beta 2 含可选漫画线稿增强。安装后点漫画中央，在底部切换画质。原有偏好会保留。[画质说明](MOBI-QUALITY.md)
+
 ## 版本选择速查
 
 | 档位 | 适用机型 | 推荐安装包 | 说明 |
 | --- | --- | --- | --- |
 | **已通过实机测试** | **PW6（固件 5.20.1）** | [9.3.4 Full 1 单文件 `koreados-Full.sh`](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/koreados-Full.sh) / [ZIP](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1) | 作者 PW6 实测基线；旧版桌面 USB 在部分场景可能干扰插线或休眠。 |
 | **已通过实机测试** | **KPW3 漫画版（5.13.6）** | [社区版 v3 完整 ZIP](../community/kpw3/README.md) | 贡献者 KUAL 实测环境，独立完整包，勿与通用版混装。 |
-| **待实机验证（反馈优化）** | **PW6 / KV / KPW3 / KPW4 / KPW5·SE / Basic 4·5** | [9.3.8 通用优化安装器 `KOReadOS-Install.sh`](https://github.com/929727young/koreados/releases/download/v9.3.8-universal03/KOReadOS-Install.sh) / [分机型 ZIP](#分机型备用方案) | 已合入旧固件返回主页、PDF/CBZ 交接 KOReader、字体偏好时序、文字 MOBI 分流、书签确认删除及可选 KUAL 入口包，电脑回归全通。 |
-| **待实机验证（KPW3 专用）** | **KPW3（KUAL 精简离线）** | [9.4.0 KPW3 Beta 1](../community/kpw3/v4/README.md) | 含五项排版滑块与文字/漫画标签分离，独立完整包，勿与通用版混装。 |
+| **待实机验证（反馈优化）** | **PW6 / KV / KPW3 / KPW4 / KPW5·SE / Basic 4·5** | [9.4.0 Beta 2 通用优化安装器 `KOReadOS-Install.sh`](https://github.com/929727young/koreados/releases/download/v9.4.0-beta2/KOReadOS-Install.sh) / [分机型 ZIP](#分机型备用方案) | 已合入旧固件返回主页、PDF/CBZ 交接 KOReader、字体偏好时序、文字 MOBI 分流、书签确认删除及可选 KUAL 入口包，电脑回归全通。 |
+| **待实机验证（KPW3 专用）** | **KPW3（KUAL 精简离线）** | [9.4.0 KPW3 Beta 2](../community/kpw3/v4/README.md) | 含五项排版滑块与文字/漫画标签分离，独立完整包，勿与通用版混装。 |
 
 ## 通用安装器
 
-**首次安装 · 9.3.8 反馈优化版（待实机验证）**　适用于 Kindle Voyage（KV）、KPW3、KPW4、KPW5 / SE、Basic 4 / 5 和 PW6。安装器只在本机读取设备编号前六位，对照已安装 KOReader 的设备定义识别机型，不记录或上传设备编号。
+**首次安装 · 9.4.0 Beta 2 反馈优化版（待实机验证）**　适用于 Kindle Voyage（KV）、KPW3、KPW4、KPW5 / SE、Basic 4 / 5 和 PW6。安装器只在本机读取设备编号前六位，对照已安装 KOReader 的设备定义识别机型，不记录或上传设备编号。
 
 1. 确认已越狱，原生图书馆可运行 .sh，对应固件的 KOReader 能正常启动和退出，已关闭设备密码锁。先备份书库、随书 .sdr、阅读记录和已有 KIOS。已有安装或开机自启请勿使用首次安装器。
-2. 下载 [KOReadOS-Install.sh](https://github.com/929727young/koreados/releases/download/v9.3.8-universal03/KOReadOS-Install.sh)，对照 [SHA256SUMS.txt](https://github.com/929727young/koreados/releases/download/v9.3.8-universal03/SHA256SUMS.txt) 核验。Windows 可运行 `Get-FileHash .\KOReadOS-Install.sh -Algorithm SHA256`。不要解压、改名或编辑脚本。
+2. 下载 [KOReadOS-Install.sh](https://github.com/929727young/koreados/releases/download/v9.4.0-beta2/KOReadOS-Install.sh)，对照 [SHA256SUMS.txt](https://github.com/929727young/koreados/releases/download/v9.4.0-beta2/SHA256SUMS.txt) 核验。Windows 可运行 `Get-FileHash .\KOReadOS-Install.sh -Algorithm SHA256`。不要解压、改名或编辑脚本。
 3. 把这一个文件复制到 Kindle 的 documents 文件夹。复制后至少留 150 MiB 可用空间。安全弹出、拔线，在原生图书馆点 **KOReadOS Install (Testing)**，保持唤醒。
-4. 安装器检查机型、内核、空间、依赖与文件校验值。PW6 使用 9.3.8 PW6 优化包（`PW6-r2`），其他列出的机型使用多机型 05（`multi-testing05`）。成功后安装脚本自行移除并尝试打开桌面，下次从图书馆点 koreados 或「KOReadOS 测试中」。
+4. 安装器检查机型、内核、空间、依赖与文件校验值。PW6 使用 9.4.0 Beta 2 PW6 优化包（`PW6-beta2`），其他列出的机型使用多机型 Beta 2（`multi-beta2`）。成功后安装脚本自行移除并尝试打开桌面，下次从图书馆点 koreados 或「KOReadOS 测试中」。
 
 **安装异常**　若显示 Unknown model or KOReader，请先核实 KOReader 版本与机型，勿强制绕过检查。Existing install 表示保留原有安装。缺工具、脚本不显示时，可按下方机型改用 ZIP（无 `.sh` 环境可叠加 KUAL 入口包）。若启动入口写入失败，脚本会尝试撤回本次新建的 KIOS。突然断电、强制终止和首次运行异常不在自动回滚范围内。遇到残留 `.koreados-universal-03.tmp` 或 `KIOS/.installing`，先将相关目录备份到电脑再排查。
 
@@ -39,9 +41,9 @@
 
 手动安装或从旧版（`9.3.4` / `9.3.8-universal02`）原位升级时只选一个主包。通用安装器首次安装成功后无需再装 ZIP。
 
-- **PW6（第 12 代 Paperwhite）**：使用 [PW6 优化 ZIP（9.3.8-PW6-r2）](https://github.com/929727young/koreados/releases/download/v9.3.8-universal03/KOReadOS-9.3.8-PW6-r2.zip)（如偏好已实机验证的旧基线，也可选 [9.3.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1)）。
-- **KV、KPW3、KPW4、KPW5 / SE、Basic 4 / 5**：使用 [多机型优化 ZIP（multi-testing05）](https://github.com/929727young/koreados/releases/download/v9.3.8-universal03/KOReadOS-9.3.8-multi-testing05.zip)。另见[兼容性与限制](../experimental/README.md)。
-- **可选 KUAL 入口（无 `.sh` 启动环境）**：若旧越狱设备没有 `sh_integration`、无法从原生图书馆运行 `.sh`，先按上方步骤安装对应主 ZIP，再解压 [KOReadOS-KUAL-entry.zip](https://github.com/929727young/koreados/releases/download/v9.3.8-universal03/KOReadOS-KUAL-entry.zip)，将其中的 `extensions/KOReadOS` 文件夹复制进 Kindle 根目录的 `extensions/`（保留原有扩展），即可从 **KUAL → KOReadOS → Start KOReadOS (Testing)** 启动。详见[可选 KUAL 说明](../experimental/kual/README.md)。
+- **PW6（第 12 代 Paperwhite）**：使用 [PW6 优化 ZIP（9.4.0-PW6-beta2）](https://github.com/929727young/koreados/releases/download/v9.4.0-beta2/KOReadOS-9.4.0-PW6-beta2.zip)（如偏好已实机验证的旧基线，也可选 [9.3.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1)）。
+- **KV、KPW3、KPW4、KPW5 / SE、Basic 4 / 5**：使用 [多机型优化 ZIP（multi-beta2）](https://github.com/929727young/koreados/releases/download/v9.4.0-beta2/KOReadOS-9.4.0-multi-beta2.zip)。另见[兼容性与限制](../experimental/README.md)。
+- **可选 KUAL 入口（无 `.sh` 启动环境）**：若旧越狱设备没有 `sh_integration`、无法从原生图书馆运行 `.sh`，先按上方步骤安装对应主 ZIP，再解压 [KOReadOS-KUAL-entry.zip](https://github.com/929727young/koreados/releases/download/v9.4.0-beta2/KOReadOS-KUAL-entry.zip)，将其中的 `extensions/KOReadOS` 文件夹复制进 Kindle 根目录的 `extensions/`（保留原有扩展），即可从 **KUAL → KOReadOS → Start KOReadOS (Testing)** 启动。详见[可选 KUAL 说明](../experimental/kual/README.md)。
 - 其他机型或无法确认型号时请暂缓安装。GitHub 的 Source code 不含编译好的辅助程序。
 
 1. 对照上方 `SHA256SUMS.txt` 校验文件。Windows 可使用 `Get-FileHash`，macOS 可使用 `shasum -a 256`。
@@ -53,7 +55,7 @@
 
 打开 EPUB 目录时，当前章节所在的卷和上级目录自动展开，其他卷先收起。点卷名展开或收起，点章节跳转。「回到当前章」可以重新定位。
 
-- **电脑传书**　9.3.8 已移除桌面 USB 传书、插线检测和内置 KindleMTP。请从控制中心长按「返回 Kindle」，等原生首页能操作后再接线。
+- **电脑传书**　9.4.0 Beta 2 已移除桌面 USB 传书、插线检测和内置 KindleMTP。请从控制中心长按「返回 Kindle」，等原生首页能操作后再接线。
 - **手机传书**　在可信的同一 Wi-Fi 下打开「图书馆 → 手机传书」，扫码管理书籍，完成后点「结束传书」。多机型包在 Linux 低于 3.2 或无法识别内核时停用网页传书和云同步。
 
 ## 常见问题与排查

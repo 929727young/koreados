@@ -4,7 +4,7 @@
 
 以下流程适用于 Windows PowerShell。安装 Python 3.10+、Go 1.24+、Git for Windows 和带 texluajit 的 TeX Live。确保 python、go、texluajit 都能从终端运行，Git Bash 位于默认安装目录。另需 Go 1.23.12 编译旧内核书架。
 
-## 从干净的仓库构建 9.3.8
+## 从干净的仓库构建 9.4.0 Beta 2
 
 按[通用构建步骤](../universal/README.md)依次生成 PW6、多机型和通用包。三个版本从同一份源代码构建。旧版 make_full.py、test_full.py 和 make_setup.py 仅供历史标签参考。
 
@@ -25,9 +25,9 @@ python -B verify_release.py
 | [smoke.py](../smoke.py) | 检查 PW6 的启动、阅读、休眠和返回流程，包内项目许可、授权声明及证书许可与源码一致。 |
 | [universal/check.py](../universal/check.py) | 临时目录中模拟首次安装，验证已有安装保护、损坏输入、写入失败回退和逐文件比对。 |
 | [手机传书](../src/phone)与[书架](../src/shelf) | Go 测试通过，包括路径检查、文件操作与回收站处理。 |
-| [verify_release.py](../verify_release.py) | 三个附件与清单逐项匹配，两份 ZIP 可读且无重复文件名，安装器内两个分支分别与对应的手动包逐文件一致。 |
+| [verify_release.py](../verify_release.py) | 所有列入清单的附件逐项匹配，各 ZIP 可读且无重复文件名，安装器内两个分支分别与对应的手动包逐文件一致。 |
 
-下载发布页的两个 ZIP、KOReadOS-Install.sh 和 SHA256SUMS.txt 放进同一目录，执行 python -B verify_release.py "下载目录" 即可离线验证。
+下载发布页的四个 ZIP（含 KUAL 入口、KPW3 专用包）、KOReadOS-Install.sh 和 SHA256SUMS.txt 放进同一目录，执行 python -B verify_release.py "下载目录" 即可离线验证。
 
 ## 其他测试与界面预览
 
@@ -61,3 +61,17 @@ Go 测试在 `src/phone` 和 `src/shelf` 下运行 `go test ./...`。云服务�
 - 全部安装包下载：[GitHub Releases](https://github.com/929727young/koreados/releases)
 
 > 反馈实机问题时，建议附上**机型、固件版本、KOReader 版本与复现步骤**；若附带 `KIOS/reader-v4/reader.log`，分享前请先打码书名、路径、局域网地址与账号等个人隐私信息。
+
+## 复现 Beta 2 的 KPW3 专用包
+
+从 [v3 发布页](https://github.com/929727young/koreados/releases/tag/v9.3.4-kpw3-community-v3) 下载 KOReadOS-KPW3-community-v3.zip，放在仓库上一级的 release/kpw3-community-v3 下。专用包的构建脚本会核对 v3 完整包的哈希。先完成通用构建，专用包请使用独立输出目录，避免覆盖通用版校验清单。
+
+~~~powershell
+$out = "../release/koreados-9.4.0-beta2"
+$kp = "$out/kpw3"
+python -B community/kpw3/v4/build.py ../release/kpw3-community-v3/KOReadOS-KPW3-community-v3.zip $kp
+python -B community/kpw3/v4/check.py "$kp/KOReadOS-9.4.0-KPW3-beta2.zip"
+Copy-Item "$kp/KOReadOS-9.4.0-KPW3-beta2.zip" $out
+Get-Content "$kp/SHA256SUMS.txt" | Add-Content -Encoding ascii "$out/SHA256SUMS.txt"
+python -B verify_release.py $out
+~~~

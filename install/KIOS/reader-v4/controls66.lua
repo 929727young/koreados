@@ -212,7 +212,7 @@ return function(device,root)
         elseif powerPage then
             label(b,"‹  返回",143,130,20)
             label(b,"电源",636,130,24)
-            label(b,"KOReadOS  9.3.8",1074,130,14,nil,280)
+            label(b,"KOReadOS  9.4.0-b2",1074,130,14,nil,280)
             label(b,"自动休眠由 Kindle 系统管理",636,226,21)
             if warning~="" then label(b,warning,636,290,18)
             elseif self.lastWakeMs then label(b,"上次唤醒后界面响应  "..self.lastWakeMs.." ms",636,290,16) end

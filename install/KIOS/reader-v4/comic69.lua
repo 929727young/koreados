@@ -8,6 +8,18 @@ return function(root,device,controls,desk,text)
     local sync=dofile(root.."/sync41.lua")
     sync.ensure_dir(root.."/books")
     local W,H=1272,1696
+    -- Keep controls in logical coordinates. Comic pixels use the panel grid.
+    local port=device.kiosPort
+    local native=port and port.nativeComic
+    local pw,ph=native and port.w or W,native and port.h or H
+    local function fit(w,h,mw,mh)
+        local k=math.min(mw/w,mh/h)
+        return math.max(1,math.floor(w*k+.5)),math.max(1,math.floor(h*k+.5))
+    end
+    local function logicalCopy(page)
+        if not native then return page:copy() end
+        return render:scaleBlitBuffer(page:viewport(0,0,pw,ph),W,H,false)
+    end
     local black,white,gray=BB.COLOR_BLACK,BB.COLOR_WHITE,BB.COLOR_GRAY
 
     -- Build 256-entry e-ink manga contrast LUT once:
@@ -22,13 +34,69 @@ return function(root,device,controls,desk,text)
             lut[v]=math.max(0,math.min(255,g))
         end
     end
-    local function enhanceBB(bb)
-        local w,h=bb:getWidth(),bb:getHeight()
-        local pitch=tonumber(bb.pitch) or w
+    -- Only touch the converted grayscale page, never RGB/alpha source bytes.
+    -- Detail mode operates after the final fit. Preserve original neighbors
+    -- with three scanlines; the prefetcher runs on the same UI thread.
+    local mild=ffi.new("uint8_t[256]")
+    for v=0,255 do mild[v]=math.floor(255*(v/255)^1.07+.5) end
+    local function detail(ptr,stride,w,h)
+        if w<5 or h<5 then return end
+        -- Only darken pale paper scans with some ink, never flat backgrounds.
+        local count,ink,black,whiteCount=0,0,0,0
+        for y=1,h-2,17 do
+            local row=ptr+y*stride
+            for x=1,w-2,19 do
+                local v=row[x]
+                count=count+1
+                if v<48 then black=black+1 end
+                if v<160 then ink=ink+1 end
+                if v>224 then whiteCount=whiteCount+1 end
+            end
+        end
+        local pale=black*100<count and ink*50>=count and whiteCount*2>count
+        local prev,cur=ffi.new("uint8_t[?]",w),ffi.new("uint8_t[?]",w)
+        local older=ffi.new("uint8_t[?]",w)
+        ffi.copy(prev,ptr,w)
+        local abs,min,max,floor=math.abs,math.min,math.max,math.floor
+        for y=1,h-2 do
+            local row=ptr+y*stride
+            local below=row+stride
+            ffi.copy(cur,row,w)
+            for x=1,w-2 do
+                local c=cur[x]
+                local l,r,u,d=cur[x-1],cur[x+1],prev[x],below[x]
+                local dx,dy=abs(l-r),abs(u-d)
+                -- Ignore symmetric dots and flat tones during sharpening.
+                -- Limit overshoot near hard transitions and thin lettering.
+                local val=c
+                if dx+dy>=24 and c>8 and c<247 then
+                    local lap=4*c-l-r-u-d
+                    local amount=min(14,floor(abs(lap)*.125+.5))
+                    if lap<0 then val=max(0,c-amount) else val=min(255,c+amount) end
+                elseif c>12 and c<210 and dx+dy<24 then
+                    -- A lone stroke has light paper two pixels away. Periodic
+                    -- stripes return to ink there; isolated dots lack continuity.
+                    if l>c+40 and r>c+40 and max(u,d)<c+20 and x>=2 and x<w-2
+                        and min(cur[x-2],cur[x+2])>c+32 then val=c-10
+                    elseif u>c+40 and d>c+40 and max(l,r)<c+20 and y>=2 and y<h-2
+                        and min(older[x],below[stride+x])>c+32 then val=c-10 end
+                end
+                if pale then val=mild[val] end
+                row[x]=val
+            end
+            older,prev,cur=prev,cur,older
+        end
+    end
+    local function enhanceBB(bb,x0,y0,w,h,quality)
+        if bb:getType()~=BB.TYPE_BB8 then return end
+        local stride=tonumber(bb.stride)
+        if not stride or stride<bb:getWidth() or x0<0 or y0<0
+            or x0+w>bb:getWidth() or y0+h>bb:getHeight() then return end
         local ptr=ffi.cast("uint8_t*",bb.data)
         if ptr==nil then return end
-        for y=0,h-1 do
-            local row=ptr+y*pitch
+        if quality=="detail" then return detail(ptr+y0*stride+x0,stride,w,h) end
+        for y=y0,y0+h-1 do
+            local row=ptr+y*stride+x0
             for x=0,w-1 do row[x]=lut[row[x]] end
         end
     end
@@ -88,8 +156,9 @@ return function(root,device,controls,desk,text)
         if fullRes and w*h<=6500000 then
             return render:renderImageData(body,len,false,w,h)
         end
-        local scale=math.min(maxW/w,maxH/h)
-        return render:renderImageData(body,len,false,math.floor(w*scale),math.floor(h*scale))
+        -- Keep the bounded intermediate for large scans on low-memory devices.
+        local dw,dh=fit(w,h,maxW,maxH)
+        return render:renderImageData(body,len,false,dw,dh)
     end
     local trim=dofile(root.."/trim69.lua")
     local cfg=root.."/comic69.mode"
@@ -102,7 +171,10 @@ return function(root,device,controls,desk,text)
     if dpref then dpref:close() end
     local enhCfg=root.."/comic69.enh"
     local epref=io.open(enhCfg,"r")
-    local enhance=not epref or epref:read("*l")~="off"
+    local labels={off="原图直出",on="对比增强",detail="线稿精细"}
+    local cycle={off="on",on="detail",detail="off"}
+    local quality=epref and epref:read("*l") or "on"
+    if not labels[quality] then quality="on" end
     if epref then epref:close() end
 
     local function thumbnail(path)
@@ -163,38 +235,57 @@ return function(root,device,controls,desk,text)
             if sync.atomic_write(file,current.."\n") then lastSaved=current
             else message="漫画进度保存失败" end
         end
+        local detailTimed=false
         local function decode(i,target)
             -- Single-pass high-res decode when cropping to prevent double-scaling softness
-            local img=readImage(f,offsets,i,W,H,crop)
+            local img=readImage(f,offsets,i,pw,ph,crop)
             if not img then return end
             local iw,ih=img:getWidth(),img:getHeight()
+            local sx,sy=0,0
             if crop then
                 local ok,scaled=pcall(function()
                     local x,y,w,h=trim(img)
-                    if w==iw and h==ih and iw<=W and ih<=H then return end
-                    local scale=math.min(W/w,H/h)
-                    local region=img:viewport(x,y,w,h)
-                    local result=render:scaleBlitBuffer(region,math.max(1,math.floor(w*scale)),math.max(1,math.floor(h*scale)),false)
-                    if result==region then return region:copy() end
-                    return result
+                    local dw,dh=fit(w,h,pw,ph)
+                    if w==dw and h==dh then
+                        -- Blit the exact rectangle while the owner is alive. A
+                        -- viewport copy would include the parent row padding.
+                        sx,sy,iw,ih=x,y,w,h
+                        return img
+                    end
+                    local region=img
+                    if w~=iw or h~=ih then region=img:viewport(x,y,w,h) end
+                    return render:scaleBlitBuffer(region,dw,dh,false)
                 end)
-                if ok and scaled then
+                if ok and scaled and scaled~=img then
                     img:free();img=scaled;iw,ih=img:getWidth(),img:getHeight()
-                elseif iw>W or ih>H then
-                    local scale=math.min(W/iw,H/ih)
-                    local scaled2=render:scaleBlitBuffer(img,math.max(1,math.floor(iw*scale)),math.max(1,math.floor(ih*scale)),false)
-                    if scaled2 and scaled2~=img then img:free();img=scaled2;iw,ih=img:getWidth(),img:getHeight() end
+                elseif iw>pw or ih>ph then
+                    local dw,dh=fit(iw,ih,pw,ph)
+                    local good,fallback=pcall(render.scaleBlitBuffer,render,img,dw,dh,false)
+                    if good and fallback and fallback~=img then
+                        img:free();img=fallback;iw,ih=img:getWidth(),img:getHeight()
+                    end
                 end
             end
-            if iw>W or ih>H then img:free();return end
-            if enhance then pcall(enhanceBB,img) end
+            if iw>pw or ih>ph then img:free();return end
             if not target then frame=frame or BB.new(W,H,BB.TYPE_BB8);target=frame end
             target:fill(white)
-            target:blitFrom(img,math.floor((W-iw)/2),math.floor((H-ih)/2),0,0,iw,ih)
+            local dx,dy=math.floor((pw-iw)/2),math.floor((ph-ih)/2)
+            target:blitFrom(img,dx,dy,sx,sy,iw,ih)
+            if quality~="off" then
+                local start=os.clock()
+                local ok,err=pcall(enhanceBB,target,dx,dy,iw,ih,quality)
+                if not ok then
+                    target:blitFrom(img,dx,dy,sx,sy,iw,ih)
+                    print("[comic] filter skipped",err)
+                elseif quality=="detail" and not detailTimed then
+                    detailTimed=true
+                    print("[comic] detail cpu ms",math.floor((os.clock()-start)*1000+.5),iw,ih,"jit",jit and jit.status() or false)
+                end
+            end
             img:free();return true
         end
         local paused=false
-        local function style() return (crop and 2 or 0)+(enhance and 1 or 0) end
+        local function style() return (crop and "trim:" or "full:")..quality end
         local ahead=dofile(root.."/ahead83.lua").new(UI,device,view,BB,function(n,key,offset)
             return not paused and not menu and current and n==pages[ordinal[current]+(offset or 1)] and key==style()
         end,function(n,buffer) return decode(n,buffer()) end,function(n) return pages[ordinal[n]+1] end)
@@ -231,12 +322,16 @@ return function(root,device,controls,desk,text)
         end
         if pf then lastSaved=start end
         opening=false
-        local jacket=current==first and frame:copy() or nil
+        local jacket=current==first and logicalCopy(frame) or nil
         local function cover()
             if not jacket then
                 local tmp=BB.new(W,H,BB.TYPE_BB8)
                 local ok,drawn=pcall(decode,first,tmp)
-                if ok and drawn then jacket=tmp else tmp:free();jacket=frame:copy() end
+                if ok and drawn and not native then jacket=tmp
+                else
+                    jacket=logicalCopy(ok and drawn and tmp or frame)
+                    tmp:free()
+                end
                 controls.cover=jacket
             end
             return jacket
@@ -260,11 +355,20 @@ return function(root,device,controls,desk,text)
         controls.comicAhead=ahead;controls.leaveReader=exit;controls.saveComic=save
         controls.cover=jacket;controls.comicCover=cover
         controls.title=path:match("([^/]+)%.[^%.]+$") or "漫画"
+        view.nativeComic=native
         function view:paintTo(b)
             if controls.wakePainted then controls.wakePainted() end
             if stats then stats:block("menu",menu==true) end
             if not menu and not paused then ahead:plan(pages[ordinal[current]+1],style()) end
-            b:blitFrom(frame,0,0,0,0,W,H)
+            if native and b==port.canvas then
+                if not menu then return frame end
+                -- Only compose a logical background while showing controls.
+                local bg=logicalCopy(frame)
+                b:blitFrom(bg,0,0,0,0,W,H)
+                bg:free()
+            else
+                b:blitFrom(frame,0,0,0,0,W,H)
+            end
             if menu then
                 b:paintRect(0,0,W,204,white)
                 controls:bar(b,false)
@@ -291,7 +395,7 @@ return function(root,device,controls,desk,text)
                 b:paintCircle(sx,1516,20,black)
                 text(b,("第 %d / %d 页  ·  %d%%"):format(idx,total,pct),246,1614,18,420)
                 b:paintBorder(490,1578,316,72,2,black,18)
-                text(b,enhance and "画质 · 对比增强" or "画质 · 原图直出",648,1614,16,300)
+                text(b,"画质 · "..labels[quality],648,1614,16,300)
                 b:paintBorder(830,1578,386,72,2,black,18)
                 text(b,rtl and "翻页 · 日漫左翻" or "翻页 · 右翻下页",1023,1614,16,368)
             end
@@ -318,7 +422,7 @@ return function(root,device,controls,desk,text)
             end
             local sy=(sp and sp.y) or y
             if sdir=="south" and sy<125 then controls:show();return true end
-            local dir
+            local dir,refreshPage
             if menu and (g.ges=="tap" or sdir) and sy>=1450 and sy<1565 then
                 local tx=(sdir and (ep or g.end_pos) and (ep or g.end_pos).x) or x
                 local target
@@ -344,6 +448,7 @@ return function(root,device,controls,desk,text)
                 elseif menu and y<74 then controls:show();return true
                 elseif menu and y<204 and x<320 then return exit()
                 elseif menu and y<204 and x>=926 then
+                    ahead:clear()
                     crop=not crop
                     local ok,drawn=pcall(decode,current)
                     if ok and drawn then
@@ -351,14 +456,20 @@ return function(root,device,controls,desk,text)
                         if out then out:write(crop and "trim" or "original");out:close() end
                         message=nil
                     else crop=not crop;message="重绘失败" end
+                    refreshPage=ok and drawn
                 elseif menu and y>=1565 and x>=480 and x<820 then
-                    enhance=not enhance
+                    local previous=quality
+                    quality=cycle[quality]
+                    ahead:clear()
                     local ok,drawn=pcall(decode,current)
                     if ok and drawn then
                         local out=io.open(enhCfg,"w")
-                        if out then out:write(enhance and "on" or "off");out:close() end
+                        local saved=out and out:write(quality)
+                        if out and not out:close() then saved=nil end
                         message=nil
-                    else enhance=not enhance;message="重绘失败" end
+                        if not saved then message="本次生效，设置保存失败" end
+                        refreshPage=true
+                    else quality=previous;message="重绘失败" end
                 elseif menu and y>=1565 and x>=820 then
                     rtl=not rtl
                     local out=io.open(dirCfg,"w")
@@ -389,7 +500,7 @@ return function(root,device,controls,desk,text)
                 if stats then stats:touch(true,pct()) end
                 UI:setDirty(self,(turns%6==0) and "full" or "partial",nil,true)
             else
-                UI:setDirty(self,"ui",nil,true)
+                UI:setDirty(self,refreshPage and "full" or "ui",nil,true)
             end
             return true
         end

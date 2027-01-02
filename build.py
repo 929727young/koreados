@@ -3,12 +3,12 @@ import hashlib, os, subprocess, tempfile, zipfile, shutil
 from pathlib import Path
 base=Path(__file__).resolve().parent
 os.chdir(base)
-out=base.parent/'release'/'koreados-9.3.8-universal03'
+out=base.parent/'release'/'koreados-9.4.0-beta2'
 out.mkdir(exist_ok=True,parents=True)
 go=shutil.which("go") or str(base.parent/'pw-kit/tools/go/bin/go.exe')
 env=dict(os.environ,GOOS='linux',GOARCH='arm',GOARM='7',CGO_ENABLED='0',GOPROXY='off',GOTOOLCHAIN='local',GOWORK='off')
 if not shutil.which("go"): env["GOROOT"]=str(Path(go).parents[1])
-target=out/'KOReadOS-9.3.8-PW6-r2.zip'
+target=out/'KOReadOS-9.4.0-PW6-beta2.zip'
 with tempfile.TemporaryDirectory() as temp:
     staging=Path(temp)
     files=Path('files.txt').read_text().splitlines()

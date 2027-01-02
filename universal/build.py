@@ -8,7 +8,7 @@ import sys
 
 HERE=Path(__file__).resolve().parent
 INSTALL="KOReadOS-Install.sh"
-MULTI="KOReadOS-9.3.8-multi-testing05.zip"
+MULTI="KOReadOS-9.4.0-multi-beta2.zip"
 KUAL="KOReadOS-KUAL-entry.zip"
 
 def digest(data):

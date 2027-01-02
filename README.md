@@ -8,6 +8,12 @@ KOReadOS 是为越狱 Kindle 设计的中文阅读桌面。用手机扫码传书
 
 [看 PW6 实机演示](https://www.bilibili.com/video/BV1xp2DzpExv/) · [选版本](#版本选择) · [安装指南](#安装指南) · [和 KOReader 插件的区别](#与传统-koreader-插件有什么不同) · [系统架构](#系统架构)
 
+## 9.4.0 Beta 2 · 漫画线稿精细模式
+
+打开 MOBI 漫画，轻点屏幕中央，再点底部的「画质 · 对比增强」即可切换到「线稿精细」。适合试读小字对白和浅色线稿。再点一次可看原图。保留原有偏好，首次安装仍默认对比增强。
+
+通用版和 KPW3 专用版均包含这项更新。**新画质尚待真机验收**，欢迎反馈机型、固件、画质偏好和连续翻页表现。[下载测试版](https://github.com/929727young/koreados/releases/tag/v9.4.0-beta2) · [画质原理与测试](docs/MOBI-QUALITY.md)
+
 ## 版本选择
 
 版本按验证状态分为 **「已实机测试」** 与 **「待实机验证」** 两版，请先对照自己的机型与固件选择。已有安装请先看[升级与回退](docs/Installation.md#升级回退与卸载)；**个人自启版请勿直接覆盖**。
@@ -18,7 +24,7 @@ KOReadOS 是为越狱 Kindle 设计的中文阅读桌面。用手机扫码传书
 
 | 适用机型与实测环境 | 推荐下载 | 说明与已知反馈 |
 | --- | --- | --- |
-| **PW6（Paperwhite 12 代）**<br>实测：固件 5.20.1 · 原生图书馆 `.sh` | **[9.3.4 Full 1 单文件安装器](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/koreados-Full.sh)**<br>[PW6 全量 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/koreados-9.3.4-full1-PW6.zip) · [标准 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/koreados-9.3.4-PW6.zip) · [SHA-256](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/SHA256SUMS.txt) | 移植自作者 PW6 实机稳定基线。*已知反馈：内置桌面 USB 守护在部分场景可能影响插线或休眠；若不需要桌面 USB，或需要折叠目录与下文实测修复，可选下方 9.3.8 优化版。* |
+| **PW6（Paperwhite 12 代）**<br>实测：固件 5.20.1 · 原生图书馆 `.sh` | **[9.3.4 Full 1 单文件安装器](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/koreados-Full.sh)**<br>[PW6 全量 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/koreados-9.3.4-full1-PW6.zip) · [标准 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/koreados-9.3.4-PW6.zip) · [SHA-256](https://github.com/929727young/koreados/releases/download/v9.3.4-full1/SHA256SUMS.txt) | 移植自作者 PW6 实机稳定基线。*已知反馈：内置桌面 USB 守护在部分场景可能影响插线或休眠；若不需要桌面 USB，或需要折叠目录与下文实测修复，可选下方 9.4.0 Beta 2 优化版。* |
 | **KPW3 漫画版（Paperwhite 3）**<br>实测：固件 5.13.6 · KOReader v2026.07.2 · KUAL | **[社区版 v3 完整 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.4-kpw3-community-v3/KOReadOS-KPW3-community-v3.zip)**<br>[SHA-256](https://github.com/929727young/koreados/releases/download/v9.3.4-kpw3-community-v3/SHA256SUMS.txt) · [KUAL 安装说明](community/kpw3/README.md) | 社区贡献者 [@muyujingtong](https://github.com/muyujingtong) 实机验证（KUAL 启动退出、截屏、书签、字体读取）。独立完整包，勿与通用版混装。 |
 
 ### 二、电脑模拟通过 · 待实机验证（反馈优化版 / 多机型尝鲜）
@@ -27,10 +33,10 @@ KOReadOS 是为越狱 Kindle 设计的中文阅读桌面。用手机扫码传书
 
 | 适用机型与场景 | 下载文件 | 基于实测反馈的优化重点 |
 | --- | --- | --- |
-| **KV / KPW3 / KPW4 / KPW5·SE / Basic 4·5 / PW6**<br>首次安装（原生图书馆可运行 `.sh`） | **[9.3.8 通用优化安装器](https://github.com/929727young/koreados/releases/download/v9.3.8-universal03/KOReadOS-Install.sh)**<br>[SHA-256](https://github.com/929727young/koreados/releases/download/v9.3.8-universal03/SHA256SUMS.txt) | 自动识别机型离线安装，内嵌下方优化后的 PW6 与多机型包，已移除不稳定的桌面 USB 守护。 |
-| **PW6** 手动安装或从旧版原位升级 | **[9.3.8 PW6 优化 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.8-universal03/KOReadOS-9.3.8-PW6-r2.zip)** | EPUB 折叠目录、移除桌面 USB；修复 PDF/CBZ 无法交接 KOReader、EPUB 字体被 CSS 覆盖、文字 MOBI 误进漫画引擎，以及本书书签二次确认精确删除。 |
-| **KV / KPW3 / KPW4 / KPW5·SE / Basic 4·5**<br>手动安装或从旧版原位升级 | **[9.3.8 多机型优化 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.8-universal03/KOReadOS-9.3.8-multi-testing05.zip)**<br>[可选 KUAL 入口 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.8-universal03/KOReadOS-KUAL-entry.zip) · [多机型说明](experimental/README.md) | 含上述全部修复 + **修复旧固件退出报「应用程序出错」** + 双指间距逻辑缩放；原生图书馆不支持 `.sh` 时可叠加 KUAL 入口包。 |
-| **KPW3 专用**（KUAL 精简离线尝鲜） | **[9.4.0 KPW3 Beta 1 完整 ZIP](https://github.com/929727young/koreados/releases/download/v9.4.0-kpw3-beta1/KOReadOS-9.4.0-KPW3-beta1.zip)**<br>[SHA-256](https://github.com/929727young/koreados/releases/download/v9.4.0-kpw3-beta1/SHA256SUMS.txt) · [测试指南](community/kpw3/v4/README.md) | 基于 KPW3 第二份实测反馈清单重写：折叠目录、`koreader/fonts` 五项排版档位滑块、文字/漫画标签分离、截屏与跨书书签，移除旧内核不可用联网组件。独立完整包，勿与通用版混装。 |
+| **KV / KPW3 / KPW4 / KPW5·SE / Basic 4·5 / PW6**<br>首次安装（原生图书馆可运行 `.sh`） | **[9.4.0 Beta 2 通用优化安装器](https://github.com/929727young/koreados/releases/download/v9.4.0-beta2/KOReadOS-Install.sh)**<br>[SHA-256](https://github.com/929727young/koreados/releases/download/v9.4.0-beta2/SHA256SUMS.txt) | 自动识别机型离线安装，内嵌下方优化后的 PW6 与多机型包，已移除不稳定的桌面 USB 守护。 |
+| **PW6** 手动安装或从旧版原位升级 | **[9.4.0 Beta 2 PW6 优化 ZIP](https://github.com/929727young/koreados/releases/download/v9.4.0-beta2/KOReadOS-9.4.0-PW6-beta2.zip)** | EPUB 跨页划线、折叠目录、移除桌面 USB；修复 PDF/CBZ 无法交接 KOReader、EPUB 字体被 CSS 覆盖、文字 MOBI 误进漫画引擎，以及本书书签二次确认精确删除。 |
+| **KV / KPW3 / KPW4 / KPW5·SE / Basic 4·5**<br>手动安装或从旧版原位升级 | **[9.4.0 Beta 2 多机型优化 ZIP](https://github.com/929727young/koreados/releases/download/v9.4.0-beta2/KOReadOS-9.4.0-multi-beta2.zip)**<br>[可选 KUAL 入口 ZIP](https://github.com/929727young/koreados/releases/download/v9.4.0-beta2/KOReadOS-KUAL-entry.zip) · [多机型说明](experimental/README.md) | 含上述全部修复 + **修复旧固件退出报「应用程序出错」** + 双指间距逻辑缩放；原生图书馆不支持 `.sh` 时可叠加 KUAL 入口包。 |
+| **KPW3 专用**（KUAL 精简离线尝鲜） | **[9.4.0 KPW3 Beta 2 完整 ZIP](https://github.com/929727young/koreados/releases/download/v9.4.0-beta2/KOReadOS-9.4.0-KPW3-beta2.zip)**<br>[SHA-256](https://github.com/929727young/koreados/releases/download/v9.4.0-beta2/SHA256SUMS.txt) · [测试指南](community/kpw3/v4/README.md) | 基于 KPW3 第二份实测反馈清单重写：折叠目录、`koreader/fonts` 五项排版档位滑块、文字/漫画标签分离、截屏与跨书书签，移除旧内核不可用联网组件。独立完整包，勿与通用版混装。 |
 
 <details>
 <summary>查看 9.3.8 通用优化版（universal03）根据测试反馈修复的 6 项问题</summary>
@@ -71,13 +77,13 @@ KOReadOS 是为越狱 Kindle 设计的中文阅读桌面。用手机扫码传书
 
 安装前请备份书籍、随书 `.sdr` 和阅读记录。已有公开版请按机型合并 ZIP，跳过下方首次安装步骤。
 
-### 首次安装 9.3.8 优化版（待实机验证）
+### 首次安装 9.4.0 Beta 2 优化版（待实机验证）
 
 1. 确认 Kindle 已越狱，原生图书馆能运行 `.sh`，KOReader 能正常启动和退出，设备密码锁已关闭。
-2. 从[版本选择](#版本选择)下载通用优化安装器，核对 [SHA-256](https://github.com/929727young/koreados/releases/download/v9.3.8-universal03/SHA256SUMS.txt)。保留文件名 `KOReadOS-Install.sh`，复制到 Kindle 的 `documents/`，复制后至少留 **150 MiB** 可用空间。
+2. 从[版本选择](#版本选择)下载通用优化安装器，核对 [SHA-256](https://github.com/929727young/koreados/releases/download/v9.4.0-beta2/SHA256SUMS.txt)。保留文件名 `KOReadOS-Install.sh`，复制到 Kindle 的 `documents/`，复制后至少留 **150 MiB** 可用空间。
 3. 安全弹出并拔线，在原生图书馆点 **KOReadOS Install (Testing)**。安装成功后会尝试自动打开桌面，以后从原生图书馆启动。
 
-PW6 希望使用已实机验证的 `9.3.4 Full 1` 时，按同样方式将 `koreados-Full.sh` 放入 `documents/` 并点击 **koreados Full** 即可。找不到 `.sh` 安装入口时，查看[手动安装与可选 KUAL 入口](docs/Installation.md#分机型备用方案)或[常见问题](docs/Installation.md#常见问题与排查)。KPW3 社区版请按对应的 KUAL 指南安装，见 [v3（已实测）](community/kpw3/README.md) 和 [Beta 1（待实测）](community/kpw3/v4/README.md)。
+PW6 希望使用已实机验证的 `9.3.4 Full 1` 时，按同样方式将 `koreados-Full.sh` 放入 `documents/` 并点击 **koreados Full** 即可。找不到 `.sh` 安装入口时，查看[手动安装与可选 KUAL 入口](docs/Installation.md#分机型备用方案)或[常见问题](docs/Installation.md#常见问题与排查)。KPW3 社区版请按对应的 KUAL 指南安装，见 [v3（已实测）](community/kpw3/README.md) 和 [Beta 2（待实测）](community/kpw3/v4/README.md)。
 
 > **电脑传书**　9.3.8 已移除桌面 USB 传书。请在控制中心长按「返回 Kindle」，等原生首页可以操作后再接线。
 
@@ -137,9 +143,9 @@ KOReader 仍然负责文字排版、绘图、触摸输入和设备接口。你�
 
 ## 版本与许可
 
-**9.3.8 通用优化版（universal03）已吸收已审核社区修复**，9.4.0 通用版（含完整字体目录扫描与跨书书签）仍在开发中。
+**9.3.8 通用优化版（universal03）已吸收已审核社区修复**，通用版的完整字体目录扫描与跨书书签仍在开发中。
 
-[9.3.8 优化版发行说明](https://github.com/929727young/koreados/releases/tag/v9.3.8-universal03) · [PW6 9.3.4 实测版](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1) · [KPW3 社区 v3（实测）](https://github.com/929727young/koreados/releases/tag/v9.3.4-kpw3-community-v3) · [KPW3 Beta 1](https://github.com/929727young/koreados/releases/tag/v9.4.0-kpw3-beta1) · [全部历史版本](https://github.com/929727young/koreados/releases)
+[9.4.0 Beta 2 优化版发行说明](https://github.com/929727young/koreados/releases/tag/v9.4.0-beta2) · [PW6 9.3.4 实测版](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1) · [KPW3 社区 v3（实测）](https://github.com/929727young/koreados/releases/tag/v9.3.4-kpw3-community-v3) · [KPW3 Beta 2](https://github.com/929727young/koreados/releases/tag/v9.4.0-beta2) · [全部历史版本](https://github.com/929727young/koreados/releases)
 
 <details>
 <summary>旧版归档与数据目录</summary>
@@ -148,6 +154,7 @@ KOReader 仍然负责文字排版、绘图、触摸输入和设备接口。你�
 
 | 历史版本 | 状态与主要变化 |
 | --- | --- |
+| [9.3.8 Universal 03](https://github.com/929727young/koreados/releases/tag/v9.3.8-universal03) | 上一版通用安装器及 KUAL 入口。 |
 | [9.3.8 Universal 02](https://github.com/929727young/koreados/releases/tag/v9.3.8-universal02) | 已被 `universal03` 取代（原版缺少旧固件返回主页修复、`rc=42` 放行与字体生效时序修复） |
 | [9.3.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.3.4-full1) | **PW6 5.20.1 实测基线**：统一状态栏、滚轮目录、摘录预览、独立插件式桌面 USB |
 | [9.1.4 Full 1](https://github.com/929727young/koreados/releases/tag/v9.1.4-full1) · [标准版](https://github.com/929727young/koreados/releases/tag/v9.1.4-preview1) | 阅读缓存管理，Full 1 附带 USB 组件 |

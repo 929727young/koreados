@@ -14,7 +14,8 @@ repo = here.parents[2]
 lua = which("texluajit") or which("luajit")
 shell = which("sh") or "C:/Program Files/Git/bin/sh.exe"
 archive = Path(sys.argv[1])
-assert (archive.parent/"SHA256SUMS.txt").read_text().split() == [sha256(archive.read_bytes()).hexdigest(), archive.name]
+entries = (archive.parent/"SHA256SUMS.txt").read_text().splitlines()
+assert [row for row in entries if row.endswith("  "+archive.name)] == [sha256(archive.read_bytes()).hexdigest()+"  "+archive.name]
 with TemporaryDirectory() as tmp, ZipFile(archive) as z:
     tmp = Path(tmp)
     assert len(z.namelist()) == len(set(z.namelist())) == 46 and z.testzip() is None

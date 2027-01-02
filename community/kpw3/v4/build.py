@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 HERE = Path(__file__).resolve().parent
 BASE = "b45ed612d70803b0280ae691021a98af7a97b74a1d858b172f5e03e8d5ae90b2"
-NAME = "KOReadOS-9.4.0-KPW3-beta1.zip"
+NAME = "KOReadOS-9.4.0-KPW3-beta2.zip"
 READER = "KIOS/reader-v4/"
 
 
@@ -24,6 +24,7 @@ def build(original, out):
         if name not in files:
             raise ValueError(name)
         files[name] = (HERE / "install" / name).read_bytes().replace(b"\r\n", b"\n")
+    files[READER + "viewport.lua"] = (HERE.parents[2] / "experimental/viewport.lua").read_bytes().replace(b"\r\n", b"\n")
     files["KIOS/README.txt"] = (HERE / "README.md").read_bytes().replace(b"\r\n", b"\n")
     out.mkdir(exist_ok=True, parents=True)
     target = out / NAME

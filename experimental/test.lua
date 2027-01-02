@@ -31,6 +31,15 @@ for _,model in ipairs({"KindleVoyage","KindlePaperWhite3","KindlePaperWhite4","K
         assert(width==w and height==h and x==0 and y==0)
     end})
     assert(freed==1)
+    local original={}
+    local comic={nativeComic=p.nativeComic,paintTo=function() return original end,onGesture=function() end}
+    ui:show(comic)
+    local seen=false
+    comic:paintTo({blitFrom=function(_,page,x,y,sx,sy,width,height)
+        assert(page==original and width==w and height==h and x==0 and y==0)
+        seen=true
+    end})
+    assert(seen and freed==1,"comic was scaled twice")
     for _,x in ipairs({0,w-1,math.floor(w/2)}) do
         for _,y in ipairs({0,h-1,math.floor(h/2)}) do
             local g={pos={x=x,y=y},relative={x=-30,y=48},span=850,distance=50,direction="south"}

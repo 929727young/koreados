@@ -181,3 +181,98 @@ view:paintTo(out);assert(out.id==2 and ctrl.comicCover() and images==2)
 view:onBack();assert(alive==0 and not next(tasks) and saved==2 and writes==0 and not ctrl.comicCover)
 print("PASS MOBI single decode on resume, lazy jacket and unchanged progress")
 print("PASS MOBI: zero image decodes on prepared turn, suspend, resume and exit")
+
+-- Exercise the real comic controller with padded gray targets and synthetic records.
+do
+    local ffi=require("ffi")
+    local original,newBuffer=str,bb.new
+    local trimBox,scales
+    local prev=dofile
+    package.loaded["kios/test-ui"]=ui
+    dofile=function(p)
+        if p:find("/shot65.lua") then return {twoFingerHold=noop} end
+        if p:find("/bookmarks65.lua") then return {reconcileComic=noop,mtime=noop} end
+        if p:find("/trim69.lua") then return function() return unpack(trimBox) end end
+        return prev(p)
+    end
+    function bb.new()
+        local b=newBuffer()
+        b.stride=1280
+        b.data=ffi.new("uint8_t[?]",b.stride*1696)
+        ffi.fill(b.data,b.stride*1696,123)
+        function b:getType()return bb.TYPE_BB8 end
+        function b:getWidth()return 1272 end
+        function b:getHeight()return 1696 end
+        function b:viewport(_,_,w,h)return {background=true} end
+        function b:blitFrom(src,x,y,sx,sy,w,h)
+            self.rect={x,y,sx,sy,w,h}
+            self.data[y*self.stride+x]=20
+            self.data[(y+h-1)*self.stride+x+w-1]=238
+        end
+        return b
+    end
+    local function image(w,h)
+        return {getWidth=function()return w end,getHeight=function()return h end,
+                free=noop,viewport=function()return {}end}
+    end
+    package.loaded["ui/renderimage"]={
+        renderImageData=function(_,data,n,frames,w,h)return image(w,h) end,
+        scaleBlitBuffer=function(_,src,w,h)
+            if src.background then return newBuffer() end
+            scales=scales+1
+            return image(w,h)
+        end
+    }
+    local function check(w,h,box,expected,count)
+        str=original:sub(1,238)..int(w)..int(h)..original:sub(247)
+        trimBox,scales,saved=box,0,nil
+        device.kiosPort={nativeComic=true,w=1072,h=1448,canvas={},pageKeys=noop}
+        local open=dofile(arg[1] or root.."/comic69.lua")(root,device,ctrl,{},noop)
+        assert(open("comic.mobi"))
+        local b=assert(ui.top:paintTo(device.kiosPort.canvas))
+        assert(table.concat(b.rect,",")==expected,table.concat(b.rect,","))
+        assert(scales==count)
+        local x,y,_,_,dw,dh=unpack(b.rect)
+        assert(b.data[y*b.stride+x]==0 and b.data[(y+dh-1)*b.stride+x+dw-1]==255)
+        assert(b.data[1072]==123 and b.data[1279]==123)
+        if w==1072 then
+            local openFile,persisted,lastDirty=io.open
+            io.open=function(path,mode)
+                if path:match("comic69%.enh$") then
+                    if mode=="w" then return {write=function(_,q) persisted=q;return true end,close=yes} end
+                    if persisted then return {read=function()return persisted end,close=yes} end
+                end
+                return openFile(path,mode)
+            end
+            local function tap(x,y) ui.top:onGesture{ges="tap",pos={x=x,y=y}} end
+            ui.setDirty=function(_,widget,mode)lastDirty=mode end
+            assert(next(tasks))
+            tap(638,800)
+            for _,q in ipairs{"detail","off","on","detail"} do
+                tap(648,1614)
+                assert(persisted==q and lastDirty=="full" and not next(tasks))
+            end
+            tap(638,800)
+            ui.top:paintTo(device.kiosPort.canvas)
+            idle()
+            tap(1100,700)
+            assert(ctrl.comicAhead.hits==1)
+            ui.top:onBack()
+            saved=nil
+            local reopen=dofile(arg[1] or root.."/comic69.lua")(root,device,ctrl,{},noop)
+            assert(reopen("comic.mobi"))
+            tap(638,800);tap(648,1614)
+            assert(persisted=="off","quality was not restored")
+            io.open=openFile
+            ui.setDirty=noop
+            print("PASS quality cycle, full redraw, cache reset, prefetched detail, restore")
+        end
+        ui.top:onBack()
+        assert(alive==0 and not next(tasks))
+    end
+    check(1072,1448,{0,0,1072,1448},"0,0,0,0,1072,1448",0)
+    check(1112,1488,{20,40,1072,1448},"0,0,20,40,1072,1448",0)
+    check(2144,2896,{0,0,2144,2896},"0,0,0,0,1072,1448",1)
+    check(400,600,{0,0,400,600},"53,0,0,0,965,1448",1)
+    print("PASS native comic, offset crop, single fit, small scans and padded gray contrast")
+end

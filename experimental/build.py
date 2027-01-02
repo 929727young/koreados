@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-NAME = "KOReadOS-9.3.8-multi-testing05.zip"
+NAME = "KOReadOS-9.4.0-multi-beta2.zip"
 
 def legacy_shelf():
     go = shutil.which("go") or str(HERE.parents[1]/"pw-kit/tools/go/bin/go.exe")
@@ -97,7 +97,7 @@ def adapt(path, s):
         local limit=(label=="KV" or label=="KPW3") and 4 or (label=="PW4" and 6 or 9)
         if #order>=limit then''')
     if path.endswith("/controls66.lua"):
-        s = once(s, '"KOReadOS  9.3.8"', 'package.loaded["kios/test-label"].." 测试中"')
+        s = once(s, '"KOReadOS  9.4.0-b2"', 'package.loaded["kios/test-label"].." 测试中"')
         s = once(s, 'ipairs({"亮度","暖光"})', 'ipairs(device:hasNaturalLight() and {"亮度","暖光"} or {"亮度"})')
         s = once(s, 'local warm=y>=387', 'local warm=y>=387\n            if warm and not device:hasNaturalLight() then return true end')
         s = once(s, 'function panel:sync(reason)', '''function panel:sync(reason)

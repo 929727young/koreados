@@ -21,7 +21,7 @@ local function open(device,native,BB,Geom)
     print("[viewport]",device.model,w,h)
     assert(profile and profile[1]==w and profile[2]==h,"Unsupported model or orientation")
     local render=require("ui/renderimage")
-    local port={w=w,h=h,label=profile[3],canvas=BB.new(W,H,BB.TYPE_BB8)}
+    local port={nativeComic=true,w=w,h=h,label=profile[3],canvas=BB.new(W,H,BB.TYPE_BB8)}
     device.kiosPort=port
     function port:pageKeys(view,blocked,rtl)
         if device.model~="KindleVoyage" then return end
@@ -90,7 +90,11 @@ local function open(device,native,BB,Geom)
         if paint and gesture and not widget._testViewport then
             widget._testViewport=true
             widget.paintTo=function(self,bb,...)
-                paint(self,port.canvas,...)
+                local page=paint(self,port.canvas,...)
+                if self.nativeComic and page then
+                    bb:blitFrom(page,0,0,0,0,w,h)
+                    return
+                end
                 port:present(port.canvas,bb,region(self,self.dimen))
             end
             widget.onGesture=function(self,g,...)

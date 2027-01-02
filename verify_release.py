@@ -12,7 +12,10 @@ from pathlib import Path
 
 def check(folder):
     rows = (folder / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines()
-    expected = {"KOReadOS-Install.sh", "KOReadOS-9.3.8-multi-testing05.zip", "KOReadOS-9.3.8-PW6-r2.zip", "KOReadOS-KUAL-entry.zip"}
+    expected = {"KOReadOS-Install.sh", "KOReadOS-9.4.0-multi-beta2.zip", "KOReadOS-9.4.0-PW6-beta2.zip", "KOReadOS-KUAL-entry.zip"}
+    kpw3 = "KOReadOS-9.4.0-KPW3-beta2.zip"
+    if any(row.endswith("  " + kpw3) for row in rows):
+        expected.add(kpw3)
     checked = set()
     for row in rows:
         match = re.fullmatch(r"([0-9a-f]{64})  (.+)", row)
@@ -36,7 +39,7 @@ def check(folder):
     with zipfile.ZipFile(BytesIO(payload)) as archive:
         if len(archive.namelist()) != len(set(archive.namelist())):
             raise ValueError("Duplicate installer entry")
-        for variant, name in [("pw6", "KOReadOS-9.3.8-PW6-r2.zip"), ("multi", "KOReadOS-9.3.8-multi-testing05.zip")]:
+        for variant, name in [("pw6", "KOReadOS-9.4.0-PW6-beta2.zip"), ("multi", "KOReadOS-9.4.0-multi-beta2.zip")]:
             selected = {n.removeprefix(variant+"/"):n for n in archive.namelist()
                         if n.startswith(("KIOS/", "documents/", variant+"/"))}
             with zipfile.ZipFile(folder / name) as manual:
@@ -56,4 +59,4 @@ def check(folder):
 
 if __name__ == "__main__":
     check(Path(sys.argv[1]) if len(sys.argv) > 1 else
-          Path(__file__).resolve().parent.parent / "release/koreados-9.3.8-universal03")
+          Path(__file__).resolve().parent.parent / "release/koreados-9.4.0-beta2")

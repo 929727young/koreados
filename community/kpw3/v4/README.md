@@ -1,16 +1,18 @@
-# KOReadOS 9.4.0 · KPW3 社区测试版 Beta 1
+# KOReadOS 9.4.0 · KPW3 社区测试版 Beta 2
 
-[下载完整 ZIP](https://github.com/929727young/koreados/releases/download/v9.4.0-kpw3-beta1/KOReadOS-9.4.0-KPW3-beta1.zip) · [SHA-256](https://github.com/929727young/koreados/releases/download/v9.4.0-kpw3-beta1/SHA256SUMS.txt) · [返回社区 v3](https://github.com/929727young/koreados/releases/tag/v9.3.4-kpw3-community-v3)
+[下载完整 ZIP](https://github.com/929727young/koreados/releases/download/v9.4.0-beta2/KOReadOS-9.4.0-KPW3-beta2.zip) · [SHA-256](https://github.com/929727young/koreados/releases/download/v9.4.0-beta2/SHA256SUMS.txt) · [返回社区 v3](https://github.com/929727young/koreados/releases/tag/v9.3.4-kpw3-community-v3)
 
 **仅适用于已越狱的 Kindle Paperwhite 3，需提前安装 KUAL 和 Kindle 版 KOReader。** 这是用户存储上的阅读软件，解压复制即可，不刷固件，不修改系统分区，不安装开机任务。不要放进系统更新目录或使用通用安装器。
 
-感谢 [@muyujingtong](https://github.com/muyujingtong) 提供的 [v3 补丁](https://github.com/929727young/koreados/issues/1)和[后续反馈](https://github.com/929727young/koreados/issues/1#issuecomment-8285022501)。贡献者的实测环境为 KPW3 漫画版、固件 5.13.6、KOReader v2026.07.2。本包在 v3 上重新实现清单中的改动并加入折叠目录，已通过电脑模拟，**Beta 1 尚待真机验证**。希望复现原测试环境可选 v3。
+感谢 [@muyujingtong](https://github.com/muyujingtong) 提供的 [v3 补丁](https://github.com/929727young/koreados/issues/1)和[后续反馈](https://github.com/929727young/koreados/issues/1#issuecomment-8285022501)。贡献者的实测环境为 KPW3 漫画版、固件 5.13.6、KOReader v2026.07.2。本包在 v3 上重新实现清单中的改动并加入折叠目录，已通过电脑模拟，**Beta 2 尚待真机验证**。希望复现原测试环境可选 v3。
+
+Beta 2 增加了按屏幕实际尺寸显示漫画和可选的「线稿精细」。在漫画中点击中央，再点底部画质按钮即可切换。
 
 ## 安装
 
 1. 确认 KUAL 和 KOReader 均可正常启动、退出。关闭设备密码锁，退出阅读器回到原生首页后接线。
 2. 先备份书籍、随书 .sdr、KIOS、documents/KIOS.sh、extensions/KOReadOS 及 KOReader 阅读记录。个人自启版请勿覆盖。
-3. 核对 SHA-256，在电脑解压 KOReadOS-9.4.0-KPW3-beta1.zip。只需要这个 ZIP，无需另装 v3。找到 Kindle 内同时能看见 koreader 和 documents 的根目录。
+3. 核对 SHA-256，在电脑解压 KOReadOS-9.4.0-KPW3-beta2.zip。只需要这个 ZIP，无需另装 v3。找到 Kindle 内同时能看见 koreader 和 documents 的根目录。
 4. 首次安装将 KIOS 放到根目录，将 KIOS.sh 放入现有 documents，将 KOReadOS 子目录放入现有 extensions。切勿替换整个 documents 或 extensions。v3 用户可先在电脑上用备份副本合并新文件，保留个人数据，再把合并后的三项传回。旧版停用的组件即使留在目录中也无需启动。
 5. 在 book 放一本小 EPUB，安全弹出拔线，在 KUAL 选择 KOReadOS → Start KOReadOS (Testing)。控制中心长按「返回」退出，等原生首页可操作后再连接电脑。
 
@@ -30,4 +32,4 @@
 
 ## 源码与许可
 
-[本版改动与构建脚本](https://github.com/929727young/koreados/tree/v9.4.0-kpw3-beta1/community/kpw3/v4) · [基础版源码及 Go 工具](https://github.com/929727young/koreados/tree/v9.3.4-universal01) · [社区原始代码](https://github.com/929727young/koreados/releases/download/v9.3.4-kpw3-community-v3/KOReadOS-KPW3-mod-v3.zip)。自有代码采用 AGPL-3.0-or-later，第三方组件各自许可随包提供。
+[本版改动与构建脚本](https://github.com/929727young/koreados/tree/v9.4.0-beta2/community/kpw3/v4) · [基础版源码及 Go 工具](https://github.com/929727young/koreados/tree/v9.3.4-universal01) · [社区原始代码](https://github.com/929727young/koreados/releases/download/v9.3.4-kpw3-community-v3/KOReadOS-KPW3-mod-v3.zip)。自有代码采用 AGPL-3.0-or-later，第三方组件各自许可随包提供。
