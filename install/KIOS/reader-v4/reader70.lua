@@ -634,13 +634,16 @@ local function run()
                 UI:setDirty(self,"ui")
                 return true
             end
-            if g.ges == "hold" and g.pos.x < W * .22 and g.pos.y > H * .8 then
+            if g.ges == "hold" and g.pos.x < W * .22 and g.pos.y > H * .8 and not (s.selecting and s:selecting()) then
                 leave("hold")
                 return true
             end
             if s.mode=="read" then
-                local used,dirty=s:selectGesture(g,links and links:hasBack())
-                if dirty then UI:setDirty(self,"ui") end
+                local used,dirty=s:selectGesture(g,links and links:hasBack(),sdir)
+                if dirty then
+                    if dirty=="partial" and device:canDoSwipeAnimation() then device.screen:setSwipeAnimations(false) end
+                    UI:setDirty(self,type(dirty)=="string" and dirty or "ui")
+                end
                 if used then return true end
                 if linkGesture(g) then return true end
             end

@@ -36,6 +36,8 @@ with tempfile.TemporaryDirectory() as folder:
     run('texluajit','covers-test.lua')
     shutil.copy(base/'feedback-test.lua',tmp)
     run('texluajit','feedback-test.lua')
+    shutil.copy(base/'notes-crosspage-test.lua',tmp)
+    run('texluajit','notes-crosspage-test.lua',str(base/'tests/vendor/dkjson.lua'))
     with tempfile.TemporaryDirectory() as sandbox:
         sandbox=Path(sandbox)
         (sandbox/'test-only').touch()
