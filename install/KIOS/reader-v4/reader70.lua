@@ -634,10 +634,6 @@ local function run()
                 UI:setDirty(self,"ui")
                 return true
             end
-            if g.ges == "hold" and g.pos.x < W * .22 and g.pos.y > H * .8 and not (s.selecting and s:selecting()) then
-                leave("hold")
-                return true
-            end
             if s.mode=="read" then
                 local used,dirty=s:selectGesture(g,links and links:hasBack(),sdir)
                 if dirty then

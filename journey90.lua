@@ -130,7 +130,11 @@ function ui:run()
     self.count=0;assert(ss:close()==false);reader:onResume();self:forceRePaint();self.tick()
     assert(self.count==0,"redundant resume dirty")
     seen("本章还剩 2 页");assert(doc.page==2)
-    now=now+25;gesture(110,1552,"hold");assert(self:getTopmostVisibleWidget()==desk)
+    now=now+25
+    -- Bottom-left hold must stay in the book for highlighting instead of exiting.
+    gesture(110,1552,"hold");assert(self:getTopmostVisibleWidget()==reader)
+    gesture(110,1552,"hold_release");gesture(636,800)
+    gesture(550,650);gesture(93,149);assert(self:getTopmostVisibleWidget()==desk)
     seen("阅读统计");assert(closed==1)
     gesture(770,1145);seen("阅读日历");seen("Q")
     gesture(280,1163);assert(opened==2 and doc.page==2)
