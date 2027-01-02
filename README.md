@@ -19,9 +19,10 @@ KOReadOS 是为越狱 Kindle 设计的中文阅读桌面。用手机扫码传书
 | 首次安装，原生图书馆能运行 `.sh` | **[9.3.8 通用安装器](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/KOReadOS-Install.sh)** |
 | PW6 手动安装或升级 | [9.3.8 PW6 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/KOReadOS-9.3.8-PW6.zip) |
 | 上述其他机型手动安装或升级 | [9.3.8 多机型 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/KOReadOS-9.3.8-multi-testing04.zip) |
-| KPW3 漫画版，用 KUAL 启动 | [社区版 v3 完整 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.4-kpw3-community-v3/KOReadOS-KPW3-community-v3.zip) |
+| KPW3，用 KUAL 试用新版排版和文字 MOBI | [9.4.0 KPW3 Beta 1 完整 ZIP](https://github.com/929727young/koreados/releases/download/v9.4.0-kpw3-beta1/KOReadOS-9.4.0-KPW3-beta1.zip) |
+| KPW3 漫画版，复现贡献者原版 | [社区版 v3 完整 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.4-kpw3-community-v3/KOReadOS-KPW3-community-v3.zip) |
 
-**KPW3 漫画版怎么选？** 想用折叠目录且能从原生图书馆启动脚本，选 9.3.8。想用 KUAL、双指截图和跨书书签，选[社区版](community/kpw3/README.md)。社区版基于 9.3.4，贡献者在固件 5.13.6、KOReader v2026.07.2 上实测。两版共用数据目录，请勿混装。
+**KPW3 怎么选？** [Beta 1](community/kpw3/v4/README.md) 支持折叠目录、五项排版设置、文字与漫画分开打开，使用 KUAL 启动，尚待真机验证。要复现贡献者在漫画版固件 5.13.6、KOReader v2026.07.2 的实测环境，请选 [v3](community/kpw3/README.md)。两者均为独立完整包，请勿与通用版混装。
 
 ## 界面预览
 
@@ -54,7 +55,7 @@ KOReadOS 是为越狱 Kindle 设计的中文阅读桌面。用手机扫码传书
 2. 从[版本选择](#版本选择)下载通用安装器，核对 [SHA-256](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/SHA256SUMS.txt)。保留文件名 `KOReadOS-Install.sh`，复制到 Kindle 的 `documents/`，复制后至少留 **150 MiB** 可用空间。
 3. 安全弹出并拔线，在原生图书馆点 **KOReadOS Install (Testing)**。安装成功后会尝试自动打开桌面，以后从原生图书馆启动。
 
-找不到安装入口时，查看[手动安装](docs/Installation.md#分机型备用方案)或[常见问题](docs/Installation.md#常见问题与排查)。KPW3 社区版请按 [KUAL 安装说明](community/kpw3/README.md)操作。
+找不到安装入口时，查看[手动安装](docs/Installation.md#分机型备用方案)或[常见问题](docs/Installation.md#常见问题与排查)。KPW3 社区版请按对应的 KUAL 指南安装，见 [Beta 1](community/kpw3/v4/README.md) 和 [v3](community/kpw3/README.md)。
 
 > **电脑传书**　9.3.8 已移除桌面 USB 传书。请在控制中心长按「返回 Kindle」，等原生首页可以操作后再接线。
 
@@ -114,9 +115,9 @@ KOReader 仍然负责文字排版、绘图、触摸输入和设备接口。你�
 
 ## 版本与许可
 
-**9.4.0 开发中**　主分支已合入可选 KUAL 入口、旧固件首页适配、双指间距换算和本书书签删除。下方 9.3.8 安装包仍是原发布版本。
+**9.4.0 通用版开发中**　主分支已合入可选 KUAL 入口、旧固件首页适配、双指间距换算和本书书签删除。下方 9.3.8 安装包仍是原发布版本。
 
-[9.3.8 发行说明](https://github.com/929727young/koreados/releases/tag/v9.3.8-universal02) · [KPW3 社区版说明](https://github.com/929727young/koreados/releases/tag/v9.3.4-kpw3-community-v3) · [全部历史版本](https://github.com/929727young/koreados/releases)
+[9.3.8 发行说明](https://github.com/929727young/koreados/releases/tag/v9.3.8-universal02) · [KPW3 Beta 1](https://github.com/929727young/koreados/releases/tag/v9.4.0-kpw3-beta1) · [KPW3 社区 v3](https://github.com/929727young/koreados/releases/tag/v9.3.4-kpw3-community-v3) · [全部历史版本](https://github.com/929727young/koreados/releases)
 
 <details>
 <summary>旧版下载与数据目录</summary>

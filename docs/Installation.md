@@ -4,6 +4,8 @@
 
 KPW3 漫画版如需复现社区实测的 KUAL 环境，请单独阅读[社区版安装指南](../community/kpw3/README.md)，无需使用下方通用安装器。
 
+KPW3 用户希望体验文字 MOBI 和五项排版设置时，请按 [9.4.0 KPW3 Beta 1 的 KUAL 指南](../community/kpw3/v4/README.md) 安装。该测试版单独发布，尚待真机验证。
+
 ## 通用安装器
 
 **首次安装 · 测试中**　适用于 Kindle Voyage（KV）、KPW3、KPW4、KPW5 / SE、Basic 4 / 5 和 PW6。安装器只在本机读取设备编号前六位，对照已安装 KOReader 的设备定义识别机型，不记录或上传设备编号。
