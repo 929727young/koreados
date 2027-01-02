@@ -52,8 +52,15 @@ local function resolve_font(face)
     return "LXGW WenKai"
 end
 
+local function prefer(face)
+    if cre.setAsPreferredFontWithBias then
+        pcall(cre.setAsPreferredFontWithBias, face, 1 + 128 * 5 + 256 * 5)
+    end
+end
+
 local function apply_style(d, opts)
     local face = resolve_font(opts.font)
+    prefer(face)
     d:setStringProperty("font.face.default", face)
     d:setFontSize(opts.size or 48)
     if d.setDefaultInterlineSpace then
@@ -75,9 +82,10 @@ local function open(book, opts, mark)
     d:setStringProperty("window.status.line", "1")
     d:setHeaderInfo(0)
     d:setStyleSheet("./data/epub.css", "")
-    apply_style(d, opts)
+    prefer(resolve_font(opts.font))
     if mark then mark("configured") end
     assert(d:loadDocument(book, false), "EPUB load failed: " .. tostring(book))
+    apply_style(d, opts)
     if mark then mark("loaded") end
     if cache and cache ~= "" then print("cache present", d:hasCacheFile()) end
     d:renderDocument()

@@ -31,7 +31,7 @@ with TemporaryDirectory() as td:
         (root/"run.sh").write_bytes(code.encode())
         p=subprocess.run([shell,"run.sh"],cwd=root,capture_output=True,text=True,timeout=90)
         assert (p.returncode==0)==ok and message in p.stdout,(p.stdout,p.stderr)
-        assert not (root/".koreados-universal-02.tmp").exists()
+        assert not (root/".koreados-universal-03.tmp").exists()
         assert (docs/"keep.epub").read_bytes()==b"keep"
         print("PASS",message,flush=True)
     run("KOReader required")

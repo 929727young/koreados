@@ -14,3 +14,5 @@
 | 字体 | 暂缓。engine.lua 在首次或缓存失效时调用 build_catalog 注册全部字体，旧机需测试耗时与内存。路径加大小的签名不能识别同大小替换。lfs.dir 的双返回值处理属于新扫描器，原版 engine.lua 没有该扫描逻辑。保留默认字体回退后再开放 sync41.lua 的字体偏好。 |
 
 已运行 smoke.py、experimental/check.py、universal/check.py 和 verify_release.py。电脑模拟通过，新分支尚待实机测试。下一轮先检查 KPW3 的 KUAL 启动、回原生、书签删除后重开与截图内存峰值。
+
+**补充（2027-01-02）**：上方已通过审查的低风险改动（可选 KUAL 入口包、旧固件返回首页、双指间距逻辑换算、EPUB 本书书签二次确认精确删除），以及反馈清单中的 3 项低风险修复（退出码 `42` 放行、EPUB 字体偏好与加载后应用时序、64 KiB 文字 MOBI 判定与 AZW/AZW3 路由）已打包发布为 [`v9.3.8-universal03`](https://github.com/929727young/koreados/releases/tag/v9.3.8-universal03)。跨书书签索引与完整字体目录扫描仍先在 [`v9.4.0-kpw3-beta1`](https://github.com/929727young/koreados/releases/tag/v9.4.0-kpw3-beta1) 独立试测。

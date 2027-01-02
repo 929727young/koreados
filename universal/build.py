@@ -8,7 +8,8 @@ import sys
 
 HERE=Path(__file__).resolve().parent
 INSTALL="KOReadOS-Install.sh"
-MULTI="KOReadOS-9.3.8-multi-testing04.zip"
+MULTI="KOReadOS-9.3.8-multi-testing05.zip"
+KUAL="KOReadOS-KUAL-entry.zip"
 
 def digest(data):
     return sha256(data).hexdigest()
@@ -62,7 +63,19 @@ def build(full,out):
         "@VARIANTS@","\n".join(branches)).replace("@ZIP@",digest(payload))
     header=header.replace("@LINE@",str(header.count("\n")+1))
     (out/INSTALL).write_bytes(header.encode("ascii")+base64.encodebytes(payload))
-    sums="".join(f"{digest((out/n).read_bytes())}  {n}\n" for n in (INSTALL,MULTI,full.name))
+    kual_root=HERE.parent/"experimental/kual"
+    kual_zip=out/KUAL
+    with ZipFile(kual_zip,"w") as z:
+        for src,dst in [
+            (kual_root/"extensions/KOReadOS/config.xml","extensions/KOReadOS/config.xml"),
+            (kual_root/"extensions/KOReadOS/menu.json","extensions/KOReadOS/menu.json"),
+            (kual_root/"README.md","extensions/KOReadOS/README.txt"),
+        ]:
+            info=ZipInfo(dst,(2027,1,2,0,0,0))
+            info.create_system=3
+            info.external_attr=0o100644<<16
+            z.writestr(info,src.read_bytes().replace(b"\r\n",b"\n"),compress_type=ZIP_DEFLATED,compresslevel=9)
+    sums="".join(f"{digest((out/n).read_bytes())}  {n}\n" for n in (INSTALL,MULTI,full.name,KUAL))
     (out/"SHA256SUMS.txt").write_bytes(sums.encode("ascii"))
     print(sums)
 

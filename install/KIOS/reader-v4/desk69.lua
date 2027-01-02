@@ -106,15 +106,16 @@ return function(device,open,controls,root)
         return out
     end
     function desk:openFile(path,kind)
-        if kind=="EPUB" then
+        if kind=="EPUB" or kind=="AZW3" or kind=="AZW" then
             local row={Path=path}
             for _,b in ipairs(books) do if b.Path==path then row=b;break end end
             UI:close(self);open(row);return
         end
         if kind=="MOBI" then
             notice="正在读取图片…";UI:setDirty(self,"ui");UI:forceRePaint()
-            local ok,opened=pcall(comic,path)
+            local ok,opened,why=pcall(comic,path)
             if ok and opened then notice="";return end
+            if ok and why=="text" then notice="";return self:openFile(path,"EPUB") end
             notice="非图片卷或文件异常，未打开"
             print("[comic] rejected");UI:setDirty(self,"ui");return
         end

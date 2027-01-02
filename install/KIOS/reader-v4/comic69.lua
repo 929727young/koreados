@@ -58,7 +58,7 @@ return function(root,device,controls,desk,text)
         assert(record:sub(17,20)=="MOBI" and num(record,12,2)==0,"unsupported volume")
         local first=num(record,108,4)
         assert(first>=1 and first<n)
-        return offsets,first,n
+        return offsets,first,n,num(record,4,4)
     end
     local function dimensions(s)
         if s:sub(1,8)=="\137PNG\r\n\26\n" then return num(s,16,4),num(s,20,4) end
@@ -129,7 +129,8 @@ return function(root,device,controls,desk,text)
     local function openVolume(path)
         local f=io.open(path,"rb")
         if not f then return false end
-        local ok,offsets,first,last=pcall(index,f)
+        local ok,offsets,first,last,textBytes=pcall(index,f)
+        if ok and (textBytes or 0)>=65536 then f:close();print("[comic] text mobi",textBytes);return false,"text" end
         if not ok then f:close();print("[comic] unsupported index");return false end
         -- Progress is in image pages. Keep sidecars in legacy record numbers.
         local pages,ordinal={},{}

@@ -1,10 +1,10 @@
-# KOReadOS 9.3.8 · KV、KPW3 等机型（测试中）
+# KOReadOS 9.3.8 · KV、KPW3 等机型（反馈优化版 · 待实机验证）
 
-[下载测试 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/KOReadOS-9.3.8-multi-testing04.zip) · [SHA256](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/KOReadOS-9.3.8-multi-testing04.zip.sha256) · [完整安装图示](https://github.com/929727young/koreados/blob/v9.3.8-universal02/docs/Installation.md#通用安装器)
+[下载优化测试 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.8-universal03/KOReadOS-9.3.8-multi-testing05.zip) · [可选 KUAL 入口 ZIP](https://github.com/929727young/koreados/releases/download/v9.3.8-universal03/KOReadOS-KUAL-entry.zip) · [SHA256](https://github.com/929727young/koreados/releases/download/v9.3.8-universal03/SHA256SUMS.txt) · [完整安装图示](https://github.com/929727young/koreados/blob/main/docs/Installation.md#通用安装器)
 
 EPUB 目录默认展开当前卷，点卷名切换展开状态。桌面已移除 USB 传书，请先退出到原生首页。
 
-本轮重点适配 Kindle Voyage 和 Paperwhite 3、4、5。以下机型仅完成软件适配，均未做真机验收。不要使用 PW6 的全量安装脚本。
+本包为 `multi-testing05`（相对 `04` 合入了社区实测反馈修复）：自动区分 KPP 与旧固件 `booklet.home` 解决退出报「应用程序出错」、放行退出码 `42` 修复 PDF/CBZ 交接 KOReader、补齐 EPUB 字体偏好权重与加载后应用时序、识别 ≥ 64 KiB 文字 MOBI 并支持 CRE 直读文字 MOBI/AZW/AZW3、本书书签长按二次确认精确删除、双指手势间距逻辑坐标换算，并提供可选 KUAL 启动包。以下机型已通过电脑模拟，**均仍待实机验收**（KPW3 漫画版如需复现已实测环境请选 [社区版 v3](../community/kpw3/README.md)）。不要使用 PW6 的全量安装脚本。
 
 | 机型 | 竖屏像素 | 状态 |
 | --- | --- | --- |
@@ -24,16 +24,16 @@ EPUB 目录默认展开当前卷，点卷名切换展开状态。桌面已移除
 
 ## 首次安装
 
-优先使用 [通用安装器](https://github.com/929727young/koreados/releases/download/v9.3.8-universal02/KOReadOS-Install.sh)。先完成下方第 1、2 步的准备，复制脚本到 documents，保留原文件名，至少留 150 MiB 空间。弹出拔线后点「KOReadOS Install (Testing)」。无需再装 ZIP。详细步骤见页首安装图示。
+优先使用 [通用优化安装器](https://github.com/929727young/koreados/releases/download/v9.3.8-universal03/KOReadOS-Install.sh)。先完成下方第 1、2 步的准备，复制脚本到 documents，保留原文件名，至少留 150 MiB 空间。弹出拔线后点「KOReadOS Install (Testing)」。无需再装 ZIP。详细步骤见页首安装图示。
 
 ## 手动安装
 
-请从 Release 的 Assets 下载文件名以 multi-testing04.zip 结尾的安装包。Source code 仅含源码。下载后对照同名 .sha256 文件核验，确认一致再继续。
+请从 Release 的 Assets 下载文件名以 `multi-testing05.zip` 结尾的安装包。Source code 仅含源码。下载后对照 `SHA256SUMS.txt` 核验，确认一致再继续。
 
-1. 先确认越狱环境能在原生图书馆运行 .sh，已关闭设备密码锁，对应机型的 KOReader 能在竖屏正常打开、退出。根目录应有 koreader/luajit 和 koreader/reader.lua。无需恢复出厂设置。
-2. 备份书库、随书 .sdr 和 KOReader 历史。若已有 KIOS 文件夹或 documents/KIOS.sh，先完整移到电脑保存，避免混装。已有自启的设备请勿试装。
-3. 在电脑解压 KOReadOS-9.3.8-multi-testing04.zip。复制 KIOS 文件夹到 Kindle 根目录，只把 KIOS.sh 放进现有 documents 文件夹。勿替换整个 documents。放一本小 EPUB 到根目录 book 文件夹。
-4. 安全弹出并拔线，在原生图书馆点「KOReadOS 测试中」。打开控制中心核对机型。每次接 USB 前先从控制中心长按返回，确认原生首页能操作。无需重启，不安装开机任务。
+1. 先确认越狱环境能在原生图书馆运行 `.sh`（或已装 KUAL 并准备叠加 `KOReadOS-KUAL-entry.zip`），已关闭设备密码锁，对应机型的 KOReader 能在竖屏正常打开、退出。根目录应有 `koreader/luajit` 和 `koreader/reader.lua`。无需恢复出厂设置。
+2. 备份书库、随书 `.sdr` 和 KOReader 历史。若已有 `KIOS` 文件夹或 `documents/KIOS.sh`，先完整移到电脑保存，避免混装。已有自启的设备请勿试装。
+3. 在电脑解压 `KOReadOS-9.3.8-multi-testing05.zip`。复制 `KIOS` 文件夹到 Kindle 根目录，只把 `KIOS.sh` 放进现有 `documents` 文件夹。勿替换整个 `documents`。若通过 KUAL 启动，另解压 `KOReadOS-KUAL-entry.zip` 将 `extensions/KOReadOS` 放入现有 `extensions/`。放一本小 EPUB 到根目录 `book` 文件夹。
+4. 安全弹出并拔线，在原生图书馆点「KOReadOS 测试中」（或从 KUAL 启动）。打开控制中心核对机型。每次接 USB 前先从控制中心长按返回，确认原生首页能操作。无需重启，不安装开机任务。
 
 ## 首测与回退
 
@@ -43,4 +43,4 @@ EPUB 目录默认展开当前卷，点卷名切换展开状态。桌面已移除
 
 ## 本地构建
 
-见 https://github.com/929727young/koreados/blob/v9.3.8-universal02/universal/README.md
+见 https://github.com/929727young/koreados/blob/main/universal/README.md

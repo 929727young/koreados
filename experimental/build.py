@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-NAME = "KOReadOS-9.3.8-multi-testing04.zip"
+NAME = "KOReadOS-9.3.8-multi-testing05.zip"
 
 def legacy_shelf():
     go = shutil.which("go") or str(HERE.parents[1]/"pw-kit/tools/go/bin/go.exe")

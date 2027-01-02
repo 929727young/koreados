@@ -759,4 +759,4 @@ if not ok then print(err) end
 if session then pcall(session.close,session) end
 if device then pcall(device.exit,device) end
 local code=require("ui/uimanager")._exit_code
-os.exit(ok and (handoff and 42 or (code==43 or code==44 or code==45 or code==46) and code or 0) or 1,true)
+os.exit(ok and (handoff and 42 or (code==42 or code==43 or code==44 or code==45 or code==46) and code or 0) or 1,true)
